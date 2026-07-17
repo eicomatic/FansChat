@@ -41,7 +41,7 @@
 			"title":{
 				"En":"Fanschat's own language. However, this menu is only affected by SFM's language settings :) \n\n",
 				"Sc":"**Fanschat's own language. However, this menu is only affected by SFM's language settings :))\n\n", 
-				"Ja":"****Fanschat's own language. However, this menu is only affected by SFM's language settings :)\n\n"
+				"Ja":"**Fanschat's own language. However, this menu is only affected by SFM's language settings :)\n\n"
 			}
 		},	
 		{
@@ -57,7 +57,7 @@
 			"title":{
 				"En":"Store Photos",
 				"Sc":"**Store Photos",
-				"Ja":"****Store Photos"
+				"Ja":"**Store Photos"
 			},
 			"type":"Boolean",
 			"default":false
