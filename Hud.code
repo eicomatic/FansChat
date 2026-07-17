@@ -1,0 +1,62 @@
+
+
+fc_hud:
+	thread = _this
+	chat_spacing = 0.1
+	chat_scrollspeed = 0.1
+	chat_fadein=0.1
+	chat_duration = 3.0
+	chat_fadeout=0.3
+	info_fadein=0.1
+	info_duration = 2.0
+	info_fadeout=0.1
+
+	info = CreateText()
+	info.SetSize(25)
+	info.SetAnchor(0.5,0.1)
+	info.SetAlignment("Center")
+	info.SetWidth(830)
+	info.SetOutline(width=0.2)
+	info.SetFace(color=Color(1,0,0.5,1),dilate=0.3)
+	info.SetOutline(color=Color(0,0,0,1),width=0.3)
+	info.SetFrontLayer(true)
+	info.SetUnderlay(color=Color(1,1,1,1),softness=0.5,dilate=0.5)
+	chat_index = 0
+	chats = CreateList()
+	i=5
+	while i>0
+		i-=1
+		chats.Insert(CreateText())
+	for chat in chats
+		# chat = CreateText()
+		chat.SetSize(18)
+		chat.SetAnchor(0.1,0.3)
+		chat.SetAlignment("TopLeft")
+		chat.SetWidth(830)
+		chat.SetOutline(width=0.2)
+		chat.SetFace(dilate=0.3)
+		chat.SetOutline(color=Color(0.06,0.06,0.06,1),width=0.3)
+		chat.SetFrontLayer(true)
+		chat.SetUnderlay(color=Color(0,0,0,1))
+		chat.Clear()
+	hud_updater = CreateListener("hud_update")
+	hud_update:
+		#dummy update atm
+		dummy=true
+
+	Chat_Add:
+		if text != null
+			#Log("FC.HUD : Chat_Add : " + text)
+			i=chat_index
+			chats[i].SetAnchor(0.1+i/10,0.3)
+			if color == null
+				color=Color(1,1,1,1)
+			chats[i].Add(text=text, facecolor=color, fadein=chat_fadein, duration=chat_duration, fadeout=chat_fadeout)
+			chat_index = (i+1) % chats.Count()
+	Chat_Clear:
+		for chat in chats
+			chat.Clear()
+	Info_Add:
+		if text != null
+			# Log("FC.HUD : Info_Add : " + text)
+			info.Add(text=text, fadein=info_fadein, duration=info_duration, fadeout=info_fadeout)

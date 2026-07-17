@@ -38,6 +38,7 @@ mp_anon.SetVisible(false)
 mp_anon.SetGaugeVisible(true)
 mp_anon.SetGaugeProgress(0)
 key1 = 	CreateInput("<Keyboard>/"+_settings.key1)
+hud = CreateThread("fc_hud")
 
 # 常量
 # Data
@@ -105,7 +106,17 @@ mainThread:
 	Log("FC.mainThread")
 	thread = _this
 	chat = CreateMessengerChat("FansChat", iconcolor = Color(1,0,0.5), icontext = "(.)(.)", icontextcolor = Color(1,0.33,0.66))
+	hud = CreateThread("fc_hud")
 
+	# hud_chat = CreateText()
+	# hud_chat.SetSize(20)
+	# hud_chat.SetAnchor(0.2,0.126)
+	# hud_chat.SetAlignment("TopLeft")
+	# hud_chat.SetWidth(830)
+	# hud_chat.SetOutline(width=0.2)
+	# hud_chat.SetFace(dilate=0.3)
+	# hud_chat.SetOutline(color=Color(0.06,0.06,0.06,1),width=0.3)
+	# hud_chat.SetFrontLayer(true)
 
 	area_lastHunting=false
 	area_lastSize=3
@@ -179,7 +190,9 @@ mainThread:
 		update_vip_mp()
 
 		chat.Add(Tx.FansChat_FansPrefix +_save.fans, "Left", silent=true)
+		hud.Chat_Add(Tx.FansChat_FansPrefix +_save.fans)
 		chat.Add(get_vip_request_text(), "Left", silent=true)
+		hud.Info_Add(get_vip_request_text())
 
 		listener = CreateListener("waitForCooldown")
 
@@ -339,10 +352,8 @@ mainThread:
 			maxReplies = RandomInt(2, 4)
 
 		replyChatData = CreateList()
-
 		i = 0
 		while i < maxReplies
-
 			vipChance = 0.2
 			if hunterLevel == 2
 				vipChance = 0.35
@@ -360,24 +371,17 @@ mainThread:
 
 			randomPrefix = RandomInt(0, prefix.Count() - 1)
 			randomSuffix = RandomInt(0, suffix.Count() - 1)
-
 			p = prefix[randomPrefix]
 			s = suffix[randomSuffix]
 
 			# why the fuck are the suffixes null sometimes
-			#Log("DEBUG: prefix = " + randomPrefix)
-			#Log("DEBUG: Selected string: " + p)
-			#Log("DEBUG: suffix = " + randomSuffix)
-			#Log("DEBUG: Selected string: " + s)
+			#Log("FC.main: prefix = " + randomPrefix)
+			#Log("FC.main: Selected string: " + p)
+			#Log("FC.main: suffix = " + randomSuffix)
+			#Log("FC.main: Selected string: " + s)
 
-			msg = p + s #""
-			#if Random() < 0.75
-				#msg = p + s
-			#else
-				#msg = p
-				
-			replyChatData[i] = CreateList(text=msg, align="Left", user="Chat Member", delay=1)
-
+			msg = p + s 				
+			replyChatData[i] = CreateList(text=msg, align="Left", user="Chat Member", delay=1, hud="chat")
 			i = i + 1
 
 		SetEvent("FC.photoSent", CreateList(view=viewCurrent,imageref=file,anon=anon,photoInRiskZone=photoInRiskZone, faceRevealed=faceRevealed))
@@ -399,11 +403,13 @@ mainThread:
 				message = get_fanschat_risky_message_list()
 				message = message[RandomInt(0, message.Count())]
 				chat.Add(message, "Right", "M-chan", silent=true)
+				hud.Info_Add(message)
 				#Log("FC.main: risky message sent.")
 			if photoInRiskZone != null && photoInRiskZone
 				message = get_fanschat_risk_zone_message_list()
 				message = message[RandomInt(0, message.Count())]
 				chat.Add(message, "Left", "Chat Member", silent=true)
+				hud.Chat_Add(message, color=Color(1,0.66,0.33,1))
 				#Log("FC.main: risk zone message sent.")
 
 			# Log("FC.main: lowAnon check")
@@ -513,6 +519,7 @@ mainThread:
 		if has_valid_vip_request()
 			if apply_vip_current_result()
 				chat.Add(Tx.FansChat_VIP_Completed, "Left", silent=false)
+				hud.Info_Add(Tx.FansChat_VIP_Completed)
 
 		photo = ConditionsToSnapshotData(ssd=photo, sTable=scoreTable, requireExposure=false)
 
@@ -596,9 +603,9 @@ mainThread:
 		endf = Max(startf+1, wip_endf)
 
 		scoreChatData = CreateList()
-		scoreChatData.Insert( CreateList(text="" + nextPayout + Tx.FansChat_RP_Suffix, align="Left", user="", delay=0.5) )
+		scoreChatData.Insert( CreateList(text="" + nextPayout + Tx.FansChat_RP_Suffix, align="Left", user="", delay=0.5, hud="info") )
 		if newFans > 0
-			scoreChatData.Insert( CreateList(text="" + newFans + Tx.FansChat_NewFans_Suffix, align="Left", user="", delay=0.5) )
+			scoreChatData.Insert( CreateList(text="" + newFans + Tx.FansChat_NewFans_Suffix, align="Left", user="", delay=0.5, hud="info") )
 
 		if Length(bestName)>1 && endf>startf
 			bestName = SubString(bestName, start=startf, end=endf)
@@ -621,7 +628,7 @@ mainThread:
 				i = i + 1
 
 		SetEvent("FC.photoScored", CreateList(photoResultData=resultData,snapConditions=photo,image=file,anon=anon,hype=fans_hype,photoScore=basis))
-		DumpVariable(resultData,4)
+		#DumpVariable(resultData,4)
 		thread.Goto("chatoutput", data=mergedChatData, nextstep="awardRp")
 
 	awardRp: 
@@ -632,12 +639,12 @@ mainThread:
 	refusePhoto:
 		area_lastAlpha=1
 		chatdata = CreateList()
-		chatdata[0] = CreateList(text=Tx.FansChat_RefuseFace, align="Right", user="Manaka", delay=0)
+		chatdata[0] = CreateList(text=Tx.FansChat_RefuseFace, align="Right", user="Manaka", delay=0, hud="info")
 		thread.Goto("chatoutput", data=chatdata, nextstep="step1")
 
 	homeWarning:
 		chatdata = CreateList()
-		chatdata[0] = CreateList(text=Tx.FansChat_HomeWarning, align="Right", user="", delay=0)
+		chatdata[0] = CreateList(text=Tx.FansChat_HomeWarning, align="Right", user="", delay=0, hud="info")
 		thread.Goto("chatoutput", data=chatdata, nextstep="step1")
 
 	chatoutput:
@@ -655,6 +662,14 @@ mainThread:
 						chat.Add(data[index].text, data[index].align, silent=true)
 					else
 						chat.Add(data[index].text, data[index].align, user=data[index].user, silent=true)
+
+					if data[index].hud == "chat"
+						hud.Chat_Add(text=data[index].text)
+					elseif data[index].hud == "hunter"
+						hud.Chat_Add(text=data[index].text, color=Color(1,0.66,0.33,1))
+					else
+						hud.Info_Add(text=data[index].text)
+
 				if data[index+1] != null
 					thread.Goto("chatoutput", data=data, index=index+1, nextstep=nextstep)
 				else
