@@ -53,6 +53,16 @@
 			}
 		},
 		{
+			"name":"file_keep",
+			"title":{
+				"En":"Store Photos",
+				"Sc":"**Store Photos",
+				"Ja":"**Store Photos"
+			},
+			"type":"Boolean",
+			"default":false
+		},
+		{
 			"name":"key1",
 			"title":{
 				"En":"Photo Hotkey",

@@ -263,8 +263,12 @@ mainThread:
 		if photoInRiskZone == null
 			photoInRiskZone = false
 		
+
 		file = sso.Save(hidden = false)
 		sso = null
+		# Toggle keeping all photos on SSD
+		if !_settings.file_keep
+			DeleteSnapshot(file)
 
 		# Flash!
 		if _settings.cam_Flash
