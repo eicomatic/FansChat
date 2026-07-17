@@ -659,10 +659,7 @@ mainThread:
 			area_lastAlpha = Max(0, area_lastAlpha)
 			zone_lastAlpha = area_lastAlpha
 			showAreaRisk()
-		else # !zone_risk.Inside() # Fade out
-			# area_lastAlpha -= _timediff/20 # eg. _timediff/5  means 5 seconds of fadeout
-			# area_lastAlpha = Max(0, area_lastAlpha)
-			#zone_lastAlpha = area_lastAlpha
+		else 
 			showAreaSafe()
 	# polling loop, only updates every mainLoopPeriod seconds
 		if mainTimer>mainLoopPeriod || _stagechanged
@@ -673,17 +670,9 @@ mainThread:
 				area_lastAlpha += _timediff/1
 
 	showAreaSafe:
-		#area_lastSent.SetColor(colSafe.r, colSafe.g, colSafe.b, area_lastAlpha)
-		#zone_risk.SetColor(colSafe.r, colSafe.g, colSafe.b, zone_lastAlpha)
 
 		if area_listColors.Count() != area_list.Count()
 			Log("FC.main: area_listColors.Count() != area_list.Count()")
-
-		# for col in area_listColors
-		# 	a = col.a
-		# 	a -= _timediff/3
-		# 	a = Max(0, a)
-		# 	col.a = a
 
 		i = area_list.Count()
 		while i > 0
@@ -697,15 +686,6 @@ mainThread:
 				a = Max(0, a)
 				area_listColors[i].a = a
 				area_list[i].SetColor(colSafe.r, colSafe.g, colSafe.b, area_listColors[i].a)
-
-		# for area in area_list
-		# 	if area.Distance()<0.2
-		# 		#area.SetColor(colSafe.r, colSafe.g, colSafe.b, 1)
-		# 		DumpVariable(col, 3)
-
-		# for area in area_list
-		# 	DumpVariable(area, 3)
-		# 	area.SetColor(colSafe.r, colSafe.g, colSafe.b, area.a)
 
 	showAreaRisk:
 		#area_lastSent.SetColor(colRisk.r, colRisk.g, colRisk.b, area_lastAlpha)
