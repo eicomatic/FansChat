@@ -5,8 +5,8 @@
 
 Locale_CN:
 	Loc = CreateList()
-	Loc.FansChat_Button_TakePhoto = "立即拍照"
-	Loc.FansChat_Button_RequestDeny = "拒绝请求（受罚）"
+	Loc.FansChat_Button_TakePhoto = "进行自拍"
+	Loc.FansChat_Button_RequestDeny = "付费撤销请求"
 
 	Loc.FansChat_VIP_None = "VIP请求：无"
 	Loc.FansChat_VIP_Completed = "VIP委托已完成！"
@@ -70,84 +70,82 @@ Locale_CN:
 	Loc.Area_Residence = "住宅区"
 	Loc.Area_ShoppingMall = "购物中心"
 	Loc.Area_StationFront = "市中心"
-	Loc.Area_Park = "公园"
-	Loc.Area_Mansion = "公寓"
+	Loc.Area_Park = "综合公园"
+	Loc.Area_Mansion = "公寓前"
 
 
 	# VIP 条件文本
-	Loc.VIP_Exposed_Front = "露出正面"
-	Loc.VIP_Exposed_Hip = "露出臀部"
+	Loc.VIP_Exposed_Front = "露出前面"
+	Loc.VIP_Exposed_Hip = "露出屁股"
 	Loc.VIP_Exposed_Upper = "露出上半身"
 	Loc.VIP_Exposed_All = "全裸露出"
 	Loc.VIP_Exposed_Any = "随意露出"
 
 	Loc.VIP_NearNPC = "靠近NPC"
-	Loc.VIP_Watched = "被注视,SubCondition_Vis_NPC"
-	Loc.VIP_ShowingOff = "展示自己,SubCondition_Vis_NPC"
-	Loc.VIP_InLight = "在灯光下"
+	Loc.VIP_InLight = "在光照"
 	Loc.VIP_InOpenToilet = "在开放厕所隔间内"
-	Loc.VIP_NPCArea = "在人群密集区域"
+	Loc.VIP_NPCArea = "在人来人往的地方"
 
 	Loc.VIP_Crouching = "爬行"
 	Loc.VIP_Peeing = "排尿"
 	Loc.VIP_AdultToy_EyeMask = "佩戴眼罩"
 
 	Loc.VIP_HandcuffsBack = "双手铐于背后"
-	Loc.VIP_HandcuffsObject = "铐于物体上"
-	Loc.VIP_VibrationLow = "低频震动"
-	Loc.VIP_VibrationHigh = "高频震动"
-	Loc.VIP_VibrationRandom = "随机震动"
+	Loc.VIP_HandcuffsObject = "双手铐于物体"
+	Loc.VIP_VibrationLow = "弱档震动"
+	Loc.VIP_VibrationHigh = "强档震动"
+	Loc.VIP_VibrationRandom = "随机档震动"
 
-	Loc.VIP_AdultToy_Vibrator = "阴道振动棒"
-	Loc.VIP_AdultToy_KuriRotor = "阴蒂振动棒"
-	Loc.VIP_AdultToy_TitRotor = "乳头振动棒"
-	Loc.VIP_AdultToy_PistonPussy = "阴道活塞"
-	Loc.VIP_AdultToy_PistonAnal = "肛门活塞"
-	Loc.VIP_AdultToy_PistonFuta = "阴茎活塞"
+	Loc.VIP_AdultToy_Vibrator = "振动棒"
+	Loc.VIP_AdultToy_KuriRotor = "阴蒂转子"
+	Loc.VIP_AdultToy_TitRotor = "乳首转子"
+	Loc.VIP_AdultToy_PistonPussy = "阴道活塞机"
+	Loc.VIP_AdultToy_PistonAnal = "肛门活塞机"
+	Loc.VIP_AdultToy_PistonFuta = "阴茎活塞机"
 
 	Loc.VIP_Cosplay_m_cosplay_general_genital_anal_plug = "肛塞"
 	Loc.VIP_Cosplay_m_cosplay_general_genital_beads = "肛珠"
-	Loc.VIP_SubCondition_Shibari = "穿戴绳缚"
+	Loc.VIP_SubCondition_Shibari = "龟甲缚"
 
 	Loc.VIP_Orgasm = "高潮中"
 	Loc.VIP_Action_Pinpon = "按门铃"
 	Loc.VIP_Action_UseDildoWallPussy1 = "墙壁假阳具（阴道）"
 	Loc.VIP_Action_UseDildoWallAnal1 = "墙壁假阳具（肛门）"
-	Loc.VIP_Action_UseDildoWallFella1 = "墙壁假阳具（口部）"
-	Loc.VIP_Action_UseDildoFloorPussy1 = "地板假阳具（阴道）"
-	Loc.VIP_Action_UseDildoFloorAnal1 = "地板假阳具（肛门）"
-	Loc.VIP_Action_UseBuyMachine = "使用自动贩卖机"
-	Loc.VIP_Action_SwitchV = "持振动棒遥控器"
-	Loc.VIP_Action_SwitchP = "持活塞遥控器"
+	Loc.VIP_Action_UseDildoWallFella1 = "墙壁假阳具（口）"
+	Loc.VIP_Action_UseDildoFloorPussy1 = "地面假阳具（阴道）"
+	Loc.VIP_Action_UseDildoFloorAnal1 = "地面假阳具（肛门）"
+	Loc.VIP_Action_UseBuyMachine = "使用自动售货机"
+	Loc.VIP_Action_SwitchV = "持有震动器开关"
+	Loc.VIP_Action_SwitchP = "持有活塞机开关"
 
-	Loc.VIP_Bukkake = "射在他人身上"
-	Loc.VIP_IsNightTime = "在夜间"
+	Loc.VIP_Bukkake = "向他人身上射精"
+	Loc.VIP_IsNightTime = "在夜晚"
 	Loc.VIP_IsDayTime = "在白天"
 	Loc.VIP_Skill_Realtime = "实时进行"
 
-	Loc.VIP_Action_GanimataWalk = "内八字行走"
-	Loc.VIP_Action_AhegaoDoublePiece = "阿黑颜双手比耶"
-	Loc.VIP_Action_HipShake = "扭臀"
-	Loc.VIP_Action_GanimataHip = "内八字四肢撑地"
+	Loc.VIP_Action_GanimataWalk = "叉腿走路"
+	Loc.VIP_Action_AhegaoDoublePiece = "阿嘿颜双V"
+	Loc.VIP_Action_HipShake = "扭动屁股"
+	Loc.VIP_Action_GanimataHip = "外八四足爬姿"
 	Loc.VIP_Action_KaikyakuFella = "开腿口交"
-	Loc.VIP_Action_Dogeza = "五体投地礼"
-	Loc.VIP_Action_DogTintin = "阴茎姿势"
-	Loc.VIP_Action_IBalance = "一字马平衡"
-	Loc.VIP_Action_WakimiseCrouch = "展示腋下蹲姿"
-	Loc.VIP_Action_MituasiOnani = "三点自慰"
-	Loc.VIP_Action_Tebura = "手胸罩"
-	Loc.VIP_Action_PeeKaikyaku = "开腿排尿"
-	Loc.VIP_Action_PeeDog = "狗式排尿"
+	Loc.VIP_Action_Dogeza = "土下座"
+	Loc.VIP_Action_DogTintin = "丁丁"
+	Loc.VIP_Action_IBalance = "I字劈叉平衡"
+	Loc.VIP_Action_WakimiseCrouch = "露腋蹲姿"
+	Loc.VIP_Action_MituasiOnani = "三足自慰"
+	Loc.VIP_Action_Tebura = "手遮胸"
+	Loc.VIP_Action_PeeKaikyaku = "开腿小便"
+	Loc.VIP_Action_PeeDog = "狗撒尿"
 	Loc.VIP_Action_ChikubiRotate = "玩弄乳头"
-	Loc.VIP_Action_OnaniYotuashi = "趴式自慰"
+	Loc.VIP_Action_OnaniYotuashi = "狗爬式自慰"
 	Loc.VIP_Action_OnaniNeGanimata = "仰卧自慰"
 	Loc.VIP_Action_OnaniNormal = "自慰"
 	Loc.VIP_Action_NeKataashiage = "仰卧单腿抬起"
-	Loc.VIP_Action_OnaniArmKuri = "阴蒂玩弄"
-	Loc.VIP_Action_GanimataKoshiHeko = "顶腰"
+	Loc.VIP_Action_OnaniArmKuri = "玩弄阴蒂"
+	Loc.VIP_Action_GanimataKoshiHeko = "摆动腰部"
 	Loc.VIP_Action_Haigure = "高叉姿势"
-	Loc.VIP_Action_PeeStand = "站立排尿"
-	Loc.VIP_Action_OnaniSikoru = "抚摸"
+	Loc.VIP_Action_PeeStand = "站立小便"
+	Loc.VIP_Action_OnaniSikoru = "撸管"
 
 	# Face
 	Loc.VIP_SubCondition_Face_Orgasm = "高潮表情"
@@ -156,12 +154,21 @@ Locale_CN:
 	Loc.VIP_SubCondition_Exposed_Face = "露出脸部"
 
 	#Cosplay
-	Loc.VIP_Set_Ninja = "忍者角色扮演"
-	Loc.VIP_Set_AdultSweater = "成人毛衣角色扮演"
-	Loc.VIP_Set_Jumpsuit = "连体衣角色扮演"
-	Loc.VIP_Set_Succubus = "魅魔角色扮演"
-	Loc.VIP_Set_TacticalMaid = "战术女仆角色扮演"
+	Loc.VIP_Set_Ninja = "忍者"
+	Loc.VIP_Set_AdultSweater = "成人毛衣"
+	Loc.VIP_Set_Jumpsuit = "连体衣"
+	Loc.VIP_Set_Succubus = "魅魔"
+	Loc.VIP_Set_TacticalMaid = "战术女仆"
 
+	# Special Subsconditions - These may have unique mechanics
+	Loc.VIP_SubCondition_Risk_Panting = "**Out of breath" #  note: "Low Stamina"
+	Loc.VIP_DetectionHigh = "**High-detection cosplay" # note: Worn cosplay raises Manaka's Detection value above 100. This can be checked in the SFM menu under the "Manaka" option.
+	Loc.VIP_Futanari = "**Showing Penis" 
+	Loc.VIP_Dashing = "**Dashing"
+	Loc.VIP_TimedHandcuffObject = "**Locked to an object with Timed Handcuffs"
+	Loc.VIP_TimedHandcuffBack = "**Hands behind back with Timed Handcuffs"
+	Loc.VIP_WatchedNpc = "** 被注视"
+	Loc.VIP_ShowingOffNpc = "** 展示自己"
 
 	# EN Localisation note to match GUI
 	#Action_KaikyakuFella #开腿口交
@@ -193,9 +200,9 @@ Locale_CN:
 	# =========================================
 
 	Loc.Hunter_Area_Residence = "住宅区"
-	Loc.Hunter_Area_Park = "公园"
-	Loc.Hunter_Area_StationFront = "车站地区"
-	Loc.Hunter_Area_Mansion = "公寓门前"
+	Loc.Hunter_Area_Park = "综合公园"
+	Loc.Hunter_Area_StationFront = "繁华街"
+	Loc.Hunter_Area_Mansion = "公寓前"
 	Loc.Hunter_Area_ShoppingMall = "购物中心"
 
 	# 等级 <= 1
@@ -228,7 +235,7 @@ Locale_CN:
 	Loc.Hunter_Prefix_L3_4 = "你再这样下去，我很快就会站在你面前了。"
 
 	Loc.Hunter_Suffix_L3_0 = "{AREA}……我慢慢过去。"
-	Loc.Hunter_Suffix_L3_1 = "在{AREA}等着，别停。"
+	Loc.Hunter_Suffix_L3_1 = "在{AREA}等着，别动。"
 	Loc.Hunter_Suffix_L3_2 = "别动，在{AREA}保持这样，方便我找到你。"
 
 	# 路线消息

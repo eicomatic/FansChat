@@ -5,7 +5,7 @@
 # Local Var
 vipCondObj = CreateCondition("[Exposed_All,Exposed_None]")
 mp_focus = CreateMissionPanel()
-mp_focus.SetText("VIP Camera Focus")
+mp_focus.SetText("VIP摄像头焦距")
 mp_focus.SetVisible(false)
 mp_focus.SetGaugeProgress(0)
 focusTimer=0
@@ -87,10 +87,10 @@ get_vip_part_text:
 	# Risk Pool
 	elseif part == "NearNPC"
 		_result = Tx.VIP_NearNPC
-	elseif part == "Watched,SubCondition_Vis_NPC"
-		_result = Tx.VIP_Watched
-	elseif part == "ShowingOff,SubCondition_Vis_NPC"
-		_result = Tx.VIP_ShowingOff
+	# elseif part == "Watched"
+	# 	_result = Tx.VIP_Watched
+	# elseif part == "ShowingOff"
+	# 	_result = Tx.VIP_ShowingOff
 	elseif part == "NPCArea"
 		_result = Tx.VIP_NPCArea
 	elseif part == "Peeing"
@@ -227,6 +227,26 @@ get_vip_part_text:
 		_result = Tx.VIP_InLight
 
 	# Special logic
+	elseif part == "SubCondition_Risk_Panting" 
+		_result = Tx.VIP_SubCondition_Risk_Panting
+	elseif part == "Detection>1"
+		_result = Tx.VIP_DetectionHigh
+	elseif part == "Futanari"
+		_result = Tx.VIP_Futanari
+
+	elseif part == "Dashing"
+		_result = Tx.VIP_Dashing
+	elseif part == "Watched,SubCondition_Vis_NPC"
+		_result = Tx.VIP_WatchedNpc
+	elseif part == "ShowingOff,SubCondition_Vis_NPC"
+		_result = Tx.VIP_ShowingOffNpc
+	elseif part == "ShowingOff,SubCondition_Vis_NPC"
+		_result = Tx.VIP_ShowingOffWithNpc
+	elseif part == "TimedHandcuffs,HandcuffsObject"
+		_result = Tx.VIP_TimedHandcuffObject
+	elseif part == "TimedHandcuffs,HandcuffsBack"
+		_result = Tx.VIP_TimedHandcuffBack
+
 	elseif part == "Bukkake" #note: bukkake condition doesn't seem to work in CustomMissionsv2
 		_result = Tx.VIP_Bukkake
 	elseif part == "IsDayTime" 
@@ -419,13 +439,13 @@ generate_vip_request:
 	init_vip_system()
 
 	expose_pool = CreateList("Exposed_Front")
-	risk_pool = CreateList("NearNPC","ShowingOff","NPCArea","Peeing")
+	risk_pool = CreateList("NearNPC","NPCArea","Peeing","Watched,SubCondition_Vis_NPC")
 	gear_pool = CreateList("Cosplay_m_cosplay_general_genital_anal_plug,SubCondition_Vis_Groin")
 	pose_pool = CreateList("Crouching","Action_PeeKaikyaku","Action_IBalance","Action_Dogeza","Action_OnaniNormal","Action_KaikyakuFella")
 	area_pool = CreateList("Residence")
 	face_pool = CreateList("SubCondition_Face_Lewd","SubCondition_Face_Orgasm","AdultToy_EyeMask,SubCondition_Vis_Face,SubCondition_Vis_High")
 	cosplayset_pool = CreateList("SubCondition_Set_Succubus","SubCondition_Set_TacticalMaid")# "SubCondition_Set_AdultSweater","SubCondition_Set_Jumpsuit"
-	conflicting_pool = CreateList("") #IsDayTime, InOpenToilet and other conflicts added later in Part logic # HACK: "Futanari" removed from list
+	conflicting_pool = CreateList("Futanari") #IsDayTime, InOpenToilet and other conflicts added later in Part logic
 
 	if _state.Futanari
 		#risk_pool.Insert("Bukkake") #doesnt work?
@@ -464,11 +484,11 @@ generate_vip_request:
 	if _state.Rank > 6 #Apex Flasher
 		face_pool.Insert("SubCondition_Exposed_Face")
 		pose_pool.Insert("TimedHandcuffs,HandcuffsBack","TimedHandcuffs,HandcuffsObject","Dashing")
-		risk_pool.Insert("Stamina<0.1","Detection>1","SubCondition_Risk_Panting") # These conditions have no localised strings
+		risk_pool.Insert("Detection>1","SubCondition_Risk_Panting")
 
 	# Hard Mode!
 	risk_poolHard1 = CreateList("SubCondition_Vis_NPC","Detection>1","Orgasm","NearNPC","SubCondition_Risk_Panting")
-	risk_poolHard2 = CreateList("ShowingOff","Peeing","!Skill_Slow,!Skill_TimeStop")
+	risk_poolHard2 = CreateList("ShowingOff,SubCondition_Vis_NPC","Peeing","!Skill_Slow,!Skill_TimeStop")
 	if _settings.vip_requestHardMode && _state.Rank > 6
 		cosplayset_pool = CreateList("SubCondition_Set_Cowgirl","SubCondition_Set_Bunny","SubCondition_Set_Pony","SubCondition_Set_Sister","SubCondition_Set_WildBeast","SubCondition_Set_Guard")
 		pose_pool = CreateList("Dashing","HandcuffsBack","HandcuffsObject","TimedHandcuffs,HandcuffsBack","TimedHandcuffs,HandcuffsObject","SubCondition_Action_SwitchV","SubCondition_Action_SwitchP","Action_UseDildoWallPussy1","Action_UseDildoWallAnal1","Action_UseDildoWallFella1","Action_UseDildoFloorPussy1","Action_UseDildoFloorAnal1")
@@ -623,9 +643,20 @@ generate_vip_request:
 				parts.Insert(cond)
 				extra_picks = extra_picks + 1
 
-	#Log("FC.VIP: === VIP DEBUG START ===")
-	#Log("FC.VIP: Condition count = " + parts.Count())
 
+	# DEV TEST SPECIFIC REQUEST
+	# parts = null
+	# parts = CreateList()
+	# parts.Insert("Watched,SubCondition_Vis_NPC")
+	# parts.Insert("ShowingOff,SubCondition_Vis_NPC")
+	# parts.Insert("TimedHandcuffs,HandcuffsObject")
+	# parts.Insert("TimedHandcuffs,HandcuffsBack")
+	# parts.Insert("SubCondition_Risk_Panting")
+	# parts.Insert("Detection>1")
+	# parts.Insert("Futanari")
+
+	
+	# Log("FC.VIP: Condition count = " + parts.Count())
 	i = 0
 	while i < parts.Count()
 		part = parts[i]
@@ -639,7 +670,6 @@ generate_vip_request:
 			#Log("FC.VIP: Condition[" + i + "] = " + part)
 		i += 1
 
-	#Log("FC.VIP: === VIP DEBUG END ===")
 
 	valid_parts = CreateList()
 	i = 0
@@ -652,7 +682,7 @@ generate_vip_request:
 	if valid_parts.Count() <= 0
 		valid_parts.Insert("Exposed_Front")
 
-	reward = 0
+	reward = 07
 	part_count = valid_parts.Count()
 
 	if part_count <= 1
@@ -670,7 +700,7 @@ generate_vip_request:
 	while i < valid_parts.Count()
 		part = valid_parts[i]
 
-		if part == "HandcuffsBack" || part == "HandcuffsObject" || part == "ShowingOff" 
+		if part == "HandcuffsBack" || part == "HandcuffsObject" || part == "ShowingOff,SubCondition_Vis_NPC" 
 			reward = reward + 100
 		elseif part == "NearNPC" || part == "(InLight,IsDayTime)" || part == "VibrationHigh" || part == "AdultToy_EyeMask,SubCondition_Vis_Face,SubCondition_Vis_High"
 			reward = reward + 50
@@ -731,12 +761,18 @@ generate_vip_request:
 	if reward == null
 		reward = _settings.vip_requestScore
 
+
+
+
 	#Log("FC.VIP: Generated VIP condition = " + vip_string)
 	#Log("FC.VIP: Generated VIP text = " + readable_text)
 	#Log("FC.VIP: Generated VIP reward = " + reward)
 	#Log("FC.VIP: Final VIP condition = " + vip_string)
 	#Log("FC.VIP: Final text = " + readable_text)
 	#Log("FC.VIP: Final reward = " + reward)
+
+
+
 
 	vipCondObj = CreateCondition(vip_string)
 	_save.vip_request = vip_string
