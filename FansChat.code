@@ -1,7 +1,6 @@
 ### FansChat MOD
 
 # Localization
-# 
 Tx = CreateList()
 Global("FC.Tx", Tx)
 
@@ -78,7 +77,7 @@ loadThread = CreateThread("load")
 
 
 load:
-	Log("FC Loading")
+	Log("FC.Loading")
 	if _save.fans == null
 		_save.fans = 10
 	if Global("FC.fans") == null
@@ -99,7 +98,7 @@ load:
 	mainthread = CreateThread("mainThread")
 
 mainThread:
-	Log("FC mainThread")
+	Log("FC.mainThread")
 	thread = _this
 	chat = CreateMessengerChat("FansChat", iconcolor = Color(1,0,0.5), icontext = "(.)(.)", icontextcolor = Color(1,0.33,0.66))
 
@@ -164,6 +163,9 @@ mainThread:
 	thread.Goto("step1")
 
 	step1:
+		if Global("hunter_chat_thread") == null && _settings.useHunted
+			Global("hunter_chat_thread", CreateThread("hunter_chat_main"))
+
 		key1 = 	CreateInput("<Keyboard>/"+_settings.key1)
 
 		galleryRPSum = 0
@@ -236,8 +238,8 @@ mainThread:
 			camPos = Vector(_state.Camera.x, _state.Camera.y, _state.Camera.z)
 			targetPos = Vector(_state.CameraTarget.Body.x, _state.CameraTarget.Body.y, _state.CameraTarget.Body.z)
 			snapshotobject = CreateSnapshot(position = _state.Camera, direction = camDir, width = 512, height = 512, fov = 60)
-			Log("FC.main: Photo taken with " + anon + " anonymity.")
-			Log("FC.main: Safe anonymity threshold = " + _settings.anonThreshold)
+			# Log("FC.main: Photo taken with " + anon + " anonymity.")
+			# Log("FC.main: Safe anonymity threshold = " + _settings.anonThreshold)
 			
 			lowAnon = false
 			photoInRiskZone = false
@@ -247,13 +249,13 @@ mainThread:
 				area_lastAlpha = 1
 				lowAnon = true
 				faceRevealed = true
-				Log("FC.main: Low anonymity photo taken, hunter risk increased.")
+				# Log("FC.main: Low anonymity photo taken, hunter risk increased.")
 			if zone_risk.Inside() || zone_risk.DistanceToNearest()<0.2
 				area_lastHunting = true
 				area_lastAlpha = 1
 				lowAnon = true
 				photoInRiskZone = true
-				Log("FC.main: photo taken in a risk zone, hunter risk increased.")
+				# Log("FC.main: photo taken in a risk zone, hunter risk increased.")
 			else
 				area_lastHunting = false
 				area_lastAlpha = 1
@@ -265,7 +267,6 @@ mainThread:
 			lowAnon = false
 		if photoInRiskZone == null
 			photoInRiskZone = false
-		
 
 		file = sso.Save(hidden = false)
 		sso = null
@@ -376,9 +377,13 @@ mainThread:
 
 			i = i + 1
 
-		thread.Goto("photoNowSend_afterReply", imageRef=file, lowAnon=lowAnon, faceRevealed=faceRevealed, photoInRiskZone=photoInRiskZone, hunterLevel=hunterLevel, hunterChance=hunterChance, replyChatData=replyChatData)
+		if _settings.useHunted
+			thread.Goto("photo_Hunted", imageRef=file, lowAnon=lowAnon, faceRevealed=faceRevealed, photoInRiskZone=photoInRiskZone, hunterLevel=hunterLevel, hunterChance=hunterChance, replyChatData=replyChatData)
+		else
+			thread.Goto("scorePhoto", imageRef=file, lowAnon=lowAnon, replyChatData=replyChatData)	
 	
-	photoNowSend_afterReply:
+	photo_Hunted:
+		# Log("FC.main: photoNowSend_Hunted")
 		spawnPos = get_hunter_spawn_pos()
 
 		if spawnPos == null
@@ -386,19 +391,18 @@ mainThread:
 				spawnPos = _state.Position
 
 		if lowAnon
-			
 			if faceRevealed != null && faceRevealed
 				message = get_fanschat_risky_message_list()
 				message = message[RandomInt(0, message.Count())]
 				chat.Add(message, "Right", "M-chan", silent=true)
-				Log("FC.main: risky message sent.")
+				#Log("FC.main: risky message sent.")
 			if photoInRiskZone != null && photoInRiskZone
 				message = get_fanschat_risk_zone_message_list()
 				message = message[RandomInt(0, message.Count())]
 				chat.Add(message, "Left", "Chat Member", silent=true)
-				Log("FC.main: risk zone message sent.")
+				#Log("FC.main: risk zone message sent.")
 
-			Log("FC.main: lowAnon check")
+			# Log("FC.main: lowAnon check")
 			if Random() < lowAnonTriggerChance
 				data = GetSnapshotData(imageRef)
 
@@ -488,12 +492,11 @@ mainThread:
 				SetEvent("fanschat_spawn_hunter", CreateList(position=spawnPos, area=_state.Position.stage, level=hunterLevel, anon=anon))
 			else
 				SetEvent("hunted_alert_hunters", CreateList(count=1,position=_state.Position)) #args is optional, SetEvent("hunted_alert_hunters") works too
-				# Log("FC.main: fanschat_spawn_hunter skipped: spawnPos null")
-			
+				Log("FC.main: fanschat_spawn_hunter skipped: spawnPos null")
 		thread.Goto("scorePhoto", imageRef=imageRef, lowAnon=lowAnon, replyChatData=replyChatData)	
 	
 	scorePhoto:
-		# Log("FC.main: SP enter")
+		#Log("FC.main: scorePhoto enter")
 		photo = GetSnapshotData(imageRef)
 		if photo == null
 			Log("FC.main: scorePhoto: photo is null")
@@ -513,7 +516,7 @@ mainThread:
 		basis = Max(0, resultData.rp)
 		basis *= _settings.conditionScoreScale
 		# Log("FC.main: Basis: " + basis)
-		Log("FC.main: Best Condition: "+ resultData.highestName)
+		# Log("FC.main: Best Condition: "+ resultData.highestName)
 		# Log("FC.main: Best Condition Score: "+ resultData.highestScore)
 		bestName = resultData.highestName
 		bestScore = resultData.highestScore
@@ -530,7 +533,7 @@ mainThread:
 		score = 0
 		if basis > 0
 			score = (basis+fanScore)/2 * arisk
-		Log("FC.main: Score: " + score)
+		# Log("FC.main: Score: " + score)
 
 		nextPayout = score
 		if score > 0
@@ -670,7 +673,6 @@ mainThread:
 				area_lastAlpha += _timediff/1
 
 	showAreaSafe:
-
 		if area_listColors.Count() != area_list.Count()
 			Log("FC.main: area_listColors.Count() != area_list.Count()")
 
