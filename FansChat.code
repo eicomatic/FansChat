@@ -26,6 +26,10 @@ secondsTimer = 0
 mainLoopPeriod = 0.1 # frequency for main loop to do periodic checks.
 fans_hypeTarget = 200+_state.Rank # every x hype, number of fans increases!
 fans_hype = 0
+fans_tier1 = 100
+fans_tier2 = 1000
+fans_tier3 = 10000
+fans_tier4 = 100000
 mp_cam = CreateMissionPanel()
 mp_hype = CreateMissionPanel()
 mp_anon = CreateMissionPanel()
@@ -169,9 +173,7 @@ mainThread:
 		key1 = 	CreateInput("<Keyboard>/"+_settings.key1)
 
 		galleryRPSum = 0
-		# Log("FC.main: STEP1 before refresh active=" + _save.vip_request_active + " request=" + _save.vip_request)
 		refresh_vip_request()
-		# Log("FC.main: STEP1 after refresh active=" + _save.vip_request_active + " request=" + _save.vip_request)
 
 		init_vip_system()
 		update_vip_mp()
@@ -192,11 +194,11 @@ mainThread:
 				chat.SetButtons()
 
 		waitforbutton:
-			if (chat.Clicked() != null && chat.Clicked() == 0) || key1.WasPressed()
+			if (chat.Clicked() != null && chat.Clicked() == 0) || key1.WasPressed() || GetEvent("FC.takeNewPhoto") != null
 				if Find("Apart", _state.Position.stage) >= 0
 					thread.Goto("homeWarning")
 				else
-					thread.Goto("photoNowTake")
+					thread.Goto("photoTake")
 			elseif chat.Clicked() != null && chat.Clicked() == 1
 				thread.Goto("denyRequest")
 
@@ -213,9 +215,10 @@ mainThread:
 		chat.Add("Some fans were disappointed and left.", "Right", silent=true)
 		_save.fans = Ceil(_save.fans * 0.9)
 		Global("FC.fans", _save.fans)
+		SetEvent("FC.vipDenied")
 		thread.Goto("step1")
 
-	photoNowTake:
+	photoTake:
 		updateGlobals()
 		updateViewCurrent()
 		chat.Clear()
@@ -260,9 +263,9 @@ mainThread:
 				area_lastHunting = false
 				area_lastAlpha = 1
 
-			thread.Goto("photoNowSend", sso=snapshotobject, lowAnon=lowAnon, photoInRiskZone=photoInRiskZone, faceRevealed=faceRevealed)
+			thread.Goto("photoSend", sso=snapshotobject, lowAnon=lowAnon, anon=anon, photoInRiskZone=photoInRiskZone, faceRevealed=faceRevealed)
 
-	photoNowSend:
+	photoSend:
 		if lowAnon == null
 			lowAnon = false
 		if photoInRiskZone == null
@@ -320,9 +323,9 @@ mainThread:
 				hunterLevel = 3
 
 		if lowAnon
-			if anon < 0.08
+			if anon < _settings.anonThreshold/2
 				hunterLevel = 3
-			elseif anon < 0.14
+			elseif anon < _settings.anonThreshold
 				hunterLevel = Max(hunterLevel, 2)
 			else
 				hunterLevel = Max(hunterLevel, 1)
@@ -377,13 +380,14 @@ mainThread:
 
 			i = i + 1
 
+		SetEvent("FC.photoSent", CreateList(view=viewCurrent,imageref=file,anon=anon,photoInRiskZone=photoInRiskZone, faceRevealed=faceRevealed))
 		if _settings.useHunted
 			thread.Goto("photo_Hunted", imageRef=file, lowAnon=lowAnon, faceRevealed=faceRevealed, photoInRiskZone=photoInRiskZone, hunterLevel=hunterLevel, hunterChance=hunterChance, replyChatData=replyChatData)
 		else
 			thread.Goto("scorePhoto", imageRef=file, lowAnon=lowAnon, replyChatData=replyChatData)	
 	
 	photo_Hunted:
-		# Log("FC.main: photoNowSend_Hunted")
+		# Log("FC.main: photoSend_Hunted")
 		spawnPos = get_hunter_spawn_pos()
 
 		if spawnPos == null
@@ -527,7 +531,19 @@ mainThread:
 			Log("DEBUG: Detection = " + photo.Detection + ".")
 		# Log("FC.main: arisk: " + arisk)
 
-		fanScore = Ceil(_save.fans*_settings.score_fansScale - _settings.fans_boredom*_state.Rank)
+		fanScore = 0
+		fanScoreBase = (basis - _settings.fans_boredom*_state.Rank)
+		if _save.fans > fans_tier1
+			fanScore += (_save.fans-fans_tier1)*fanScore/fans_tier1
+		if  _save.fans > fans_tier2
+			fanScore += (_save.fans-fans_tier2)*fanScore/fans_tier2
+		if  _save.fans > fans_tier3
+			fanScore += (_save.fans-fans_tier3)*fanScore/fans_tier3
+		if  _save.fans > fans_tier4
+			fanScore += (_save.fans-fans_tier4)*fanScore/fans_tier4
+		fanScore*=_settings.score_fansScale
+		fanScore = Max(0, Ceil(fanScore) )
+
 		# Log("FC.main: fanScore: " + fanScore)
 
 		score = 0
@@ -603,6 +619,9 @@ mainThread:
 				mergedChatData[mergeIndex] = replyChatData[i]
 				mergeIndex = mergeIndex + 1
 				i = i + 1
+
+		SetEvent("FC.photoScored", CreateList(photoResultData=resultData,snapConditions=photo,image=file,anon=anon,hype=fans_hype,photoScore=basis))
+		DumpVariable(resultData,4)
 		thread.Goto("chatoutput", data=mergedChatData, nextstep="awardRp")
 
 	awardRp: 
@@ -615,7 +634,6 @@ mainThread:
 		chatdata = CreateList()
 		chatdata[0] = CreateList(text=Tx.FansChat_RefuseFace, align="Right", user="Manaka", delay=0)
 		thread.Goto("chatoutput", data=chatdata, nextstep="step1")
-
 
 	homeWarning:
 		chatdata = CreateList()
