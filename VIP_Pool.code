@@ -501,29 +501,32 @@ generate_vip_request:
 	if _state != null && _state.Position != null
 		current_area = _state.Position.stage
 
-	if Random() > _settings.vip_requestAreaChance && current_area != "Apart"
-		selected_area = current_area
+	if vip_requestAreaChance != 0
+		if Random() > _settings.vip_requestAreaChance && current_area != "Apart"
+			selected_area = current_area
+		else
+			#area_pool = CreateList("Residence","Park","StationFront","ShoppingMall")
+			area_idx = RandomInt(0, area_pool.Count())
+			selected_area = area_pool[area_idx]
+
+		if selected_area == null || selected_area == "" || selected_area == "null" || _state.Rank < GetStageRankLimit(selected_area)
+			selected_area = "Residence"
+
+		r = Random()
+		if r < _settings.vip_requestAreaChance
+			other_areas = CreateList()
+			i = 0
+			while i < area_pool.Count()
+				a = area_pool[i]
+				if a != selected_area
+					other_areas.Insert(a)
+				i += 1
+
+			if other_areas.Count() > 0
+				idx = RandomInt(0, other_areas.Count())
+				selected_area = other_areas[idx]
 	else
-		#area_pool = CreateList("Residence","Park","StationFront","ShoppingMall")
-		area_idx = RandomInt(0, area_pool.Count())
-		selected_area = area_pool[area_idx]
-
-	if selected_area == null || selected_area == "" || selected_area == "null" || _state.Rank < GetStageRankLimit(selected_area)
-		selected_area = "Residence"
-
-	r = Random()
-	if r < _settings.vip_requestAreaChance
-		other_areas = CreateList()
-		i = 0
-		while i < area_pool.Count()
-			a = area_pool[i]
-			if a != selected_area
-				other_areas.Insert(a)
-			i += 1
-
-		if other_areas.Count() > 0
-			idx = RandomInt(0, other_areas.Count())
-			selected_area = other_areas[idx]
+		selected_area = null
 
 	#Log("FC.VIP: Current area = " + current_area)
 	#Log("FC.VIP: Selected area = " + selected_area)
