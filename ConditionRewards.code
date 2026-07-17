@@ -643,14 +643,14 @@ ConditionVisibility: # conString [, modHip,modChest]
 				vis=face # Do not use the other bonusses or penalties for the head
 				cVis=Max(vis,cVis)
 
-		# Log("FC.CR:  Visibility for " +conString+ ", cNotvis: "+cNotVis+", cVis: "+cVis)
+		# Log("FC.CR: Visibility for " +conString+ ", cNotvis: "+cNotVis+", cVis: "+cVis)
 		cVis-=cNotVis # Apply low visibility penalties
 	else # The condition does not include "Expose" or "Vis, then exposure is not a requirement, so visibility=1 for scoring purposes
 		cVis = 1
 
 	cVis=Max(0,cVis)
 	cVis *= npcVis.focus
-	Log("FC.CR:  Visibility for " +conString+ ", cVis:"+cVis+" cNotVis:"+cNotVis+" npcVis.focus:"+npcVis.focus)
+	#Log("FC.CR: Visibility for " +conString+ ", cVis:"+cVis+" cNotVis:"+cNotVis+" npcVis.focus:"+npcVis.focus)
 	_result = cVis
 
 

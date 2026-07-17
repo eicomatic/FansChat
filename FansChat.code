@@ -34,6 +34,7 @@ mp_anon.SetText("Anonymity : ")
 mp_anon.SetVisible(false)
 mp_anon.SetGaugeVisible(true)
 mp_anon.SetGaugeProgress(0)
+key1 = 	CreateInput("<Keyboard>/"+_settings.key1)
 
 # 常量
 # Data
@@ -160,6 +161,8 @@ mainThread:
 	thread.Goto("step1")
 
 	step1:
+		key1 = 	CreateInput("<Keyboard>/"+_settings.key1)
+
 		galleryRPSum = 0
 		# Log("FC.main: STEP1 before refresh active=" + _save.vip_request_active + " request=" + _save.vip_request)
 		refresh_vip_request()
@@ -184,7 +187,7 @@ mainThread:
 				chat.SetButtons()
 
 		waitforbutton:
-			if (chat.Clicked() != null && chat.Clicked() == 0) || photoInput.WasPressed()
+			if (chat.Clicked() != null && chat.Clicked() == 0) || key1.WasPressed()
 				if Find("Apart", _state.Position.stage) >= 0
 					thread.Goto("homeWarning")
 				else
@@ -224,7 +227,6 @@ mainThread:
 		
 		if anon < _settings.anonRefusal
 			thread.Goto("refusePhoto")
-			return
 		else	
 			chat.SetButtons()
 			camDir = Vector3Rotate(_state.Camera, Vector(0,0,1)) 

@@ -5,7 +5,7 @@
 
 # Input
 debugInput = CreateInput("<Keyboard>/p")
-photoInput = CreateInput("<Keyboard>/b")
+#photoInput = CreateInput("<Keyboard>/b")
 
 # game settings
 fansBump = 1
@@ -23,5 +23,3 @@ anonRefusal = _settings.anonRefusal
 lowAnonTriggerChance = _settings.lowAnonTriggerChance
 photoCooldown = _settings.photoCooldown
 useAbstractRisk = _settings.useAbstractRisk
-
-
