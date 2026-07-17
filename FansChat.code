@@ -109,11 +109,14 @@ mainThread:
 	area_lastSent=CreateArea(type="cylinder", stage=_state.Position.stage, x=_state.Position.x, y=_state.Position.y,z=_state.Position.z,r=area_lastSize,h=99,outline=true,compass=false)
 	area_lastSent.SetVisible(true)
 	area_list = CreateList(area_lastSent)
+	area_listColors = CreateList( Color(0.25,0.5,1,1) )
 	zone_risk = CreateZone(area_list)
 	zone_risk.SetVisible(true)
 	colSafe = Color(0.25,0.5,1,1)
 	colRisk = Color(2,0.33,0.66,1)
 	area_lastAlpha = 1
+	zone_lastAlpha = 1
+
 	showAreaSafe()
 
 	debuglooper = CreateListener("debugloop")
@@ -276,7 +279,7 @@ mainThread:
 		sndCamera.Play(0.1)
 
 		# Area!
-		areasUpdate()
+		areasAppend()
 
 		chat.Add(file, "Right", user="M-chan", silent=true)
 
@@ -651,38 +654,74 @@ mainThread:
 			areasReset()
 			updateGlobals()
 
-		if area_lastHunting	
-			area_lastAlpha = Sin(secondsTimer*6)*0.1 # 3 loops per second
+		if area_lastHunting	# Pulse when high hunt risk 
+			area_lastAlpha = Sin(secondsTimer*6)*0.1 # 3 pulses per second
 			area_lastAlpha = Max(0, area_lastAlpha)
+			zone_lastAlpha = area_lastAlpha
 			showAreaRisk()
-		else
-			area_lastAlpha -= _timediff/20 #eg. _timediff/5  means 5 seconds of fade
-			area_lastAlpha = Max(0, area_lastAlpha)
+		else # !zone_risk.Inside() # Fade out
+			# area_lastAlpha -= _timediff/20 # eg. _timediff/5  means 5 seconds of fadeout
+			# area_lastAlpha = Max(0, area_lastAlpha)
+			#zone_lastAlpha = area_lastAlpha
 			showAreaSafe()
-	# periodic checks
+	# polling loop, only updates every mainLoopPeriod seconds
 		if mainTimer>mainLoopPeriod || _stagechanged
 			mainTimer=0
 			updateViewCurrent()
 			anon = CheckAnonymity(anonTable)
-			if chat.Opened()
-				area_lastAlpha = 1
+			if chat.Opened() || zone_risk.Inside()
+				area_lastAlpha += _timediff/1
 
 	showAreaSafe:
-		area_lastSent.SetColor(colSafe.r, colSafe.g, colSafe.b, area_lastAlpha)
-		zone_risk.SetColor(colSafe.r, colSafe.g, colSafe.b, area_lastAlpha)
+		#area_lastSent.SetColor(colSafe.r, colSafe.g, colSafe.b, area_lastAlpha)
+		#zone_risk.SetColor(colSafe.r, colSafe.g, colSafe.b, zone_lastAlpha)
+
+		if area_listColors.Count() != area_list.Count()
+			Log("FC.main: area_listColors.Count() != area_list.Count()")
+
+		# for col in area_listColors
+		# 	a = col.a
+		# 	a -= _timediff/3
+		# 	a = Max(0, a)
+		# 	col.a = a
+
+		i = area_list.Count()
+		while i > 0
+			i -= 1
+			if area_list[i].Distance()<0.2
+				area_list[i].SetColor(colSafe.r, colSafe.g, colSafe.b, 1)
+				area_listColors[i].a = 1
+			else
+				a = area_listColors[i].a
+				a -= _timediff/3
+				a = Max(0, a)
+				area_listColors[i].a = a
+				area_list[i].SetColor(colSafe.r, colSafe.g, colSafe.b, area_listColors[i].a)
+
+		# for area in area_list
+		# 	if area.Distance()<0.2
+		# 		#area.SetColor(colSafe.r, colSafe.g, colSafe.b, 1)
+		# 		DumpVariable(col, 3)
+
+		# for area in area_list
+		# 	DumpVariable(area, 3)
+		# 	area.SetColor(colSafe.r, colSafe.g, colSafe.b, area.a)
+
 	showAreaRisk:
-		area_lastSent.SetColor(colRisk.r, colRisk.g, colRisk.b, area_lastAlpha)
-		zone_risk.SetColor(colRisk.r, colRisk.g, colRisk.b, area_lastAlpha)
-	areasUpdate:
+		#area_lastSent.SetColor(colRisk.r, colRisk.g, colRisk.b, area_lastAlpha)
+		zone_risk.SetColor(colRisk.r, colRisk.g, colRisk.b, zone_lastAlpha)
+	areasAppend:
 		if _state.Position.stage != "Convenience" && _state.Position.stage != "FashionShop"
 			area_lastSent=CreateArea(type="cylinder", stage=_state.Position.stage, x=_state.Position.x, y=_state.Position.y,z=_state.Position.z,r=area_lastSize,h=20,outline=true,compass=false)
 			area_lastSent.SetVisible(true)
 
 			area_list.Insert(area_lastSent)
+			area_listColors.Insert( Color(0.25,0.5,1,1))
 			zone_risk = CreateZone(area_list)
 			zone_risk.SetVisible(true)
 
 			area_lastAlpha = 1
+			zone_lastAlpha = 1
 			if area_lastHunting	
 				showAreaRisk()
 			else
@@ -691,6 +730,7 @@ mainThread:
 		area_lastSent=CreateArea(type="cylinder", stage="Apart", x=0, y=0,z=0,r=area_lastSize,h=20,outline=true,compass=false)
 		area_lastSent.SetVisible(false)
 		area_list = CreateList(area_lastSent)
+		area_listColors = CreateList( Color(0.25,0.5,1,1) )
 		zone_risk = CreateZone(zone_risk)
 		zone_risk.SetVisible(false)
 		showAreaSafe()
@@ -755,8 +795,7 @@ mainThread:
 	debugloop:
 		debugTimer = debugTimer + _timediff
 		if debugTimer > 0.5 && debugInput.IsPressed()
-			##DumpVariable(_state,2)
-			DumpVariable(viewCurrent,3)
+			# DumpVariable(viewCurrent,3)
 			# Log("FC.main : area_lastSent.Inside() : " + area_lastSent.Inside())
 			# Log("FC.main : area_lastSent.Distance() : " + area_lastSent.Distance())
 
