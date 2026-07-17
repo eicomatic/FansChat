@@ -501,7 +501,7 @@ generate_vip_request:
 	if _state != null && _state.Position != null
 		current_area = _state.Position.stage
 
-	if vip_requestAreaChance != 0
+	if _settings.vip_requestAreaChance > 0
 		if Random() > _settings.vip_requestAreaChance && current_area != "Apart"
 			selected_area = current_area
 		else
@@ -532,13 +532,15 @@ generate_vip_request:
 	#Log("FC.VIP: Selected area = " + selected_area)
 
 	is_same_area = false
-	if current_area != null && selected_area == current_area
+	if current_area != null && selected_area == current_area && _settings.vip_requestAreaChance > 0
 		is_same_area = true
 
 	selected_area_text = get_area_text(area=selected_area)
 
-	if is_same_area
+	if is_same_area && _settings.vip_requestAreaChance > 0
 		selected_area_text = selected_area_text
+	else 
+		selected_area_text = ""
 
 	cond = null
 	if expose_pool != null && expose_pool.Count() > 0
