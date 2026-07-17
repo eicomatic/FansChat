@@ -394,12 +394,15 @@ NpcVis: # npcList, camera
 	out.sumFocus = 0.0
 	out.highestFocus = -1.0
 	out.highestNpc = CreateList()
+	out.NpcsInView = CreateList()
 
 	i = npcList.Count()
 	while i > 0
 		i -= 1
 		npc = Copy(npcList[i],deepCopy=true)
 		focus = InFocus_NPC(npc, camera)
+		if focus > 0
+			out.NpcsInView.Insert(npc)
 		out.sumFocus += focus
 		if focus > out.highestFocus
 			out.highestFocus = focus
