@@ -223,7 +223,7 @@ mainThread:
 		sanitize_vip_request()
 		update_vip_mp()
 		penalty = GetCurrentEarnRP()-100
-		SetCurrentEarnRP = Max(0, penalty)
+		SetCurrentEarnRP( Max(0, penalty))
 		chat.Add("Asked moderators to ban the user: -100 RP.", "Right", silent=true)
 		chat.Add("Some fans were disappointed and left.", "Right", silent=true)
 		_save.fans = Ceil(_save.fans * 0.9)
@@ -539,16 +539,16 @@ mainThread:
 		# Log("FC.main: arisk: " + arisk)
 
 		fanScore = 0
-		fanScoreBase = (basis - _settings.fans_boredom*_state.Rank)
+		fanScoreBase = (basis - _settings.fans_boredom*_state.Rank) # allowed to be negative to create a minimum threshold, clamped later
 		if _save.fans > fans_tier1
-			fanScore += (_save.fans-fans_tier1)*fanScore/fans_tier1
+			fanScore += (_save.fans-fans_tier1)*fanScoreBase/fans_tier1
 		if  _save.fans > fans_tier2
-			fanScore += (_save.fans-fans_tier2)*fanScore/fans_tier2
+			fanScore += (_save.fans-fans_tier2)*fanScoreBase/fans_tier2
 		if  _save.fans > fans_tier3
-			fanScore += (_save.fans-fans_tier3)*fanScore/fans_tier3
+			fanScore += (_save.fans-fans_tier3)*fanScoreBase/fans_tier3
 		if  _save.fans > fans_tier4
-			fanScore += (_save.fans-fans_tier4)*fanScore/fans_tier4
-		fanScore*=_settings.score_fansScale
+			fanScore += (_save.fans-fans_tier4)*fanScoreBase/fans_tier4
+		fanScore*= _settings.score_fansScale
 		fanScore = Max(0, Ceil(fanScore) )
 
 		# Log("FC.main: fanScore: " + fanScore)
@@ -746,7 +746,7 @@ mainThread:
 		area_lastSent.SetVisible(false)
 		area_list = CreateList(area_lastSent)
 		area_listColors = CreateList( Color(0.25,0.5,1,1) )
-		zone_risk = CreateZone(zone_risk)
+		zone_risk = CreateZone(area_list)
 		zone_risk.SetVisible(false)
 		showAreaSafe()
 
