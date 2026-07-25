@@ -409,7 +409,6 @@ refresh_vip_request:
 			#Log("FC.VIP: Refresh: generation failed, using default")
 			_save.vip_request = "Exposed_Front"
 			_save.vip_request_text = Tx.VIP_Exposed_Front
-			_save.vip_request_reward = vip_requestScore
 			_save.vip_request_area = "Residence"
 			_save.vip_request_area_text = Tx.Area_Residence
 			_save.vip_request_active = true
@@ -691,13 +690,13 @@ generate_vip_request:
 	part_count = valid_parts.Count()
 
 	if part_count <= 1
-		reward = vip_requestScore * _settings.vip_requestPartMultiplier
+		reward = _settings.vip_requestScore * _settings.vip_requestPartMultiplier
 	elseif part_count == 2
-		reward = vip_requestScore * (_settings.vip_requestPartMultiplier**2)
+		reward = _settings.vip_requestScore vip_requestScore * (_settings.vip_requestPartMultiplier**2)
 	elseif part_count == 3
-		reward = vip_requestScore * (_settings.vip_requestPartMultiplier**3)
+		reward = _settings.vip_requestScore vip_requestScore * (_settings.vip_requestPartMultiplier**3)
 	else
-		reward = vip_requestScore * (_settings.vip_requestPartMultiplier**4) 
+		reward = _settings.vip_requestScore  * (_settings.vip_requestPartMultiplier**4) 
 
 	readable_text = ""
 
@@ -867,15 +866,14 @@ vip_check_current:
 		_result = false
 		return
 
-	## There is a strange bug with the condition. I hope this helps 
-	if vipCondObj.Check() == false 
-		vipCondObj = CreateCondition(vipcond)
-
 	if vipCondObj == null
-		#Log("FC.VIP: CreateCondition failed: " + vipcond)
+		Log("FC.VIP: CreateCondition failed: " + vipcond)
 		clear_vip_request()
 		_result = false
 		return
+
+	if vipCondObj.Check() == false 
+		vipCondObj = CreateCondition(vipcond)
 
 	ok = vipCondObj.Check()
 	#Log("FC.VIP: vipCondObj.Check() = " + ok)
@@ -912,7 +910,7 @@ apply_vip_current_result:
 		mp_focus.SetVisible(false)
 		reward = _save.vip_request_reward
 		if reward == null
-			reward = vip_requestScore * vipRewardScale
+			reward = _settings.vip_requestScore * vipRewardScale
 
 		arisk = (_state.Detection+_state.RpBonus)/2
 		if useAbstractRisk
@@ -921,7 +919,7 @@ apply_vip_current_result:
 		scoreVis = Max(0.5, cVis)
 		reward *= scoreVis
 
-		fans_hype += scoreVis/vip_requestScore*_settings.fans_bumpScale
+		fans_hype += scoreVis/_settings.vip_requestScore * _settings.fans_bumpScale
 		if useAbstractRisk
 			fans_hype*=arisk
 
