@@ -14,4 +14,3 @@
 - CustomMissions v2 is called 'CM' for short
 - The .code files themselves are loaded and exectuted in any arbitrary order.
 - However each 'thread' or 'function' call occurs once per Unity frame (or is polled by CM/Unity in lateupdate maybe)
-- 
