@@ -21,6 +21,16 @@ Locale_CN:
 	Loc.FansChat_RefuseFace = "我不能露脸……万一被人认出来怎么办？"
 	Loc.FansChat_HomeWarning = "我不应该暴露我住的地方……"
 
+	Loc.FansChat_LowAnonDanger_1 = "** This one is way too risky.."
+	Loc.FansChat_LowAnonDanger_2 = "** What am I doing, posting my face here..?"
+	Loc.FansChat_LowAnonDanger_3 = "** My face got in the frame..."
+	Loc.FansChat_LowAnonDanger_4 = "** I forgot to cover my face..!"
+	Loc.FansChat_LowAnonDanger_5 = "** Here's a face reveal...?"
+
+	Loc.FansChat_PhotoInRiskZone_1 = "** wait, i know that spot"
+	Loc.FansChat_PhotoInRiskZone_2 = "** i saw her a few minutes ago LOL"
+	Loc.FansChat_PhotoInRiskZone_3 = "** I know where she is"
+
 	# 普通回复前半句
 	Loc.FansChat_NormalPrefix_0 = "这个有点大胆……"
 	Loc.FansChat_NormalPrefix_1 = "你是不是开始放开了？"
