@@ -57,10 +57,10 @@ if _save.fans==null
 # 文本函数
 # -----------------------------------------
 get_fanschat_risky_message_list:
-	_result = CreateList(Tx.FansChat_LowAnonDanger,Tx.FansChat_LowAnonDanger_1,Tx.FansChat_LowAnonDanger_2,Tx.FansChat_LowAnonDanger_3,Tx.FansChat_LowAnonDanger_4,)
+	_result = CreateList(Tx.FansChat_LowAnonDanger_1,Tx.FansChat_LowAnonDanger_2,Tx.FansChat_LowAnonDanger_3,Tx.FansChat_LowAnonDanger_4)
 
 get_fanschat_risk_zone_message_list:
-	_result = CreateList(Tx.FansChat_PhotoInRiskZone,Tx.FansChat_PhotoInRiskZone_1,Tx.FansChat_PhotoInRiskZone_2,)
+	_result = CreateList(Tx.FansChat_PhotoInRiskZone_1,Tx.FansChat_PhotoInRiskZone_2,Tx.FansChat_PhotoInRiskZone_3)
 
 get_fanschat_normal_prefix_list:
 	_result = CreateList(Tx.FansChat_NormalPrefix_0,Tx.FansChat_NormalPrefix_1,Tx.FansChat_NormalPrefix_2,Tx.FansChat_NormalPrefix_3,Tx.FansChat_NormalPrefix_4,Tx.FansChat_NormalPrefix_5,)
