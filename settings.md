@@ -4,6 +4,11 @@ Global-scope constants, evaluated once at mod load. No labels/functions — ever
 is a top-level variable in the mod's root scope, so every thread and function in every
 `.code` file can read it via the scope chain.
 
+> **This file is deprecated.** `meta.json` + `_settings.*` is the authority for anything a
+> player can tune. Do not add new knobs here, and prefer `_settings.X` over the bare global
+> at any call site you touch. What remains is the debug input, a few genuinely
+> non-user-facing constants, and dead weight.
+
 ## Contents
 
 ### Input objects
@@ -19,10 +24,10 @@ is a top-level variable in the mod's root scope, so every thread and function in
 | `scorevips` | 0.0 | **nobody** |
 | `vipsBumpChance` | 0.5 | **nobody** |
 | `scorePerVip` | 1 | **nobody** |
-| `vip_requestScore` | 100 | `VIP_Pool.generate_vip_request`, `VIP_Pool.apply_vip_current_result` |
-| `vip_requestPartMultiplier` | 1.2 | *shadowed* — all call sites use `_settings.vip_requestPartMultiplier` |
-| `vipRewardScale` | 1 | `VIP_Pool.generate_vip_request`, `apply_vip_current_result` |
-| `anonThreshold` | 0.3 | *shadowed* — all call sites use `_settings.anonThreshold` |
+| `vip_requestScore` | 100 | *shadowed, dead* — all call sites now use `_settings.vip_requestScore` |
+| `vip_requestPartMultiplier` | 1.2 | *shadowed, dead* — all call sites use `_settings.vip_requestPartMultiplier` |
+| `vipRewardScale` | 1 | `VIP_Pool.generate_vip_request`, `apply_vip_current_result` — the only live constant here |
+| `anonThreshold` | 0.3 | *shadowed, dead* — all call sites use `_settings.anonThreshold` |
 
 ### Backwards-compatibility aliases
 These mirror `_settings.*` into bare globals so older code that predates the settings menu
@@ -41,14 +46,13 @@ the rest are read via `_settings.` at their call sites.
   read anywhere in the project. Either they are leftovers from an older scoring model or
   they were meant to be wired into `scorePhoto`. Safe to delete unless you remember what
   they were for.
-- **Two sources of truth for the same knob.** `vip_requestScore = 100` here, but
-  `meta.json` defines `vip_requestScore` with default **75**. `VIP_Pool.code` uses the
-  local `100` when *computing* the reward (`generate_vip_request`, line ~694) and
-  `_settings.vip_requestScore` (75 by default) when *capping* it (line ~785). Same split
-  in `apply_vip_current_result` (local at line ~915). This is almost certainly not
-  intentional — the cap can be lower than the base for a 1-part request.
-  Same shadowing problem for `vip_requestPartMultiplier` (1.2 here vs 1.3 default in
-  meta.json) and `anonThreshold` (0.3 here vs a 0–2 slider in meta.json).
+- **Fixed: two sources of truth for the same knob.** `VIP_Pool.code` used to compute VIP
+  rewards from the local `vip_requestScore = 100` while capping them with
+  `_settings.vip_requestScore` (default **75**), so at Rank 0 every request paid exactly the
+  cap. All `VIP_Pool.code` call sites now read `_settings.*`. The three shadowing constants
+  are left in place only so any third-party `.code` file still referencing them keeps
+  loading — **they no longer affect anything in this mod** and should be deleted once you're
+  confident nothing external reads them.
 - Aliases are captured **at load time**, so a mid-game settings change is not picked up by
   anything reading the alias. `_settings.*` reads are live. Worth standardising on one.
 - **Question:** was the intent that `settings.code` be the "defaults for users without the

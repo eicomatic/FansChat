@@ -39,7 +39,9 @@ locale thread runs first* the winner if both are somehow created — the explici
 | `FansChat_Button_*` | 2 | `FansChat.waitForCooldown` — the two chat buttons |
 | `FansChat_VIP_*` | 2 | `FansChat.update_vip_mp`, `FansChat.scorePhoto` |
 | `FansChat_FansPrefix`, `_RP_Suffix`, `_NewFans_Suffix`, `_BestPrefix`, `_BestSuffix` | 5 | `FansChat.step1`, `FansChat.scorePhoto` |
-| `FansChat_LowAnonDanger`, `_RefuseFace`, `_HomeWarning` | 3 | `FansChat.photo_Hunted`, `refusePhoto`, `homeWarning` |
+| `FansChat_LowAnonDanger_1..5` | 5 | `get_fanschat_risky_message_list` |
+| `FansChat_PhotoInRiskZone_1..3` | 3 | `get_fanschat_risk_zone_message_list` |
+| `FansChat_RefuseFace`, `_HomeWarning` | 2 | `FansChat.refusePhoto`, `homeWarning` |
 | `FansChat_NormalPrefix_0..5` / `NormalSuffix_0..5` | 12 | `get_fanschat_normal_prefix_list` / `_suffix_list` |
 | `FansChat_VIPPrefix_0..5` / `VIPSuffix_0..5` | 12 | `get_fanschat_vip_prefix_list` / `_suffix_list` |
 | `VIP_*` | ~90 | `VIP_Pool.get_vip_part_text` — one per requestable condition |
@@ -54,28 +56,36 @@ locale thread runs first* the winner if both are somehow created — the explici
 
 ## Notes / bugs / questions
 
-### Missing keys — this is a live bug
+### Key coverage — currently clean, and worth keeping that way
 
-`FansChat.code` builds message lists from keys that **do not exist in this file** (nor in
-`Text_CN.code`):
+Every `Tx.*` reference across all `.code` files now resolves in **both** `Text_EN.code` and
+`Text_CN.code`, and neither locale has a key the other lacks.
 
+This was not true before: the risk / risk-zone message families were referenced but never
+defined (making `get_fanschat_risk_zone_message_list` return an all-null list — the cause of
+the `# why the fuck are the suffixes null sometimes` comment), and a later rewrite of the
+`VIP_*` block dropped eight keys that `VIP_Pool.get_vip_part_text` still reads
+(`VIP_SubCondition_Risk_Panting`, `VIP_DetectionHigh`, `VIP_Futanari`, `VIP_Dashing`,
+`VIP_TimedHandcuffObject`, `VIP_TimedHandcuffBack`, `VIP_WatchedNpc`, `VIP_ShowingOffNpc`).
+
+Because a missing key evaluates to **null** rather than raising, this class of bug is silent
+— it shows up as a blank chat line or a blank VIP request, not an error. Run this audit
+after any edit to either locale file:
+
+```sh
+grep -rhno "Tx\.[A-Za-z0-9_]*" *.code    | sed 's/.*Tx\.//'  | sort -u > used.txt
+grep -rhno "Loc\.[A-Za-z0-9_]*" Text_EN.code | sed 's/.*Loc\.//' | sort -u > en.txt
+grep -rhno "Loc\.[A-Za-z0-9_]*" Text_CN.code | sed 's/.*Loc\.//' | sort -u > cn.txt
+comm -23 used.txt en.txt   # used but undefined  -> blank text in game
+comm -23 en.txt   cn.txt   # EN key with no CN twin
+comm -13 en.txt   cn.txt   # CN key with no EN twin
 ```
-Tx.FansChat_LowAnonDanger_1 .. _4     (get_fanschat_risky_message_list)
-Tx.FansChat_PhotoInRiskZone           (get_fanschat_risk_zone_message_list)
-Tx.FansChat_PhotoInRiskZone_1 .. _2
-```
 
-`get_fanschat_risky_message_list` therefore returns `[<real string>, null, null, null,
-null, null]` and `get_fanschat_risk_zone_message_list` returns `[null, null, null, null]`
-— **every** risk-zone message is null. `photo_Hunted` then does
-`message[RandomInt(0, message.Count())]` and passes the result to `chat.Add`, so the player
-sees blank chat lines most of the time. This is the answer to the
-`# why the fuck are the suffixes null sometimes` comment in `FansChat.code` line 377.
+All three should print nothing.
 
-Also unresolved: `Tx.VIP_Watched`, `Tx.VIP_ShowingOff`, `Tx.VIP_ShowingOffWithNpc` —
-referenced in `VIP_Pool.get_vip_part_text`. Two are inside commented-out branches, but
-`VIP_ShowingOffWithNpc` is in a live `elseif` (line 243) that is **unreachable anyway**
-because line 241 tests the identical string `"ShowingOff,SubCondition_Vis_NPC"`.
+Note `VIP_ShowingOffWithNpc` now exists but its `elseif` in `get_vip_part_text` (line 243)
+is still **unreachable**, because line 241 tests the identical string
+`"ShowingOff,SubCondition_Vis_NPC"`.
 
 ### `{AREA}` placeholders are never substituted
 
@@ -94,9 +104,11 @@ prefix/suffix pairs like `VIP_AreaPrefix`/`VIP_AreaSuffix` so plain concatenatio
 
 ### Other
 
-- **No `Locale_JA`.** `meta.json` exposes a `JA` boolean setting, but `FansChat.load` never
-  tests `_settings.JA` and no Japanese locale thread exists. Turning the setting on does
-  nothing. `AGENTS.md` states three target languages.
+- **No `Locale_JA` yet — planned for a future version.** `meta.json` already exposes the `JA`
+  boolean, but `FansChat.load` never tests `_settings.JA` and no Japanese locale thread
+  exists, so turning the setting on currently does nothing. Adding it is mechanical: copy
+  `Text_EN.code`, rename the label to `Locale_JA`, add an `elseif _settings.JA` branch to
+  `load`. Keep the key audit above passing for three files instead of two.
 - `Loc.VIP_DetectionHigh`'s comment says *"raises Manaka's Detection value above 1"*, while
   the same comment in `Text_CN.code` says *"above 100"*. The actual condition
   (`VIP_Pool` pool entry `"Detection>1"`) uses 1, matching the `conDetection_*` scale in

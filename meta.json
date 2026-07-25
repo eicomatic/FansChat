@@ -165,6 +165,22 @@
 			}
 		},
 		{
+			"name":"score_npcScale",
+			"title":" ",
+			"type":"Float",
+			"minvalue":0.0,
+			"maxvalue":20.0,
+			"default":5.0
+		},
+		{
+			"type":"Label",
+			"title":{
+				"En":" RP per onlooker in the photo\n\n",
+				"Sc":" **RP per onlooker in the photo\n\n",
+				"Ja":"** RP per onlooker in the photo\n\n"
+			}
+		},
+		{
 			"name":"fans_bumpScale",
 			"title":" ",
 			"type":"Float",

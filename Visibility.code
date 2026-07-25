@@ -11,6 +11,7 @@ cosEdge   = Cos(halfFov)
 updateViewCurrent:
 	# Log("FC.Common : updateViewCurrent")
 	facing = ManakaDotCamera() * -1
+	viewCurrent.facing = facing # raw, unclamped: +1 = facing straight at camera, 0 = side-on, -1 = facing straight away. Use this for any "which way is she turned" test - viewCurrent.front is a clamped focus rating and can never be negative.
 
 	focusFront = Max(0,facing)
 	if focusFront > viewThresholdFront
@@ -28,7 +29,7 @@ updateViewCurrent:
 		c=a/b
 
 		viewCurrent.front=c
-		Log("FC.Common : viewCurrent.face " + c)
+		# Log("FC.Common : viewCurrent.front " + c)
 	else
 		viewCurrent.front = 0
 

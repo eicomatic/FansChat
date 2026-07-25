@@ -169,13 +169,33 @@ result = ScoreSnapshotData(scoreTable, photo)
 
 basis   = Max(0, result.rp) * _settings.conditionScoreScale
 arisk   = (photo.Detection + photo.RpBonus)/2      # if useAbstractRisk, else 1
-score   = (basis + fanScore)/2 * arisk             # only when basis > 0
+
+# offline audience: existing followers
+fanScoreBase = basis - _settings.fans_boredom*_state.Rank   # may go negative -> acts as a minimum-quality threshold
+fanScore = sum over the four tiers of (fans - tierN)*fanScoreBase/tierN
+fanScore = Max(0, Ceil(fanScore * _settings.score_fansScale))
+
+# live audience: onlookers actually in the frame
+npcScore = Max(0, Ceil(result.npcScore * _settings.score_npcScale))
+
+score   = (basis + fanScore + npcScore)/2 * arisk  # only when basis > 0
 payout  = Ceil(score)
 
 fans_hype += (result.highestScore * arisk) - (_settings.fans_boredom * Rank/2)
 if fans_hype > fans_hypeTarget:
     newFans = Ceil(100 * _settings.fans_bumpScale * (1 + Rank/7))
 ```
+
+Two independent audiences feed the payout:
+
+| term | source | scale setting |
+|---|---|---|
+| `fanScore` | `_save.fans`, the follower count, via four tier breakpoints | `score_fansScale` |
+| `npcScore` | `result.npcScore` from `ScoreSnapshotData` — 1 per NPC in frame, +1 if they see Manaka, +1 if they see her flashing | `score_npcScale` |
+
+`fanScoreBase` is deliberately allowed to go negative: a low-quality shot at high Rank
+produces a negative per-tier contribution, so a large following alone does not carry a bad
+photo. The final `Max(0, ...)` floors it.
 
 Then it strips brackets/commas out of `highestName` for the "Your fans loved: X" line,
 merges the score messages with the fan replies, and hands the list to `chatoutput`.
@@ -209,41 +229,38 @@ and `FashionShop`), `areasReset` (called on stage change).
 
 ## Notes / bugs / questions
 
+### Fixed
+
+- **The Deny Request penalty did nothing.** `SetCurrentEarnRP = Max(0, penalty)` was an
+  assignment, not a call — it created a local variable named after the function. The chat
+  said "-100 RP" and the 10% fan loss applied, but no RP was deducted.
+  Now `SetCurrentEarnRP( Max(0, penalty) )`.
+
+- **The fan bonus was always 0.** Each of the four tiers multiplied by `fanScore`, which was
+  seeded at `0`; `fanScoreBase` was computed and never referenced. Fan count contributed
+  nothing to photo RP, contradicting the README and making `score_fansScale` and
+  `fans_boredom` inert on this path. All four tiers now multiply by `fanScoreBase`.
+
+- **`areasReset` broke the risk zone.** `zone_risk = CreateZone(zone_risk)` passed the old
+  Zone object where `area_list` was expected, on **every stage change**. Now
+  `CreateZone(area_list)`.
+
+- **Missing localisation keys produced blank chat.** The risk / risk-zone message lists
+  referenced `Tx.FansChat_LowAnonDanger_*` and `Tx.FansChat_PhotoInRiskZone_*` keys that
+  existed in neither locale, so `get_fanschat_risk_zone_message_list` returned an all-null
+  list. This was the cause of the `# why the fuck are the suffixes null sometimes` comment.
+  Both key families now exist in EN and CN.
+
+- **`npcScore` was computed and thrown away.** `ScoreSnapshotData` returns `out.npcScore`
+  (a tally of onlookers in frame) and `scorePhoto` never read it. Now folded into the payout
+  alongside `fanScore`, scaled by the new `_settings.score_npcScale`. See the `scorePhoto`
+  formula above.
+
 ### Confirmed bugs
-
-- **The Deny Request penalty does nothing.** Line 226:
-  ```
-  penalty = GetCurrentEarnRP()-100
-  SetCurrentEarnRP = Max(0, penalty)      <-- assignment, not a call
-  ```
-  This creates a local variable named `SetCurrentEarnRP` and never calls the function. The
-  chat still says "-100 RP" and the 10% fan loss *does* apply, so the player sees a penalty
-  message with no RP effect. Fix: `SetCurrentEarnRP(Max(0, penalty))`.
-
-- **The fan bonus is always 0.** Lines 541–552:
-  ```
-  fanScore = 0
-  fanScoreBase = (basis - _settings.fans_boredom*_state.Rank)   # computed, never used
-  if _save.fans > fans_tier1
-      fanScore += (_save.fans-fans_tier1)*fanScore/fans_tier1   # fanScore is still 0
-  ...
-  ```
-  Every tier multiplies by `fanScore`, which starts at 0 and therefore stays 0 through all
-  four tiers. `fanScoreBase` — clearly the intended seed — is never referenced.
-  **Net effect: fan count contributes nothing to photo RP**, contradicting the README
-  ("RP reward for photos is increased based on the number of Fans") and making
-  `_settings.score_fansScale` and `fans_boredom` inert on this path. This is the single
-  biggest gameplay bug in the file. Presumably `fanScore = fanScoreBase` was meant to
-  precede the tier block.
 
 - **`FC.zone_Risk` publishes null.** Line 804 reads `Global("FC.zone_Risk", zone_Risk)` —
   the variable is `zone_risk` (lowercase `r`). `zone_Risk` is undefined, so the global is
   set to null. Capitalisation-sensitive language, per `AGENTS.md`.
-
-- **`areasReset` breaks the risk zone.** Line 749: `zone_risk = CreateZone(zone_risk)` —
-  passes the old Zone object where the `area_list` is expected. Every other construction
-  site uses `CreateZone(area_list)`. Since `areasReset` runs on **every stage change**, the
-  risk zone is likely broken from the first time the player walks through a portal.
 
 - **Low-anonymity flag gets cleared by the risk-zone check.** Lines 263–277:
   ```
@@ -257,13 +274,6 @@ and `FashionShop`), `areasReset` (called on stage change).
   A face-revealing photo taken *outside* any risk zone has `area_lastHunting` reset to
   false by the `else`, so the areas never pulse magenta even though `lowAnon` is true. The
   two checks need to be combined (`if A || B` / `elseif` chain) rather than sequential.
-
-- **Missing localisation keys produce blank chat.** `get_fanschat_risky_message_list` and
-  `get_fanschat_risk_zone_message_list` reference
-  `Tx.FansChat_LowAnonDanger_1..4` and `Tx.FansChat_PhotoInRiskZone`, `_1`, `_2` — none of
-  which exist in `Text_EN.code` or `Text_CN.code`. Risk-zone messages are **always** null;
-  risky messages are null 5 times out of 6. This is the cause of the
-  `# why the fuck are the suffixes null sometimes` comment at line 377. See `Text_EN.md`.
 
 - **`fanschat_spawn_hunter` has no listener.** Line 502 fires it (roughly half the
   non-lowAnon hunter rolls), but `Hunter_chat.hunter_chat_main` never registers
@@ -312,7 +322,13 @@ and `FashionShop`), `areasReset` (called on stage change).
   (`Sin` of a value that only ever spans 0..6 radians gives slightly under one full cycle).
 - **`_settings.anonThreshold` is a 0–2 slider**, but `Anonymity.CheckAnonymity` can never
   exceed ~0.83 in practice (see `Anonymity.md`). Anything above 0.83 makes every photo
-  risky. The slider range should probably be 0–1, or 0–0.85.
+  risky. The slider range should probably be 0–1, or 0–0.85. **Still open** — no decision
+  has been made on whether the 0.83 ceiling is intended or whether hair coverage should
+  reach 1.0.
+- **`score_npcScale` default (5.0) is a first guess.** `npcScore` is a small integer tally
+  (1–3 per onlooker), so at the default a single NPC watching her flash is worth 15 raw
+  points into the `(basis + fanScore + npcScore)/2` average — comparable to a mid-tier
+  condition. Needs play-testing against `score_fansScale`.
 - **`updateGlobals` treats the globals as authoritative.** For each value it *reads back*
   from the global if one exists (`_save.fans = Global("FC.fans")`), which is what makes them
   writable by other mods — but it means a mod that sets `FC.fans` to garbage corrupts the

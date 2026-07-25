@@ -32,11 +32,28 @@ publishes the list as the `FC.viewCurrent` global.
 
 | field | meaning | value when failing its threshold |
 |---|---|---|
-| `viewCurrent.front` | how directly Manaka faces the camera | `0` |
+| `viewCurrent.facing` | **raw** orientation, -1..1. `+1` = facing straight at camera, `0` = side-on, `-1` = facing straight away | n/a — never clamped |
+| `viewCurrent.front` | how directly Manaka faces the camera, remapped focus rating **0..1** | `0` |
 | `viewCurrent.side` | how side-on she is | `-1` |
 | `viewCurrent.face` | head in frame, scaled by facing and zoom | `0` |
 | `viewCurrent.body` | torso in frame, scaled by zoom | `0` |
 | `viewCurrent.crotch` | crotch in frame, scaled by facing and zoom | `0` |
+
+### `facing` vs `front` — read this before touching either
+
+These are **not** interchangeable, and conflating them was the cause of the "front condition
+always passes" bug.
+
+- `facing` is the raw signed value. It is the only field that can answer *which way is she
+  turned*.
+- `front` is a **focus rating**: it is `0` whenever `facing <= viewThresholdFront`, and
+  otherwise the remap of `facing` onto 0..1. Because it is floored at 0, **any test of the
+  form `front > -something` is unconditionally true**, and any test of the form
+  `Min(0, front)` is unconditionally `0`.
+
+`viewCurrent.facing` was added specifically so `ConditionRewards.ConditionVisibility` has
+something signed to gate on. All orientation gates there now use `facing`; `front` is used
+only where a 0..1 magnitude is wanted.
 
 Each field uses the same inline remap: take the raw focus value, clamp to
 `[inMin, inMax]`, and rescale to `[outMin, outMax]`. `face`, `body` and `crotch` are then
@@ -60,10 +77,10 @@ frame.
 
 ### `ManakaDotCamera()` → -1..1
 Dot of Manaka's forward vector with the camera's forward vector.
-**Negative means she is facing the camera** — `updateViewCurrent` multiplies by -1 to get
-its `facing` value, but `ConditionRewards.ConditionVisibility` calls `ManakaDotCamera()`
-raw and compares against the un-negated threshold. Easy to get backwards; check the sign
-convention before touching either.
+**Negative means she is facing the camera.** `updateViewCurrent` multiplies by -1 once, and
+stores the result as `viewCurrent.facing` (so `+1` = facing the camera). **Prefer
+`viewCurrent.facing` over calling this directly** — the double negative is where the sign
+bugs came from.
 
 ### `NpcDotCamera(npc [, cam])` → -1..1
 Same idea for an NPC. Accepts named or positional args; `cam` defaults to `_state.Camera`.
@@ -83,6 +100,15 @@ polls it through an `Output:` label.
 ---
 
 ## Notes / bugs / questions
+
+### Fixed
+
+- **`viewCurrent.front` was being used as a signed orientation test.** `front` is clamped to
+  `0` when `facing <= viewThresholdFront`, so every downstream `front > -threshold` gate in
+  `ConditionRewards.ConditionVisibility` passed regardless of which way Manaka was turned —
+  the reported symptom "the front check passes even when she is not facing the camera".
+  Fixed by publishing the raw `viewCurrent.facing` here and rewriting the five gates in
+  `ConditionVisibility` to use it. See `ConditionRewards.md`.
 
 ### Confirmed bugs
 

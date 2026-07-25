@@ -109,6 +109,29 @@ irrelevant to this condition and it returns **1** (full credit, no geometry chec
 Note step 5 takes the **maximum** across regions, not a sum — one well-framed body part is
 enough.
 
+#### Orientation gates in step 5
+
+All "which way is she turned" gates read **`viewCurrent.facing`** (raw, `+1` = facing the
+camera, `-1` = facing away). They must never read `viewCurrent.front`, which
+`Visibility.updateViewCurrent` floors at `0` — see the `facing` vs `front` section of
+`Visibility.md`.
+
+| region | gate | reads as |
+|---|---|---|
+| Front / Futa | `facing > modifiedFacingThreshold` | camera is in front of her |
+| HipCrouch | `facing < modifiedFacingThreshold` | camera is *not* in front — mutually exclusive with the above |
+| Hip (front-exposed) | `facing > modifiedFacingThreshold` | camera in front, breasts exposed |
+| Hip (rear-exposed) | `facing < -modifiedFacingThreshold` | camera behind, groin/butt exposed |
+| Futa side check | `facing > -0.33 && side < 0.66` | roughly front-on and not side-on |
+| Face | `Min(0, facing)` halves the face rating when facing away | |
+
+`modifiedFacingThreshold` goes negative as `cBonus` rises, which is what lets a
+high-visibility item (`Vis_High`, nudity) score from side-on or behind. That mechanic was
+inert while the gates read the clamped `front`.
+
+`front` (= `viewCurrent.front * modChest`) is still used, but only as a 0..1 **magnitude**
+in the score expressions — never as a direction test.
+
 ### `ConditionsToSnapshotData(ssd, sTable [, , state], requireExposure)` → snapshot data
 Walks `sTable.array` **backwards**, checks each condition, and for every true one with
 `vis > 0` records:
@@ -181,6 +204,25 @@ frequently wrong"*.
 
 ## Notes / bugs / questions
 
+### Fixed
+
+- **Orientation gates read a value that could never be negative.** All five `viewCurrent.front`
+  direction tests in `ConditionVisibility` now read `viewCurrent.facing`. See the
+  *Orientation gates* subsection above and `Visibility.md`.
+- **`front` was computed and then discarded.** Line 566 built `front = viewCurrent.front*modChest`
+  and the score expression on the next line used the unmodified `viewCurrent.front`, so
+  `modChest` had no effect even once the modifiers get wired up. Now uses `front`.
+- **`Min(0, viewCurrent.front)` in the face rating was always `0`.** The "facing away halves
+  the face rating" penalty never fired. Now `Min(0, viewCurrent.facing)`.
+- **Detection tiers are now explicitly bracketed** — `"[Detection>=1.33,Detection<1.66]"` etc.
+  Bare commas parse as AND, but these are the one place where an OR reading would have been
+  catastrophic (all 14 ShowingOff × Detection rows firing at once), so they are no longer
+  left to inference.
+- **Gap at `Detection == 0.33`.** `Detection_VeryLow` was `<0.33` and `Detection_Low` was
+  `>0.33`, so exactly 0.33 matched neither tier. `Detection_Low` is now `>=0.33`.
+- **Per-frame log storm.** The `Vis_NPC` if/else at line 518 existed only to log and ran on
+  every frame via the VIP focus meter. Removed. `npcScore`'s log is commented out.
+
 ### Confirmed bugs
 
 - **Malformed condition string, line 175.** The `AdultToy_PistonFuta` entry ends
@@ -228,14 +270,6 @@ frequently wrong"*.
 
 ### Suspicious
 
-- **The `_Front` visibility gate may be a no-op.** Line 568 reads
-  `if front > -modifiedFacingThreshold`, with the comment *"negative facing = towards
-  camera! Unlike other checks, cutoff is not pre-applied to viewCurrent.front"*. But
-  `Visibility.updateViewCurrent` **does** pre-apply the cutoff — it clamps
-  `viewCurrent.front` to `Max(0, facing)` and zeroes it below threshold. So `front` is
-  never negative, the right-hand side is normally negative, and the branch always passes.
-  The comment is stale relative to `Visibility.code`. Which of the two is correct?
-
 - **`taggedX = Max(0, Find(...))` conflates "found at index 0" with "not found".** Every
   tag test uses this idiom. It is safe today because every multi-part condition string
   starts with `[`, so a tag can never sit at index 0 — but a single-token entry like
@@ -266,10 +300,6 @@ frequently wrong"*.
   overwritten at line 385. Lines 340 and 342 log unconditionally on every scored condition,
   as does line 345 and the NPC loop at 365 and 380 — this is a per-photo log storm.
 
-- **`out.npcScore` is computed but never consumed.** `FansChat.scorePhoto` reads
-  `resultData.rp`, `.highestName` and `.highestScore` only. Was NPC presence meant to add
-  RP directly?
-
 - **`highestName`/`highestScore` ignore visibility.** The "best condition" is chosen by raw
   `rp`, so a barely-visible 199-point condition beats a perfectly-framed 100-point one, and
   hype (which uses `bestScore`) follows the same ranking. Deliberate?
@@ -279,6 +309,24 @@ frequently wrong"*.
   `Walking_Pose` are used by `VIP_Pool.code`. `conCoatOpen`/`Coat_Open` and
   `conNotAll`/`NotAll` — `NotAll` *is* used in the Orgasm rows; `Coat_Open` is not.
 
+### Unbracketed comma lists — resolved
+
+The CM2 docs define `[a,b]` as AND and `(a,b)` as OR but say nothing about a comma list with
+**no** brackets. **A bare comma defaults to AND.** So the several dozen unbracketed strings
+across this file and `VIP_Pool.code` (e.g. `"AdultToy_Vibrator,SubCondition_Vis_Groin"`,
+`"!Skill_Slow,!Skill_TimeStop"`) do what they read as.
+
+The `conDetection_*` range pairs have been explicitly bracketed anyway, because they were the
+one case where an OR reading would have made all 14 ShowingOff × Detection rows (33–199 RP)
+fire on a single photo. The remaining bare-comma strings are left as-is: they are correct
+under AND, and `VIP_Pool.get_vip_part_text` matches its pool strings by **exact string
+equality**, so bracketing a pool entry means editing the pool and the lookup table in
+lockstep — churn with no behavioural change.
+
+Still worth a look: `conCosplaySet_Sister` (line 748) opens with `(...)`, continues with
+unbracketed commas, and has a **stray closing `]`** with no opener. That one is malformed
+regardless of how bare commas parse.
+
 ### Questions
 
 - Was the intent that this file be usable standalone? It currently depends on
@@ -286,25 +334,3 @@ frequently wrong"*.
   other files, none of which it declares.
 - The Detection tier boundaries (`0.15 / 0.33 / 0.75 / 1.33 / 1.66 / 2.00 / 2.33`) look
   hand-tuned. Is there a reference for the game's actual Detection range?
-- **Unbracketed comma lists — highest-impact open question in the file.** The CM2 docs
-  define `[a,b]` as AND and `(a,b)` as OR, but say nothing about a comma list with **no**
-  brackets. Seven sub-conditions rely on one:
-
-  ```
-  conRisk_Busting   = "Moisture>0.90,Ecstasy>0.90"
-  conRisk_Blushing  = "Ecstasy>0.5,Stamina<0.10"
-  conRisk_Panting   = "Ecstasy>0.90,Stamina<0.10"
-  conDetection_VeryLow = "Detection<0.33,Detection>0.15"
-  conDetection_Low     = "Detection<0.75,Detection>0.33"
-  ...through conDetection_VeryHigh
-  ```
-
-  Every one of these only makes sense as AND. If the parser treats a bare comma as OR (or
-  as a malformed expression), the `conDetection_*` range pairs become true for essentially
-  every Detection value — and the ShowingOff × Detection block (14 rows, 33–199 RP) would
-  all fire at once on a single photo. `conCosplaySet_Sister` (line 748) has the same shape,
-  opening with `(...)` and then continuing with unbracketed commas and a stray closing `]`.
-  Worth testing in-game before anything else in this file.
-  Note `VIP_Pool.code` also emits unbracketed comma strings into `CreateCondition`
-  (e.g. `"AdultToy_Vibrator,SubCondition_Vis_Groin"`), so the answer affects VIP requests
-  too.

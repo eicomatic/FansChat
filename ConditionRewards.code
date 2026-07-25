@@ -377,8 +377,8 @@ ScoreSnapshotData:
 		if npc.SeesFlashing
 			npcScore+=1
 
-	Log("FC.CR: npcScore : " + npcScore)
-	out.npcScore = npcScore
+	# Log("FC.CR: npcScore : " + npcScore)
+	out.npcScore = npcScore # 1 per NPC in frame, +1 if they see Manaka, +1 if they see her flashing. Consumed by FansChat.scorePhoto
 	out.highestName = highestName
 	out.highestScore = highestScore
 	out.rp = rp	
@@ -515,10 +515,7 @@ ConditionVisibility: # conString [, modHip,modChest]
 	if Find("Vis_NPC", conString) >= 0
 		npcVisCheck = NpcVis()
 		npcVis.focus = npcVisCheck.sumFocus
-		if npcVis.focus>0
-			Log("FC.CR: NPC in frame!" + npcVis.focus)
-		else
-		 	Log("FC.CR: Vis_NPC, but no NPC in frame")
+		# Log("FC.CR: Vis_NPC, sumFocus: " + npcVis.focus)
 
 	if Find("Expos", conString) >= 0 || Find("Vis_", conString) >= 0 # If the condition includes Expose requirement, even if Exposed_None, process all visibility
 		# Visibility Angle bonus/penalties
@@ -563,18 +560,20 @@ ConditionVisibility: # conString [, modHip,modChest]
 		# Log("FC.CR: Tagged Futa")
 
 		# Visibility Front
+		# Gate on viewCurrent.facing (raw, +1 = towards camera). viewCurrent.front is a focus rating already
+		# clamped to 0 by Visibility.updateViewCurrent, so it can never tell us which way she is turned.
 		front = viewCurrent.front*modChest
-		Log("FC.CR: front:"+front)
-		if front > -modifiedFacingThreshold 
-			Log("FC.CR:  < Facing camera, checking : _Front")
+		# Log("FC.CR: front:"+front+" facing:"+viewCurrent.facing)
+		if viewCurrent.facing > modifiedFacingThreshold # a high visibility bonus drives modifiedFacingThreshold negative, letting side-on and rear shots through
+			# Log("FC.CR:  < Facing camera, checking : _Front")
 			if taggedFront > 0 # Checks if required anatomy is in view (Expose_Front)
-				vis =Max( viewCurrent.front, viewCurrent.body )*cBonus#Front Vis: determine entirely by how directly she is facing camera
+				vis =Max( front, viewCurrent.body )*cBonus#Front Vis: determine entirely by how directly she is facing camera
 				cVis=Max(vis,cVis)
-				# Log("FC.CR:  << Visible : _Front : " + viewCurrent.front)
+				# Log("FC.CR:  << Visible : _Front : " + front)
 
 				# Visibility Futa
 				if taggedFuta > 0
-					vis=Min(viewCurrent.crotch,viewCurrent.front)*2*cBonus
+					vis=Min(viewCurrent.crotch,front)*2*cBonus
 					cVis=Max(vis,cVis)
 		else
 			if taggedFront > 0  # Checks if required anatomy is in view (Expose_Front)
@@ -606,28 +605,28 @@ ConditionVisibility: # conString [, modHip,modChest]
 		if crotch > -cAngleBonus
 			# Log("FC.CR:  < Crotch Focus, checking facing : _HipCrouch and _Hip")
 			# HipCrouch
-			if ManakaDotCamera() < modifiedFacingThreshold # If camera is behind Manaka, check HipCrouch
-				# Log("FC.CR:  << Facing passed, checking condition : _HipCrouch " + viewCurrent.front)
-				if taggedHipCrouch > 0 
+			if viewCurrent.facing < modifiedFacingThreshold # If camera is not in front of Manaka, check HipCrouch. Mutually exclusive with the _Front gate above
+				# Log("FC.CR:  << Facing passed, checking condition : _HipCrouch " + viewCurrent.facing)
+				if taggedHipCrouch > 0
 					if _state.Crouching || _state.Coat.Dropped || conVisPose.Check() || conGroin.Check()  # There are a lot of edge cases where HipCrouch SHOULD be visible, that we can't accurately check for, so we account for extra opportunities
 						# Log("FC.CR:  <<< Visible : _HipCrouch : _state.Crouching || _state.Coat.Dropped || conVisPose.Check() || conGroin.Check(): " + viewCurrent.crotch)
-						vis=Max( (viewCurrent.crotch*cBonus), (Abs(viewCurrent.front*cBonus)-modifiedFacingThreshold) )#HipCrouch Vis: Highest of crotch focus or facing
+						vis=Max( (viewCurrent.crotch*cBonus), (Abs(viewCurrent.facing)*cBonus-modifiedFacingThreshold) )#HipCrouch Vis: Highest of crotch focus or facing
 						cVis=Max(vis,cVis)
 					else
 						cNotVis+=visFlatPenalty
 						# Log("FC.CR:  <<< Not visible : _HipCrouch : _state.Crouching || _state.Coat.Dropped || _state.Coat.Back  : " + viewCurrent.crotch)
 			# Hip
-			if viewCurrent.front > -modifiedFacingThreshold && (conBreast.Check() || Find("Vis_Pose", conString) >= 0 ) # If camera is in front of manaka and front is also exposed
-				# Log("FC.CR:  < Facing towards/away from camera, checking for condition : _Hip : " + viewCurrent.front)
-				if taggedHip > 0 
+			if viewCurrent.facing > modifiedFacingThreshold && (conBreast.Check() || Find("Vis_Pose", conString) >= 0 ) # If camera is in front of manaka and front is also exposed
+				# Log("FC.CR:  < Facing towards camera, checking for condition : _Hip : " + viewCurrent.facing)
+				if taggedHip > 0
 					# Log("FC.CR:  << Hip in focus, front is exposed, and facing towards : _Hip : " + viewCurrent.crotch)
-					vis=(viewCurrent.crotch + Abs(viewCurrent.front*cBonus)-modifiedFacingThreshold)/2 *cBonus #Hip Vis: average of facing camera focus	
+					vis=(viewCurrent.crotch + Abs(viewCurrent.facing)*cBonus-modifiedFacingThreshold)/2 *cBonus #Hip Vis: average of facing camera focus
 					cVis=Max(vis,cVis)
 								# Visibility Futa
-			elseif viewCurrent.front > modifiedFacingThreshold && (conGroin.Check() || Find("Vis_Pose", conString)  >= 0 ) # If camera is behind manaka and butt is exposed
+			elseif viewCurrent.facing < -modifiedFacingThreshold && (conGroin.Check() || Find("Vis_Pose", conString)  >= 0 ) # If camera is behind manaka and butt is exposed
 				if taggedHip > 0
 					# Log("FC.CR:  << Hip in focus, rear is exposed, and facing away : _Hip : " + viewCurrent.crotch)
-					vis=(viewCurrent.crotch + Abs(viewCurrent.front*cBonus)-modifiedFacingThreshold)/2 *cBonus #Hip Vis: average of facing and camera focus	
+					vis=(viewCurrent.crotch + Abs(viewCurrent.facing)*cBonus-modifiedFacingThreshold)/2 *cBonus #Hip Vis: average of facing and camera focus
 					cVis=Max(vis,cVis)
 			elseif taggedHip > 0  # Camera must be side-view to get this far, then check for Hip conditions only to penalise visibility
 				cNotVis+=visFlatPenalty
@@ -635,12 +634,12 @@ ConditionVisibility: # conString [, modHip,modChest]
 				# Log("FC.CR:  << Facing failed : _HipCrouch,_Hip : modifiedFacingThreshold : " + modifiedFacingThreshold)
 
 			# Visibility Futa
-			if taggedFuta>0 && viewCurrent.front>-0.33 && viewCurrent.side <0.66
+			if taggedFuta>0 && viewCurrent.facing>-0.33 && viewCurrent.side <0.66
 				vis=Min(viewCurrent.crotch,viewCurrent.front)*2*cBonus
 				cVis=Max(vis,cVis)
 
 		# Visibility Face
-		face = Max(viewCurrent.face, (viewCurrent.face + Min(0,viewCurrent.front))/2 )
+		face = Max(viewCurrent.face, (viewCurrent.face + Min(0,viewCurrent.facing))/2 ) # facing away halves the face rating; viewCurrent.front is clamped to 0 so it could never trigger this
 		if face > -cAngleBonus
 			if Find("Vis_Face",conString) >= 0
 				vis=face # Do not use the other bonusses or penalties for the head
@@ -765,12 +764,12 @@ conRisk_Overt=CreateCondition("[!Invisible,(InLight,IsDayTime),Detection>=100,(W
 conWalkingPose=CreateCondition("[Moving,!Action_None]", id="Walking_Pose")
 
 conDetection_Ninja=CreateCondition("Detection<=0.15", id="Detection_Ninja") #SubCondition_Detection_Ninja
-conDetection_VeryLow=CreateCondition("Detection<0.33,Detection>0.15", id="Detection_VeryLow") #SubCondition_Detection_VeryLow
-conDetection_Low=CreateCondition("Detection<0.75,Detection>0.33", id="Detection_Low")	#SubCondition_Detection_Low
-conDetection_Normal=CreateCondition("Detection>=0.75,Detection<1.33", id="Detection_Normal")	#SubCondition_Detection_Normal
-conDetection_Medium=CreateCondition("Detection>=1.33,Detection<1.66", id="Detection_Medium")	#SubCondition_Detection_Medium
-conDetection_High=CreateCondition("Detection>=1.66,Detection<2", id="Detection_High")	#SubCondition_Detection_High
-conDetection_VeryHigh=CreateCondition("Detection>=2.00,Detection<2.33", id="Detection_VeryHigh")	#SubCondition_Detection_VeryHigh
+conDetection_VeryLow=CreateCondition("[Detection<0.33,Detection>0.15]", id="Detection_VeryLow") #SubCondition_Detection_VeryLow
+conDetection_Low=CreateCondition("[Detection<0.75,Detection>=0.33]", id="Detection_Low")	#SubCondition_Detection_Low
+conDetection_Normal=CreateCondition("[Detection>=0.75,Detection<1.33]", id="Detection_Normal")	#SubCondition_Detection_Normal
+conDetection_Medium=CreateCondition("[Detection>=1.33,Detection<1.66]", id="Detection_Medium")	#SubCondition_Detection_Medium
+conDetection_High=CreateCondition("[Detection>=1.66,Detection<2.00]", id="Detection_High")	#SubCondition_Detection_High
+conDetection_VeryHigh=CreateCondition("[Detection>=2.00,Detection<2.33]", id="Detection_VeryHigh")	#SubCondition_Detection_VeryHigh
 conDetection_Extreme=CreateCondition("Detection>=2.33", id="Detection_Extreme")	#SubCondition_Detection_Extreme
 
 ## REFERENCE

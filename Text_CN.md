@@ -14,41 +14,36 @@ Credit: CN translation by *useruser9527* (FansChat v16).
 ## Key parity with `Text_EN.code`
 
 Verified: the two files define **exactly the same key set** — no key exists in one and not
-the other. Both are missing the same seven keys that `FansChat.code` expects
-(`FansChat_LowAnonDanger_1..4`, `FansChat_PhotoInRiskZone`, `_1`, `_2`). See `Text_EN.md`.
+the other, and every `Tx.*` reference in the codebase resolves in both. `Text_EN.md` has the
+`grep`/`comm` audit; re-run it after touching either file.
 
 ---
 
 ## Untranslated entries
 
-Eight values are still English, marked with a leading `**` convention used throughout the
-project (`meta.json` uses the same marker):
+Values still in English carry a leading `**` marker, the convention used throughout the
+project (`meta.json` uses the same marker). The current backlog:
 
-| Key | Current value |
+| Key | Note |
 |---|---|
-| `VIP_SubCondition_Risk_Panting` | `**Out of breath` |
-| `VIP_DetectionHigh` | `**High-detection cosplay` |
-| `VIP_Futanari` | `**Showing Penis` |
-| `VIP_Dashing` | `**Dashing` |
-| `VIP_TimedHandcuffObject` | `**Locked to an object with Timed Handcuffs` |
-| `VIP_TimedHandcuffBack` | `**Hands behind back with Timed Handcuffs` |
-| `VIP_WatchedNpc` | `** 被注视` (translated, marker left in) |
-| `VIP_ShowingOffNpc` | `** 展示自己` (translated, marker left in) |
+| `FansChat_LowAnonDanger_1..5` | new risk-reaction lines |
+| `FansChat_PhotoInRiskZone_1..3` | new risk-zone lines |
+| `VIP_SubCondition_Risk_Panting`, `VIP_DetectionHigh`, `VIP_Futanari`, `VIP_Dashing`, `VIP_TimedHandcuffObject`, `VIP_TimedHandcuffBack` | Rank-7+ / Futanari / hard-mode conditions |
+| `VIP_Watched`, `VIP_ShowingOff`, `VIP_ShowingOffWithNpc` | NPC-audience conditions |
+| `Hunter_Lost_1`, `Hunter_Lost_2` | new hunter lines |
 
-The last two **are** translated — the `**` prefix is stale and will render literally in the
-VIP mission panel. Worth stripping.
-
-All eight are Rank-7+ / Futanari / hard-mode conditions, i.e. the newest additions. They
-were presumably added after the v16 CN translation pass.
+All of these post-date the v16 CN translation pass. `VIP_WatchedNpc` and `VIP_ShowingOffNpc`
+*were* translated but had a stale `**` left on them; the marker has been stripped.
 
 ---
 
 ## Notes / bugs / questions
 
 - **The `**` markers render in-game.** They are plain characters in the string, not a
-  processed sigil — nothing in the codebase strips them. A player with CN selected sees
-  `** 被注视` in the VIP panel. Either strip them at load, or use a comment convention
-  instead of putting the marker in the value.
+  processed sigil — nothing in the codebase strips them. A CN player sees `**Dashing` in the
+  VIP panel. That is arguably the desired signal for an untranslated string, but it means a
+  marker left on an already-translated value (as happened with `VIP_WatchedNpc`) leaks into
+  the UI. Either strip them at load, or move the marker into a trailing comment.
 - **Comment discrepancy vs EN.** Line 165's comment says Detection above **100**; the EN
   file says above **1**. The pool entry is `"Detection>1"` and `ConditionRewards.code`
   scales Detection thresholds from 0.15 to 2.33, so **1** is correct and the CN comment is
@@ -66,5 +61,6 @@ were presumably added after the v16 CN translation pass.
   this a single mutually-exclusive control. **Question: was the boolean split deliberate
   (e.g. for a future mixed-language mode) or just historical?**
 - No `Text_JA.code` exists despite the `JA` setting and the three-language goal in
-  `AGENTS.md`. Adding one is mechanical: copy this file, rename the label to `Locale_JA`,
-  and add an `elseif _settings.JA` branch to `FansChat.load`.
+  `AGENTS.md`. **JA is planned for a future version, not this one.** Adding one is
+  mechanical: copy this file, rename the label to `Locale_JA`, and add an `elseif
+  _settings.JA` branch to `FansChat.load`.

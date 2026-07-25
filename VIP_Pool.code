@@ -686,15 +686,15 @@ generate_vip_request:
 	if valid_parts.Count() <= 0
 		valid_parts.Insert("Exposed_Front")
 
-	reward = 07
+	reward = 0
 	part_count = valid_parts.Count()
 
 	if part_count <= 1
 		reward = _settings.vip_requestScore * _settings.vip_requestPartMultiplier
 	elseif part_count == 2
-		reward = _settings.vip_requestScore vip_requestScore * (_settings.vip_requestPartMultiplier**2)
+		reward = _settings.vip_requestScore * (_settings.vip_requestPartMultiplier**2)
 	elseif part_count == 3
-		reward = _settings.vip_requestScore vip_requestScore * (_settings.vip_requestPartMultiplier**3)
+		reward = _settings.vip_requestScore * (_settings.vip_requestPartMultiplier**3)
 	else
 		reward = _settings.vip_requestScore  * (_settings.vip_requestPartMultiplier**4) 
 

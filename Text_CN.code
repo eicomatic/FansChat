@@ -17,7 +17,6 @@ Locale_CN:
 	Loc.FansChat_BestPrefix = "你的粉丝最喜欢："
 	Loc.FansChat_BestSuffix = "。"
 
-	Loc.FansChat_LowAnonDanger = "这个太冒险了……"
 	Loc.FansChat_RefuseFace = "我不能露脸……万一被人认出来怎么办？"
 	Loc.FansChat_HomeWarning = "我不应该暴露我住的地方……"
 
@@ -92,6 +91,8 @@ Locale_CN:
 	Loc.VIP_Exposed_Any = "随意露出"
 
 	Loc.VIP_NearNPC = "靠近NPC"
+	Loc.VIP_Watched = "**While someone is watching"
+	Loc.VIP_ShowingOff = "**While showing off to someone"
 	Loc.VIP_InLight = "在光照"
 	Loc.VIP_InOpenToilet = "在开放厕所隔间内"
 	Loc.VIP_NPCArea = "在人来人往的地方"
@@ -177,8 +178,9 @@ Locale_CN:
 	Loc.VIP_Dashing = "**Dashing"
 	Loc.VIP_TimedHandcuffObject = "**Locked to an object with Timed Handcuffs"
 	Loc.VIP_TimedHandcuffBack = "**Hands behind back with Timed Handcuffs"
-	Loc.VIP_WatchedNpc = "** 被注视"
-	Loc.VIP_ShowingOffNpc = "** 展示自己"
+	Loc.VIP_WatchedNpc = "被注视"
+	Loc.VIP_ShowingOffNpc = "展示自己"
+	Loc.VIP_ShowingOffWithNpc = "**With someone in view while showing off"
 
 	# EN Localisation note to match GUI
 	#Action_KaikyakuFella #开腿口交
@@ -256,6 +258,8 @@ Locale_CN:
 
 	# 可选
 	Loc.Hunter_Lost = "……我找不到你。"
+	Loc.Hunter_Lost_1 = "**Where did you go?"
+	Loc.Hunter_Lost_2 = "**Can I not meet you?"
 	Loc.Hunter_ArrivedNear = "我已经在{AREA}附近了。"
 
 	Output:

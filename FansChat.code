@@ -57,7 +57,7 @@ if _save.fans==null
 # 文本函数
 # -----------------------------------------
 get_fanschat_risky_message_list:
-	_result = CreateList(Tx.FansChat_LowAnonDanger_1,Tx.FansChat_LowAnonDanger_2,Tx.FansChat_LowAnonDanger_3,Tx.FansChat_LowAnonDanger_4)
+	_result = CreateList(Tx.FansChat_LowAnonDanger_1,Tx.FansChat_LowAnonDanger_2,Tx.FansChat_LowAnonDanger_3,Tx.FansChat_LowAnonDanger_4,Tx.FansChat_LowAnonDanger_5)
 
 get_fanschat_risk_zone_message_list:
 	_result = CreateList(Tx.FansChat_PhotoInRiskZone_1,Tx.FansChat_PhotoInRiskZone_2,Tx.FansChat_PhotoInRiskZone_3)
@@ -553,9 +553,13 @@ mainThread:
 
 		# Log("FC.main: fanScore: " + fanScore)
 
+		# Live audience. resultData.npcScore is a raw tally (1 per NPC in frame, +1 seeing her, +1 seeing her flash)
+		npcScore = Max(0, Ceil( resultData.npcScore * _settings.score_npcScale ) )
+		# Log("FC.main: npcScore: " + npcScore)
+
 		score = 0
 		if basis > 0
-			score = (basis+fanScore)/2 * arisk
+			score = (basis+fanScore+npcScore)/2 * arisk
 		# Log("FC.main: Score: " + score)
 
 		nextPayout = score

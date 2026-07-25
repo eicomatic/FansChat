@@ -9,8 +9,7 @@
     ],
     "ask": [
         "ToolSearch",
-        "Agent",
-        "Edit"
+        "Agent"
     ],
     "deny": [
       "Bash(curl *)",

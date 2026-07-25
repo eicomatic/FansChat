@@ -96,12 +96,17 @@ categories (`Risk`, `Gear`, `Pose`, `Face`, `Conflicting`, and `CosplaySet` if
 `_settings.vip_requestAllowSets` and Rank > 2). Categories are removed from the pool as
 they are drawn, so each contributes at most once.
 
-**Area:** only rolled if `_settings.vip_requestAreaChance > 0` (**default is 0.0**, so area
-requirements are off by default). Guarded by `GetStageRankLimit(area)`.
+**Area:** only rolled if `_settings.vip_requestAreaChance > 0`. **The default is 0.0, and
+that is deliberate** — the area mechanic works but is more annoying than fun, so it is
+opt-in rather than opt-out. Everything downstream of it (`Area_*` strings, `get_area_text`,
+the area half of `vip_check_current`) is therefore dormant in a default install; don't
+mistake it for dead code. Guarded by `GetStageRankLimit(area)`.
 
-**Reward:** `vip_requestScore * vip_requestPartMultiplier ^ min(partCount,4)`, then a flat
-per-part bonus (+25 to +150 depending on the condition), then
+**Reward:** `_settings.vip_requestScore * _settings.vip_requestPartMultiplier ^ min(partCount,4)`,
+then a flat per-part bonus (+25 to +150 depending on the condition), then
 `Min(_settings.vip_requestScore * (1 + Rank), Ceil(reward * vipRewardScale))`.
+All of these read `_settings.*` — the same-named globals in `settings.code` are deprecated
+and no longer consulted.
 
 ### `get_vip_part_text(part)` → String
 Giant `if/elseif` chain mapping each poolable condition string to a `Tx.VIP_*` key. Falls
