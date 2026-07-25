@@ -564,9 +564,9 @@ ConditionVisibility: # conString [, modHip,modChest]
 
 		# Visibility Front
 		front = viewCurrent.front*modChest
-		# Log("FC.CR: front:"+front)
-		if front > -modifiedFacingThreshold # negative facing = towards camera! Unlike other checks, cutoff is not pre-applied to viewCurrent.front during updates
-			# Log("FC.CR:  < Facing camera, checking : _Front")
+		Log("FC.CR: front:"+front)
+		if front > -modifiedFacingThreshold 
+			Log("FC.CR:  < Facing camera, checking : _Front")
 			if taggedFront > 0 # Checks if required anatomy is in view (Expose_Front)
 				vis =Max( viewCurrent.front, viewCurrent.body )*cBonus#Front Vis: determine entirely by how directly she is facing camera
 				cVis=Max(vis,cVis)

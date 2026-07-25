@@ -28,7 +28,7 @@ updateViewCurrent:
 		c=a/b
 
 		viewCurrent.front=c
-		# Log("FC.Common : viewCurrent.face " + c)
+		Log("FC.Common : viewCurrent.face " + c)
 	else
 		viewCurrent.front = 0
 

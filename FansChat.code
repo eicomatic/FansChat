@@ -810,9 +810,9 @@ mainThread:
 	debugloop:
 		debugTimer = debugTimer + _timediff
 		if debugTimer > 0.5 && debugInput.IsPressed()
-			# DumpVariable(viewCurrent,3)
+			DumpVariable(viewCurrent,3)
 			# Log("FC.main : area_lastSent.Inside() : " + area_lastSent.Inside())
-			# Log("FC.main : area_lastSent.Distance() : " + area_lastSent.Distance())
+			photoCool+=_settings.photoCooldown
 
 			i = _state.NPCs.Count()
 			while i > 0
