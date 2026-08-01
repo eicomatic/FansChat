@@ -18,6 +18,9 @@ State lives entirely in `_save` so requests persist across saves.
 | `vip_request_active` | Boolean | |
 | `vip_request_area` | String | required stage, or `""` |
 | `vip_request_area_text` | String | localised area name, or `""` |
+| `vip_request_cosplaySet` | String | the `SubCondition_Set_*` part in the *current* request, if any, else `""` |
+| `vip_cosplaySet_lock` | String | cosplay-consistency: set forced into the next few requests, or `""` |
+| `vip_cosplaySet_remaining` | Number | how many more generations `vip_cosplaySet_lock` still applies to |
 
 Module-level (not saved): `vipCondObj` — the compiled `Condition` for `vip_request`.
 When there is no request it is set to `CreateCondition("[Exposed_All,Exposed_None]")`, a
@@ -96,6 +99,15 @@ categories (`Risk`, `Gear`, `Pose`, `Face`, `Conflicting`, and `CosplaySet` if
 `_settings.vip_requestAllowSets` and Rank > 2). Categories are removed from the pool as
 they are drawn, so each contributes at most once.
 
+**Cosplay consistency:** if `vip_cosplaySet_remaining > 0`, the request skips the random
+`CosplaySet` draw and instead force-inserts `vip_cosplaySet_lock` directly (like the
+hard-mode `NPCArea` insert — outside the `extra_count` budget), then decrements the
+counter. If the random expose pick that generation was
+`(Exposed_All,SubCondition_Vis_Naked)` it is swapped for `Exposed_Front`, since a naked
+condition contradicts wearing a cosplay set. The lock is armed by
+`apply_vip_current_result()` (see below) and self-clears once `vip_cosplaySet_remaining`
+hits 0.
+
 **Area:** only rolled if `_settings.vip_requestAreaChance > 0`. **The default is 0.0, and
 that is deliberate** — the area mechanic works but is more annoying than fun, so it is
 opt-in rather than opt-out. Everything downstream of it (`Area_*` strings, `get_area_text`,
@@ -126,10 +138,15 @@ Assembles `"VIP Request: <parts> (Area this time: X) [RP +N]"`.
 Pays out. Requires `vip_check_current()`, `conVisible.Check()` (not invisible), and
 `cVis > 0.5` where `cVis = Min(1, ConditionVisibility(_save.vip_request) * 1.5)`.
 Applies abstract risk `(_state.Detection + _state.RpBonus)/2` if `useAbstractRisk`, scales
-by `Max(0.5, cVis)`, adds to hype, awards RP, clears the request.
+by `Max(0.5, cVis)`, adds to hype, awards RP. If the completed request carried a
+`vip_request_cosplaySet`, arms the consistency lock (`vip_cosplaySet_lock` = that set,
+`vip_cosplaySet_remaining = 5`) before clearing the request.
 
 ### `clear_vip_request()`
-Resets all six `_save` fields and points `vipCondObj` at the impossible null condition.
+Resets the current-request `_save` fields (including `vip_request_cosplaySet`) and points
+`vipCondObj` at the impossible null condition. Does **not** touch `vip_cosplaySet_lock` /
+`vip_cosplaySet_remaining` — those persist across the "no request" gap so the lock survives
+until it has been consumed by 5 generations.
 
 ### `vip_focus_meter` (listener)
 Runs every frame while a request is active and Manaka is not fully clothed. Recomputes
@@ -138,6 +155,23 @@ Runs every frame while a request is active and Manaka is not fully clothed. Reco
 ---
 
 ## Notes / bugs / questions
+- When an impossible condition combination requires an Expose_* condition, you can swap out the existing Expose_* condition for SubCondition_Exposed_Any. SubCondition_Exposed_Any is our custom condition defined elsewhere that always passes condition unless there is truly no Expose occuring in-game.
+
+### Fixed
+
+- **`vip_requestScore` shadowing.** Reward *calculation* read the bare `settings.code` global
+  (**100**) while the cap read `_settings.vip_requestScore` (**default 75**). Since the cap is
+  `_settings.vip_requestScore * (1 + Rank)`, at Rank 0 it sat *below* the minimum computed
+  reward (100 × 1.2 = 120), so every Rank-0 request paid exactly 75 regardless of part count.
+  All call sites in this file now read `_settings.*`; the `settings.code` constants are dead.
+  See `settings.md`.
+- **`reward = _settings.vip_requestScore vip_requestScore * (...)`** — a stray duplicate token
+  in the `part_count == 2` and `== 3` branches, introduced while fixing the above. Two
+  juxtaposed identifiers with no operator; whether CM2 rejects the line or silently mis-parses
+  it, neither branch computed the intended reward.
+- **`reward = 07`** → `0`. Leading zero, harmless (immediately overwritten) but it read as a typo.
+- **`Tx.VIP_ShowingOffWithNpc` is now defined** in both locale files. The `elseif` at line 243
+  that displays it is still unreachable — see below — but the string is no longer missing.
 
 ### Confirmed bugs
 
@@ -177,25 +211,14 @@ Runs every frame while a request is active and Manaka is not fully clothed. Reco
 
 - **Unreachable `elseif` at line 243.** Lines 241 and 243 test the identical string
   `"ShowingOff,SubCondition_Vis_NPC"`. The second branch (`Tx.VIP_ShowingOffWithNpc`) can
-  never run — and `VIP_ShowingOffWithNpc` is not defined in either locale file anyway.
+  never run. Fix is to make line 241 test the non-NPC form, or drop one of the two branches.
 
 - **`+150` for `"IsDayTime"` at line 714** groups it with `SubCondition_Exposed_Face`
   ("Face Reveal — no anonymity!"). `"IsDayTime"` is not in any pool (only
   `"(InLight,IsDayTime)"` and `"!IsDayTime"` appear), so the branch is dead — but if it were
   ever added, daylight would be worth as much as a face reveal. Looks like a copy-paste slip.
 
-- **`reward = 07` at line 690.** Leading zero. Immediately overwritten, so harmless, but
-  it reads like a typo for `0`.
-
 ### Score/setting inconsistencies
-
-- **`vip_requestScore` is read from two different places.** Reward *calculation* (lines 694–700)
-  and the `apply_vip_current_result` fallback (line 915) use the bare global from
-  `settings.code` (**100**). The reward *cap* (line 785) and the `generate_vip_request`
-  null-guard (line 767) use `_settings.vip_requestScore` (**default 75**). Since the cap is
-  `_settings.vip_requestScore * (1 + Rank)`, at Rank 0 the cap (75) is *below* the minimum
-  computed reward (100 × 1.2 = 120), so every Rank-0 request pays exactly 75. See
-  `settings.md`.
 
 - **`vipRequestChance` is captured at load time** (line 363, `= _settings.vip_RequestChance`).
   Changing the slider mid-game has no effect until reload. Everything else in this file
@@ -237,18 +260,17 @@ Runs every frame while a request is active and Manaka is not fully clothed. Reco
 
 ### Questions
 
-- The `todo/cosplay-consistency.md` note says "Adjust VIP 'cosplay' requests" and
-  `impossible.md` lists three known-impossible combinations (`sitting + spread leg`,
-  `eyemask twice`, `fully exposed + cosplay request`). The last one is structural: a
-  `SubCondition_Set_*` requires wearing a full outfit, which contradicts
-  `(Exposed_All,SubCondition_Vis_Naked)` from the expose pool. Nothing filters this —
-  is a compatibility matrix between pools the plan, or a per-pair blacklist?
+- ~~The `todo/cosplay-consistency.md` note says "Adjust VIP 'cosplay' requests"~~ — done.
+  `generate_vip_request()` now locks the same `SubCondition_Set_*` into the next 5
+  generations after one is completed (`vip_cosplaySet_lock` / `_remaining`), and the
+  `(Exposed_All,SubCondition_Vis_Naked)` vs. cosplay-set conflict from `impossible.md` is
+  specifically guarded against while the lock is active (swapped for `Exposed_Front`). The
+  same conflict can still occur on an *unlocked* random draw (expose pool and CosplaySet
+  category both roll independently) — that per-pair case is still open, a general
+  compatibility matrix / blacklist between pools is the fix if it matters.
 - `HandcuffsObject` and `InOpenToilet` both carry the comment *"sometimes this is actually
   impossible to complete when combined with other conditions. Temporary disable until
   filtering added"* — but neither is actually disabled. Same underlying need.
-- `_settings.vip_requestAreaChance` defaults to **0.0**, which disables the whole area
-  mechanic including all the `Area_*` strings and the `(Area this time: X)` display. Is that
-  a deliberate soft-disable of a feature that was too punishing, or an accidental default?
 - `meta.json` has a label *"% VIP requests a cosplay change"* with no setting above it —
   it dangles after `vip_requestAllowSets`. Was there meant to be a
   `vip_requestCosplayChance` slider?

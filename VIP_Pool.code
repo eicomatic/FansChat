@@ -331,6 +331,13 @@ init_vip_system:
 	if _save.vip_request_area_text == null || _save.vip_request_area_text == "null"
 		_save.vip_request_area_text = ""
 
+	if _save.vip_request_cosplaySet == null
+		_save.vip_request_cosplaySet = ""
+	if _save.vip_cosplaySet_lock == null
+		_save.vip_cosplaySet_lock = ""
+	if _save.vip_cosplaySet_remaining == null
+		_save.vip_cosplaySet_remaining = 0
+
 
 # -----------------------------------------
 # 清理当前VIP请求是否合法
@@ -446,6 +453,12 @@ generate_vip_request:
 	cosplayset_pool = CreateList("SubCondition_Set_Succubus","SubCondition_Set_TacticalMaid")# "SubCondition_Set_AdultSweater","SubCondition_Set_Jumpsuit"
 	conflicting_pool = CreateList("Futanari") #IsDayTime, InOpenToilet and other conflicts added later in Part logic
 
+	cosplaySetPart = null
+	cosplaySetLocked = false
+	if _settings.vip_requestAllowSets && _save.vip_cosplaySet_lock != null && _save.vip_cosplaySet_lock != "" && _save.vip_cosplaySet_lock != "null" && _save.vip_cosplaySet_remaining > 0
+		cosplaySetLocked = true
+		cosplaySetPart = _save.vip_cosplaySet_lock
+
 	if _state.Futanari
 		#risk_pool.Insert("Bukkake") #doesnt work?
 		gear_pool.Insert("AdultToy_PistonFuta,(SubCondition_Vis_Groin,SubCondition_Vis_High)")
@@ -550,11 +563,17 @@ generate_vip_request:
 
 	#Log("FC.VIP: Expose condition = " + cond)
 
+	if cosplaySetLocked && cond == "(Exposed_All,SubCondition_Vis_Naked)"
+		cond = "SubCondition_Exposed_Any" # naked contradicts wearing a cosplay set. Use SubCondition_Exposed_Any from ConditionRewards as a 'wildcard' flexible fallback. 
+
 	if cond != null && cond != "" && cond != "null"
 		parts.Insert(cond)
 
 	if parts.Count() <= 0
 		parts.Insert("Exposed_Front")
+
+	if cosplaySetLocked
+		parts.Insert(cosplaySetPart)
 
 
 	r = Random(0,_state.Rank)
@@ -574,7 +593,7 @@ generate_vip_request:
 			risk_poolHard1.Insert("(InLight,IsDayTime)")
 
 	category_pool = CreateList("Risk","Gear","Pose","Face","Conflicting")
-	if _settings.vip_requestAllowSets && _state.Rank > 2
+	if _settings.vip_requestAllowSets && _state.Rank > 2 && !cosplaySetLocked
 		category_pool.Insert("CosplaySet")
 
 	extra_picks = 0
@@ -582,7 +601,7 @@ generate_vip_request:
 	pickedRisk = 0
 	pickedRiskHard1=false
 	pickedRiskHard2=false
-	pickedCosplaySet = false
+	pickedCosplaySet = cosplaySetLocked
 	pickedConflicting = false
 	pickedGear = false
 	pickedFace = false
@@ -646,6 +665,8 @@ generate_vip_request:
 			if cond != null && cond != "" && cond != "null"
 				parts.Insert(cond)
 				extra_picks = extra_picks + 1
+				if cat_name == "CosplaySet"
+					cosplaySetPart = cond
 
 
 	# DEV TEST SPECIFIC REQUEST
@@ -785,6 +806,16 @@ generate_vip_request:
 	_save.vip_request_active = true
 	_save.vip_request_area = selected_area
 	_save.vip_request_area_text = selected_area_text
+
+	_save.vip_request_cosplaySet = ""
+	if cosplaySetPart != null && !cosplaySetLocked
+		_save.vip_request_cosplaySet = cosplaySetPart
+
+	if cosplaySetLocked
+		_save.vip_cosplaySet_remaining = _save.vip_cosplaySet_remaining - 1
+		if _save.vip_cosplaySet_remaining <= 0
+			_save.vip_cosplaySet_lock = ""
+
 	_result = vip_string
 
 
@@ -798,6 +829,7 @@ clear_vip_request:
 	_save.vip_request_active = false
 	_save.vip_request_area = ""
 	_save.vip_request_area_text = ""
+	_save.vip_request_cosplaySet = ""
 	vipCondObj = CreateCondition("[Exposed_All,Exposed_None]")
 
 # -----------------------------------------
@@ -925,6 +957,11 @@ apply_vip_current_result:
 
 		#Log("FC.VIP: Request COMPLETE! Final RP: " + reward  +", Visibility: " + cVis)
 		AddCurrentEarnRP( Ceil(reward) )
+
+		if _save.vip_request_cosplaySet != null && _save.vip_request_cosplaySet != "" && _save.vip_request_cosplaySet != "null"
+			_save.vip_cosplaySet_lock = _save.vip_request_cosplaySet
+			_save.vip_cosplaySet_remaining = 5
+
 		clear_vip_request()
 		_result = true
 	else
