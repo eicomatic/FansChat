@@ -828,7 +828,25 @@ mainThread:
 				focus = InFocus_NPC(npc, _state.Camera)
 				if focus > 0
 					Log("FC.CR: NPC is in view : " + focus)
-					#DumpVariable(npc,2)	
+					#DumpVariable(npc,2)
+
+			# matrix.code self-test : known-conflicting and known-clean condition-strings / condition-lists
+			Log("FC.Matrix : Check [Sitting,Action_KaikyakuFella] (expect false) : " + CheckCompatibility("[Sitting,Action_KaikyakuFella]"))
+			Log("FC.Matrix : Clean [Sitting,Action_KaikyakuFella] : " + CleanCondition("[Sitting,Action_KaikyakuFella]"))
+			Log("FC.Matrix : Check [Exposed_Front,NearNPC] (expect true) : " + CheckCompatibility("[Exposed_Front,NearNPC]"))
+			Log("FC.Matrix : Clean [Exposed_Front,NearNPC] : " + CleanCondition("[Exposed_Front,NearNPC]"))
+
+			testParts = CreateList("CoatDropped","CoatFrontClosed","Exposed_Front")
+			Log("FC.Matrix : Check parts CoatDropped+CoatFrontClosed (expect false) : " + CheckCompatibility(testParts))
+			Log("FC.Matrix : Clean parts CoatDropped+CoatFrontClosed (dump follows) :")
+			DumpVariable(CleanCondition(testParts), 2)
+
+			# real strings from ConditionRewards.code : OR-groups and negation must NOT be
+			# mistaken for several simultaneous AND terms (expect true for all four below)
+			Log("FC.Matrix : Check OR-group Coat_Open (expect true) : " + CheckCompatibility("(CoatDropped,CoatFrontOpen1,CoatFrontOpen2,CoatBackOpen)"))
+			Log("FC.Matrix : Check Vis_Groin w/ nested OR (expect true) : " + CheckCompatibility("[HandcuffsBack,(Exposed_HipCrouch,SubCondition_Vis_Groin,SubCondition_Vis_High)]"))
+			Log("FC.Matrix : Check Dildo OR-group (expect true) : " + CheckCompatibility("(Action_PutDildoWall,Action_PutDildoFloor,Action_PickDildo,Action_PickDildoWall)"))
+			Log("FC.Matrix : Check negated Exposed_Face (expect true) : " + CheckCompatibility("!(Blindfolded,Cosplay_m_cosplay_general_head_mekakushi,Cosplay_m_cosplay_general_head_houtai)"))
 
 			debugTimer = 0
 	## Max camera distance: 1.5

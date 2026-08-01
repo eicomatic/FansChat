@@ -21,7 +21,7 @@ Blindfolded
 NoHandcuffs
 HandcuffsBack
 HandcuffsObject
-Normal handcuffs
+NormalHandcuffs
 KeyedHandcuffs
 TimedHandcuffs
 Moving

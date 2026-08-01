@@ -1,0 +1,280 @@
+# Condition Compatibility Matrix
+#
+# A sparse blacklist of condition tags that must not co-occur, rather than a literal
+# grid of every condition against every other (see reference for why: ~300 tokens would
+# need ~45000 hand-authored cells, almost all "compatible").
+#
+# Public API:
+#   CheckCompatibility(input)          -> Boolean
+#   CleanCondition(input)              -> same type as input, with incompatible fragments dropped
+#   GetCompatibilityConflicts(input)   -> List of human-readable conflict reasons (empty = compatible)
+#
+# "input" may be a Condition String (eg "[Sitting,Action_KaikyakuFella]") or a List of
+# fragment Strings (eg the "parts" lists built in VIP_Pool.code).
+#
+# CM2 condition strings mix three things that matter for compatibility checking:
+#   - top-level comma = AND ("[A,B]" needs both A and B)
+#   - top-level parens = OR ("(A,B)" needs only one of A or B - never treat as "both present")
+#   - a leading "!" = negation (asserts the tag is ABSENT, not present)
+# Rules are matched with plain substring search (the same idiom already used in
+# ConditionRewards.code, eg Find("Exposed_Any", conString)), but only against the
+# top-level AND fragments, and only the ones that aren't negated - see get_fragments().
+
+GetCompatibilityMatrix:
+	if Global("FC.compatMatrix") != null
+		return Global("FC.compatMatrix")
+
+	rules = CreateList()
+
+	# only one Coat state at a time (small enough set to list explicitly - avoids a "Coat" prefix
+	# rule colliding with unrelated tokens like Action_PickingCoat or Cosplay_..._rain_coat)
+	rules.Insert( CreateList(kind="members", members=CreateList("CoatDropped","CoatFrontClosed","CoatFrontOpen1","CoatFrontOpen2","CoatBackClosed","CoatBackOpen"), reason="only one Coat state at a time") )
+	# only one action animation at a time
+	rules.Insert( CreateList(kind="prefix", prefix="Action_", reason="only one Action at a time") )
+
+	# Handcuffs position and Handcuffs type are independent axes - kept as two separate small
+	# groups rather than one shared "Handcuffs" prefix rule, since eg "TimedHandcuffs,HandcuffsBack"
+	# is a real, valid combo (VIP_Pool.code pose_pool).
+	rules.Insert( CreateList(kind="members", members=CreateList("NoHandcuffs","HandcuffsBack","HandcuffsObject"), reason="only one Handcuffs position at a time") )
+	rules.Insert( CreateList(kind="members", members=CreateList("NormalHandcuffs","KeyedHandcuffs","TimedHandcuffs"), reason="only one Handcuffs type at a time") )
+
+	# "wearing eyemask can appear twice" (impossible.md) - these all represent covered/blindfolded eyes
+	rules.Insert( CreateList(kind="members", members=CreateList("AdultToy_EyeMask","Blindfolded","Cosplay_m_cosplay_general_head_mekakushi","Cosplay_m_cosplay_general_head_houtai","Cosplay_m_cosplay_general_head_eye_censor"), reason="duplicate eye-cover condition") )
+
+	# "sitting, spread leg" (impossible.md) - covers Action_KaikyakuFella and Action_PeeKaikyaku
+	rules.Insert( CreateList(kind="pair", a="Sitting", b="Kaikyaku", reason="can't sit in a spread-leg pose") )
+
+	# "fully exposed, cosplay requests" (impossible.md)
+	rules.Insert( CreateList(kind="pair", a="Exposed_All", b="Cosplay_", reason="fully exposed contradicts wearing a cosplay piece") )
+	rules.Insert( CreateList(kind="pair", a="Exposed_All", b="_Set_", reason="fully exposed contradicts a cosplay set") )
+
+	# "anal plug, face reveal" (impossible.md) - two spellings: AdultToy_AnalPlug and Cosplay_..._genital_anal_plug
+	rules.Insert( CreateList(kind="pair", a="AnalPlug", b="Exposed_Face", reason="anal plug conflicts with a face-reveal request") )
+	rules.Insert( CreateList(kind="pair", a="anal_plug", b="Exposed_Face", reason="anal plug conflicts with a face-reveal request") )
+
+	# flagged in VIP_Pool.code comments as "sometimes impossible" but never actually guarded
+	rules.Insert( CreateList(kind="pair", a="HandcuffsObject", b="InOpenToilet", reason="can't be cuffed to an object and in an open toilet stall") )
+
+	# ponytail: "pair" rules (unlike "prefix"/"members") don't collapse an OR-group to one match -
+	# a pair rule checks flat per-fragment presence, so "(Exposed_All,Cosplay_X)" (naked OR wearing
+	# X) would be flagged even though it's satisfiable. No existing OR-group in ConditionRewards.code
+	# trips this today, and it's still correct for the motivating case (VIP_Pool.code's expose_pool
+	# draw and a SubCondition_Set_* draw arrive as two separate top-level fragments, not one OR-group).
+	# Upgrade to OR-aware matching if a real pair-rule-inside-one-OR-group case shows up.
+
+	# ponytail: cosplay-piece-vs-cosplay-piece conflicts across different sets (eg maid top vs
+	# succubus top) aren't covered - needs game equip-slot knowledge this file doesn't have, and
+	# the game's own equip system likely already prevents wearing two pieces in the same slot.
+	# Also "Cosplay_" / "_Set_" pair rules above will over-match OwnsCosplay_* (ownership, not
+	# equipped) if that condition type is ever actually used in a pool - it isn't today.
+	# Add/adjust rules above if a concrete impossible combo turns up.
+
+	Global("FC.compatMatrix", rules)
+	_result = rules
+
+
+# split_top_level(s) -> List of comma-separated fragments, ignoring commas nested inside [...] or (...)
+split_top_level:
+	s = _args[0]
+
+	parts = CreateList()
+	depth = 0
+	current = ""
+	i = 0
+	len = Length(s)
+	while i < len
+		ch = SubString(s, start=i, length=1)
+		if ch == "[" || ch == "("
+			depth += 1
+			current = current + ch
+		elseif ch == "]" || ch == ")"
+			depth -= 1
+			current = current + ch
+		elseif ch == "," && depth == 0
+			parts.Insert(current)
+			current = ""
+		else
+			current = current + ch
+		i += 1
+
+	if current != ""
+		parts.Insert(current)
+
+	_result = parts
+
+
+# get_fragments(input) -> List of top-level AND-fragment Strings.
+# A List input is already fragment-shaped (eg VIP_Pool.code's "parts"), returned as-is -
+# NOT further split, so a single List item that itself contains multiple comma-joined AND
+# terms (eg "HandcuffsBack,HandcuffsObject") counts as one fragment for "members"/"prefix"
+# purposes. No real pool entry looks like that today (comma-joined items pair independent
+# axes, eg "TimedHandcuffs,HandcuffsBack"); split each item too if that ever changes.
+# A String wrapped in "[...]" is an AND-list - stripped and split on top-level commas.
+# A String wrapped in "(...)" is an OR-group - one indivisible alternative-set, returned
+# as a single fragment (splitting it would wrongly treat the alternatives as simultaneous).
+# An unwrapped String (bare token, bare "A,B" AND-fragment, or a leading "!(...)"/"!token")
+# is split on top-level commas directly - split_top_level's bracket-depth tracking already
+# keeps a leading "!(...)" intact as one fragment.
+get_fragments:
+	input = _args[0]
+
+	if GetType(input) == "List"
+		_result = input
+		return
+
+	s = input
+	if Length(s) >= 2
+		first = SubString(s, start=0, length=1)
+		last = SubString(s, start=Length(s)-1, length=1)
+		if first == "[" && last == "]"
+			_result = split_top_level( SubString(s, start=1, end=Length(s)-2) )
+			return
+		elseif first == "(" && last == ")"
+			_result = CreateList(s)
+			return
+
+	_result = split_top_level(s)
+
+
+GetCompatibilityConflicts:
+	input = _args[0]
+
+	fragments = get_fragments(input)
+	rules = GetCompatibilityMatrix()
+
+	# a fragment starting with "!" asserts the tag is ABSENT - it must not count as "present"
+	# for any rule below (eg conCosplayExposedFace's "!(Blindfolded,...)" must not look like
+	# every listed eye-cover tag being simultaneously true)
+	positive = CreateList()
+	i = 0
+	while i < fragments.Count()
+		frag = fragments[i]
+		if Length(frag) == 0 || SubString(frag, start=0, length=1) != "!"
+			positive.Insert(frag)
+		i += 1
+
+	conflicts = CreateList()
+	i = 0
+	while i < rules.Count()
+		rule = rules[i]
+		violated = false
+
+		if rule.kind == "pair"
+			foundA = false
+			foundB = false
+			f = 0
+			while f < positive.Count()
+				if Find(rule.a, positive[f]) >= 0
+					foundA = true
+				if Find(rule.b, positive[f]) >= 0
+					foundB = true
+				f += 1
+			if foundA && foundB
+				violated = true
+		elseif rule.kind == "prefix"
+			# count matching FRAGMENTS, not raw substring occurrences - a "(Action_A,Action_B)"
+			# OR-group is one alternative-set and must only count once
+			matchCount = 0
+			f = 0
+			while f < positive.Count()
+				if Find(rule.prefix, positive[f]) >= 0
+					matchCount += 1
+				f += 1
+			if matchCount > 1
+				violated = true
+		elseif rule.kind == "members"
+			matchCount = 0
+			f = 0
+			while f < positive.Count()
+				frag = positive[f]
+				matchedThisFragment = false
+				m = 0
+				while m < rule.members.Count()
+					if Find(rule.members[m], frag) >= 0
+						matchedThisFragment = true
+					m += 1
+				if matchedThisFragment
+					matchCount += 1
+				f += 1
+			if matchCount > 1
+				violated = true
+
+		if violated
+			conflicts.Insert(rule.reason)
+
+		i += 1
+
+	_result = conflicts
+
+
+CheckCompatibility:
+	input = _args[0]
+	_result = GetCompatibilityConflicts(input).Count() == 0
+
+
+# CleanCondition(input) -> same type as input, with the first-occurring incompatible fragments dropped.
+# Greedy: walks fragments in order and only keeps one if it doesn't conflict with what's already kept -
+# mirrors the precedent in VIP_Pool.code (the later/conflicting draw gets replaced, not the earlier pick).
+# A top-level "(...)" OR-group is indivisible (see get_fragments) - there's no single fragment to drop
+# within it, so it's either kept whole or dropped whole.
+CleanCondition:
+	input = _args[0]
+
+	isList = GetType(input) == "List"
+
+	if !isList && Length(input) >= 2
+		first = SubString(input, start=0, length=1)
+		last = SubString(input, start=Length(input)-1, length=1)
+		if first == "(" && last == ")"
+			if CheckCompatibility(input)
+				_result = input
+			else
+				_result = ""
+			return
+
+	if isList
+		wrapOpen = ""
+		wrapClose = ""
+		fragments = input
+	else
+		wrapOpen = ""
+		wrapClose = ""
+		s = input
+		if Length(s) >= 2
+			first = SubString(s, start=0, length=1)
+			last = SubString(s, start=Length(s)-1, length=1)
+			if first == "[" && last == "]"
+				wrapOpen = "["
+				wrapClose = "]"
+				s = SubString(s, start=1, end=Length(s)-2)
+		fragments = split_top_level(s)
+
+	kept = CreateList()
+	i = 0
+	while i < fragments.Count()
+		candidate = fragments[i]
+		tentative = Copy(kept)
+		tentative.Insert(candidate)
+		if CheckCompatibility(tentative)
+			kept.Insert(candidate)
+		i += 1
+
+	if isList
+		_result = kept
+	else
+		if kept.Count() == 0
+			_result = wrapOpen + wrapClose
+		elseif kept.Count() == 1 && wrapOpen == ""
+			_result = kept[0]
+		else
+			if wrapOpen == ""
+				wrapOpen = "["
+				wrapClose = "]"
+			joined = ""
+			i = 0
+			while i < kept.Count()
+				if i > 0
+					joined = joined + ","
+				joined = joined + kept[i]
+				i += 1
+			_result = wrapOpen + joined + wrapClose
