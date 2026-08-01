@@ -1,3 +1,0 @@
-# Adjust VIP 'cosplay' requests
-
-
