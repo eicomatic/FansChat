@@ -343,14 +343,13 @@ ScoreSnapshotData:
 	i = cssd.NPCs.Count()
 	while i > 0
 		i -= 1
-
 		npc = Copy(cssd.NPCs[i],deepCopy=true)
 		focus = InFocus_NPC(npc, cssd.Camera)
 		npc.InFocus=focus
 		if focus > 0
 			npcInView.Insert(npc)
 			Log("FC.CR: NPC is in photo : " )
-			#DumpVariable(npc.State,1)
+			DumpVariable(npc.State,1)
 
 	i = npcInView.Count()
 	while i > 0

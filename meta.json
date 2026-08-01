@@ -175,9 +175,9 @@
 		{
 			"type":"Label",
 			"title":{
-				"En":" RP per onlooker in the photo\n\n",
-				"Sc":" **RP per onlooker in the photo\n\n",
-				"Ja":"** RP per onlooker in the photo\n\n"
+				"En":" RP/NPC in photo & watching\n\n",
+				"Sc":" **RP /NPC in photo & watching\n\n",
+				"Ja":"** RP /NPC in photo & watching\n\n"
 			}
 		},
 		{
@@ -280,7 +280,7 @@
 			"name":"vip_request_cosplaySet",
 			"title":" ",
 			"type":"Integer",
-			"minvalue":0,
+			"minvalue":-1,
 			"maxvalue":100,
 			"default":15
 		},

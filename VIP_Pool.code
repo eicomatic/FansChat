@@ -264,7 +264,6 @@ get_vip_part_text:
 init_vip_system:
 	if Tx == null
 		Tx = Global("FC.Tx")
-	vipRequestChance = _settings.vip_RequestChance
 
 	if _save.vip_request_reward == null
 		_save.vip_request_reward = 0
@@ -332,13 +331,16 @@ init_vip_system:
 	if _save.vip_request_area_text == null || _save.vip_request_area_text == "null"
 		_save.vip_request_area_text = ""
 
-	if _save.vip_request_cosplaySet == null
-		_save.vip_request_cosplaySet = ""
 	if _save.vip_cosplaySet_lock == null
 		_save.vip_cosplaySet_lock = ""
 	if _save.vip_cosplaySet_remaining == null
 		_save.vip_cosplaySet_remaining = 0
-
+	
+	# double check if CosplaySet requests are still enabled, clear CosplaySet data if not
+	if _settings.vip_request_cosplaySet <= 0
+		_save.vip_cosplaySet_remaining = 0
+		_save.vip_cosplaySet_lock = ""
+		_save.pickedCosplaySet = ""
 
 # -----------------------------------------
 # 清理当前VIP请求是否合法
@@ -368,7 +370,6 @@ sanitize_vip_request:
 # -----------------------------------------
 # 对外：按需刷新VIP请求
 # -----------------------------------------
-vipRequestChance = _settings.vip_RequestChance
 
 refresh_vip_request:
 	if Tx == null
@@ -384,7 +385,7 @@ refresh_vip_request:
 		#Log(_save.vip_request)
 		_result = false
 
-	elseif Random() >= vipRequestChance
+	elseif Random() <= _settings.vipRequestChance
 		#Log("FC.VIP: Refresh: rolling VIP chance")
 
 		_save.vip_request = null
@@ -393,7 +394,7 @@ refresh_vip_request:
 		_save.vip_request_area = ""
 		_save.vip_request_area_text = ""
 		_save.vip_request_active = false
-		vipCondObj = CreateCondition("[Exposed_All,Exposed_None]")
+		vipCondObj = CreateCondition("[Exposed_All,Exposed_None]") # Default "always true" condition
 
 		#Log("FC.VIP: Refresh: no request rolled")
 		_result = false
@@ -606,7 +607,7 @@ generate_vip_request:
 	pickedRisk = 0
 	pickedRiskHard1=false
 	pickedRiskHard2=false
-	pickedCosplaySet = cosplaySetLocked
+	_save.pickedCosplaySet = cosplaySetLocked
 	pickedConflicting = false
 	pickedGear = false
 	pickedFace = false
@@ -641,9 +642,9 @@ generate_vip_request:
 					pool.Insert("Action_Pinpon")
 				if selected_area == "Residence" || selected_area == "StationFront"  || selected_area == "Park"
 					pool.Insert("Action_UseBuyMachine") #note: BuyMachine in park conflicts with InOpenToilet, so it is omitted
-			elseif cat_name == "CosplaySet" && !pickedCosplaySet && _state.Rank > 2
+			elseif cat_name == "CosplaySet" && !_save.pickedCosplaySet && _state.Rank > 2
 				pool = cosplayset_pool
-				pickedCosplaySet = true
+				_save.pickedCosplaySet = true
 			elseif cat_name == "Face"
 				pool = face_pool
 				pickedFace = true
@@ -797,14 +798,14 @@ generate_vip_request:
 	vipCondObj = CreateCondition(vip_string)
 	_save.vip_request = vip_string
 	_save.vip_request_text = readable_text
-	_save.vip_request_reward = Min( _settings.vip_requestScore*(1+_state.Rank),  Ceil(reward * vipRewardScale) )
+	_save.vip_request_reward = Min( _settings.vip_requestScore*(1+_state.Rank),  Ceil(reward * _settings.vipRewardScale) )
 	_save.vip_request_active = true
 	_save.vip_request_area = selected_area
 	_save.vip_request_area_text = selected_area_text
 
-	_save.vip_request_cosplaySet = ""
+	_settings.vip_request_cosplaySet = ""
 	if cosplaySetPart != null && !cosplaySetLocked
-		_save.vip_request_cosplaySet = cosplaySetPart
+		_settings.vip_request_cosplaySet = cosplaySetPart
 
 	if cosplaySetLocked
 		_save.vip_cosplaySet_remaining = _save.vip_cosplaySet_remaining - 1
@@ -824,7 +825,6 @@ clear_vip_request:
 	_save.vip_request_active = false
 	_save.vip_request_area = ""
 	_save.vip_request_area_text = ""
-	_save.vip_request_cosplaySet = ""
 	vipCondObj = CreateCondition("[Exposed_All,Exposed_None]")
 
 # -----------------------------------------
@@ -936,24 +936,25 @@ apply_vip_current_result:
 		mp_focus.SetVisible(false)
 		reward = _save.vip_request_reward
 		if reward == null
-			reward = _settings.vip_requestScore * vipRewardScale
+			reward = _settings.vip_requestScore * _settings.vipRewardScale
 
 		arisk = (_state.Detection+_state.RpBonus)/2
-		if useAbstractRisk
+		if _settings.useAbstractRisk
 			reward *= arisk
 
 		scoreVis = Max(0.5, cVis)
 		reward *= scoreVis
 
-		fans_hype += scoreVis/_settings.vip_requestScore * _settings.fans_bumpScale
-		if useAbstractRisk
-			fans_hype*=arisk
+		# TDOD - seems malfunctioning, check later!
+		#reward += scoreVis/_settings.vip_requestScore * _settings.fans_bumpScale
+		#if _settings.useAbstractRisk
+		#	fans_hype*=arisk
 
 		#Log("FC.VIP: Request COMPLETE! Final RP: " + reward  +", Visibility: " + cVis)
 		AddCurrentEarnRP( Ceil(reward) )
 
-		if _save.vip_request_cosplaySet != null && _save.vip_request_cosplaySet != "" && _save.vip_request_cosplaySet != "null"
-			_save.vip_cosplaySet_lock = _save.vip_request_cosplaySet
+		if _settings.vip_request_cosplaySet != null && _settings.vip_request_cosplaySet != "" && _settings.vip_request_cosplaySet != "null"
+			_save.vip_cosplaySet_lock = _settings.vip_request_cosplaySet
 			_save.vip_cosplaySet_remaining = Random( Ceil(_settings.vip_request_cosplay_max/2), _settings.vip_request_cosplay_max)
 
 		clear_vip_request()

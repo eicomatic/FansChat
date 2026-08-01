@@ -118,12 +118,6 @@ opt-in rather than opt-out. Everything downstream of it (`Area_*` strings, `get_
 the area half of `vip_check_current`) is therefore dormant in a default install; don't
 mistake it for dead code. Guarded by `GetStageRankLimit(area)`.
 
-**Reward:** `_settings.vip_requestScore * _settings.vip_requestPartMultiplier ^ min(partCount,4)`,
-then a flat per-part bonus (+25 to +150 depending on the condition), then
-`Min(_settings.vip_requestScore * (1 + Rank), Ceil(reward * vipRewardScale))`.
-All of these read `_settings.*` — the same-named globals in `settings.code` are deprecated
-and no longer consulted.
-
 ### `get_vip_part_text(part)` → String
 Giant `if/elseif` chain mapping each poolable condition string to a `Tx.VIP_*` key. Falls
 through to returning the raw condition string, so an unmapped pool entry shows the player

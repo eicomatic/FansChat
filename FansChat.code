@@ -53,6 +53,9 @@ sndCamera=CreateAudio("snd/theplax__camera-beep-and-click.wav")
 if _save.fans==null
 	_save.fans = 10
 
+# debug and dev
+debugInput = CreateInput("<Keyboard>/p")
+
 # -----------------------------------------
 # 文本函数
 # -----------------------------------------
@@ -413,7 +416,7 @@ mainThread:
 				#Log("FC.main: risk zone message sent.")
 
 			# Log("FC.main: lowAnon check")
-			if Random() < lowAnonTriggerChance
+			if Random() < _settings.lowAnonTriggerChance
 				data = GetSnapshotData(imageRef)
 
 				position = null
@@ -533,7 +536,7 @@ mainThread:
 		bestScore = resultData.highestScore
 
 		arisk=1
-		if useAbstractRisk
+		if _settings.useAbstractRisk
 			arisk = (photo.Detection + photo.RpBonus)/2
 			Log("DEBUG: Detection = " + photo.Detection + ".")
 		# Log("FC.main: arisk: " + arisk)

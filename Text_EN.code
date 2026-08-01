@@ -173,7 +173,7 @@ Locale_EN:
 
 	# Special Subconditions - These may have unique mechanics. All are read by VIP_Pool.get_vip_part_text
 	Loc.VIP_SubCondition_Risk_Panting = "While out of breath" # note: "Low Stamina"
-	Loc.VIP_DetectionHigh = "In a high-detection cosplay" # note: Worn cosplay raises Manaka's Detection value above 1
+	Loc.VIP_DetectionHigh = "High-detection cosplay" # note: Worn cosplay must raise Manaka's Detection value above 1
 	Loc.VIP_Futanari = "While showing your penis"
 	Loc.VIP_Dashing = "While dashing"
 	Loc.VIP_TimedHandcuffObject = "Locked to an object with Timed Handcuffs"
@@ -181,6 +181,7 @@ Locale_EN:
 	Loc.VIP_WatchedNpc = "While someone in view is watching you"
 	Loc.VIP_ShowingOffNpc = "While showing off to someone in view"
 	Loc.VIP_ShowingOffWithNpc = "With someone in view while showing off"
+	Loc.VIP_SubCondition_Exposed_Anything = "Any Exposure"
 
 	# EN Localisation note to match GUI
 	#Action_KaikyakuFella #Spread-leg Blowjob
