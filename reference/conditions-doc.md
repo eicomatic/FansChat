@@ -1,4 +1,4 @@
-
+# Condition reference from documentation
     CoatDropped
     CoatFrontClosed
     CoatFrontOpen1
