@@ -95,18 +95,22 @@ pose pools with a curated experimental list, forces `extra_count = 5`, and injec
 `NPCArea`.
 
 **Selection:** always one `expose_pool` entry, then `extra_count` more drawn from distinct
-categories (`Risk`, `Gear`, `Pose`, `Face`, `Conflicting`, and `CosplaySet` if
-`_settings.vip_request_cosplaySet`>2 and Rank > 2). Categories are removed from the pool as
-they are drawn, so each contributes at most once.
+categories (`Risk`, `Gear`, `Pose`, `Face`, `Conflicting`, and possibly `CosplaySet`).
+`CosplaySet` replaces the old `vip_requestAllowSets` boolean: it is added to the category
+pool only when `_settings.vip_request_cosplaySet` (a 0–100 slider, default 15) is > 0, a
+dice roll `Round(Random(_settings.vip_request_cosplaySet)) < _settings.vip_request_cosplaySet`
+passes, Rank > 2, and no consistency lock is active. Categories are removed from the pool
+as they are drawn, so each contributes at most once. (See Questions — the dice-roll maths
+does not behave like a plain % chance.)
 
-**Cosplay consistency:** if `vip_cosplaySet_remaining > 0`, the request skips the random
-`CosplaySet` draw and instead force-inserts `vip_cosplaySet_lock` directly (like the
-hard-mode `NPCArea` insert — outside the `extra_count` budget), then decrements the
-counter. If the random expose pick that generation was
-`(Exposed_All,SubCondition_Vis_Naked)` it is swapped for `Exposed_Front`, since a naked
-condition contradicts wearing a cosplay set. The lock is armed by
-`apply_vip_current_result()` (see below) and self-clears once `vip_cosplaySet_remaining`
-hits 0.
+**Cosplay consistency:** if `vip_cosplaySet_remaining > 0` (and the cosplay slider is
+> 0), the request skips the random `CosplaySet` draw and instead force-inserts
+`vip_cosplaySet_lock` directly (like the hard-mode `NPCArea` insert — outside the
+`extra_count` budget), then decrements the counter. If the random expose pick that
+generation was `(Exposed_All,SubCondition_Vis_Naked)` it is swapped for
+`SubCondition_Exposed_Any`, since a naked condition contradicts wearing a cosplay set.
+The lock is armed by `apply_vip_current_result()` (see below) and self-clears once
+`vip_cosplaySet_remaining` hits 0.
 
 **Area:** only rolled if `_settings.vip_requestAreaChance > 0`. **The default is 0.0, and
 that is deliberate** — the area mechanic works but is more annoying than fun, so it is
@@ -140,13 +144,14 @@ Pays out. Requires `vip_check_current()`, `conVisible.Check()` (not invisible), 
 Applies abstract risk `(_state.Detection + _state.RpBonus)/2` if `useAbstractRisk`, scales
 by `Max(0.5, cVis)`, adds to hype, awards RP. If the completed request carried a
 `vip_request_cosplaySet`, arms the consistency lock (`vip_cosplaySet_lock` = that set,
-`vip_cosplaySet_remaining = 5`) before clearing the request.
+`vip_cosplaySet_remaining` = `Random(Ceil(_settings.vip_request_cosplay_max/2), _settings.vip_request_cosplay_max)`
+— 3–5 generations with the default max of 5) before clearing the request.
 
 ### `clear_vip_request()`
 Resets the current-request `_save` fields (including `vip_request_cosplaySet`) and points
 `vipCondObj` at the impossible null condition. Does **not** touch `vip_cosplaySet_lock` /
 `vip_cosplaySet_remaining` — those persist across the "no request" gap so the lock survives
-until it has been consumed by 5 generations.
+until it has been consumed by the armed number of generations.
 
 ### `vip_focus_meter` (listener)
 Runs every frame while a request is active and Manaka is not fully clothed. Recomputes
@@ -248,13 +253,31 @@ Runs every frame while a request is active and Manaka is not fully clothed. Reco
 ### Questions
 
 - ~~The `todo/cosplay-consistency.md` note says "Adjust VIP 'cosplay' requests"~~ — done.
-  `generate_vip_request()` now locks the same `SubCondition_Set_*` into the next 5
-  generations after one is completed (`vip_cosplaySet_lock` / `_remaining`), and the
+  `generate_vip_request()` now locks the same `SubCondition_Set_*` into the next
+  `Random(Ceil(vip_request_cosplay_max/2), vip_request_cosplay_max)` generations after one
+  is completed (`vip_cosplaySet_lock` / `_remaining`), and the
   `(Exposed_All,SubCondition_Vis_Naked)` vs. cosplay-set conflict from `impossible.md` is
-  specifically guarded against while the lock is active (swapped for `Exposed_Front`). The
+  specifically guarded against while the lock is active (swapped for
+  `SubCondition_Exposed_Any`). The
   same conflict can still occur on an *unlocked* random draw (expose pool and CosplaySet
   category both roll independently) — that per-pair case is still open, a general
   compatibility matrix / blacklist between pools is the fix if it matters.
 - `HandcuffsObject` and `InOpenToilet` both carry the comment *"sometimes this is actually
   impossible to complete when combined with other conditions. Temporary disable until
   filtering added"* — but neither is actually disabled. Same underlying need.
+- **The `vip_request_cosplaySet` dice roll does not work like a % slider.** Line 600–601:
+  `roll_cs = Round(Random(_settings.vip_request_cosplaySet))`, then insert if
+  `roll_cs < _settings.vip_request_cosplaySet`. If one-arg `Random(n)` is uniform on
+  `[0, n]` (consistent with `Random(0,_state.Rank)` elsewhere), the roll passes with
+  probability `(n − 0.5)/n` — 50% at 1, 75% at 2, ~97% at the default 15, ~99.5% at 100.
+  So the slider is effectively binary: 0 = never, anything ≥ 1 ≈ almost always. Was the
+  intent `Random(100) < chance` (or `Random() < chance/100`)?
+- **Even a passed roll only makes `CosplaySet` *eligible*.** It is inserted as one category
+  among six competing for `extra_count` draws, so the true chance of a cosplay request is
+  the roll probability × the category-draw probability. Two layers of randomness sit
+  between the slider and the outcome — worth deciding which one the slider is meant to
+  control.
+- **Setting the cosplay slider to 0 also suspends an armed lock** (the `> 0` check at line
+  459 gates `cosplaySetLocked`, not just the random draw). `vip_cosplaySet_lock` /
+  `_remaining` stay in the save, so the lock silently resumes if the slider is raised
+  again. Intended, or should the lock be honoured/cleared independently of the slider?
