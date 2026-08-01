@@ -26,8 +26,6 @@ vip_focus_meter:
 				mp_focus.SetVisible(true)
 				mp_focus.SetGaugeVisible(true)
 				mp_focus.SetText("VIP Camera Focus")
-				gauge = mp_focus.GetGaugeProgress()
-				gauge = lerp(gauge,Max(0,cVis),0.3)
 				mp_focus.SetGaugeProgress( Max(0,cVis) )
 				if debugInput.IsPressed()
 			else

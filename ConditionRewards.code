@@ -512,14 +512,17 @@ ConditionVisibility: # conString [, modHip,modChest]
 		if Find("Vis_High", conString) >= 0
 			cBonus+=visHighBonus
 
-
-		#Log("FC.CR:  < cBonus : " + cBonus)0
+		#Log("FC.CR:  < cBonus : " + cBonus)
 		cAngleBonus=cBonus-1 # because cAngleBonus should default as 0, if cBonus is 1.2, the angle bonus should be 0.2
-		# Log("FC.CR:  < cAngleBonus : " + cAngleBonus)
-		# Log("FC.CR:  < viewThresholds.front : " + viewThresholds.front)
+		#Log("FC.CR:  < cAngleBonus : " + cAngleBonus)
+		#Log("FC.CR:  < viewThresholds.front : " + viewThresholds.front)
 		modifiedFacingThreshold = viewThresholds.front - cAngleBonus # The facing threshold gets easier to pass if visibility bonus is high. It is allowed to go negative, so some conditions that normally only visible in front can now be visible from side or even behind
-		# Log("FC.CR:  < modifiedFacingThreshold : " + modifiedFacingThreshold)
-		# Log("FC.CR:  < cAngleBonus : " + cAngleBonus)
+		#Log("FC.CR:  < modifiedFacingThreshold : " + modifiedFacingThreshold)
+		#Log("FC.CR:  < cAngleBonus : " + cAngleBonus)
+
+		# DumpVariable(viewThresholds,3)
+		# DumpVariable(modifiedFacingThreshold,3)
+		# DumpVariable(cAngleBonus,3)
 
 		taggedAny = Max(0,Find("Exposed_Any", conString), Find("!Exposed_None", conString))
 
@@ -550,7 +553,7 @@ ConditionVisibility: # conString [, modHip,modChest]
 		# clamped to 0 by Visibility.updateViewCurrent, so it can never tell us which way she is turned.
 		front = viewCurrent.front*modChest
 		# Log("FC.CR: front:"+front+" facing:"+viewCurrent.facing)
-		if viewCurrent.facing > modifiedFacingThreshold # a high visibility bonus drives modifiedFacingThreshold negative, letting side-on and rear shots through
+		if viewCurrent.front > modifiedFacingThreshold # a high visibility bonus drives modifiedFacingThreshold negative, letting side-on and rear shots through
 			# Log("FC.CR:  < Facing camera, checking : _Front")
 			if taggedFront > 0 # Checks if required anatomy is in view (Expose_Front)
 				vis =Max( front, viewCurrent.body )*cBonus#Front Vis: determine entirely by how directly she is facing camera

@@ -15,7 +15,7 @@ viewThresholdFace = 0.8
 viewThresholdBody = 0.5
 viewThresholdCrotch = 0.8
 viewThresholds = CreateList(front=viewThresholdFront, face=viewThresholdFace, body=viewThresholdBody, crotch=viewThresholdCrotch, side=viewThresholdSide)
-viewCurrent = CreateList(front=-1.0, face=-1.0, body=-1.0, crotch=-1.0, side=-1.0)
+viewCurrent = CreateList(front=-1.0, face=-1.0, facing=-1.0, body=-1.0, crotch=-1.0, side=-1.0)
 anon = 0
 chatOpenAlready = False
 photoCool = _settings.photoCooldown
