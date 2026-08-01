@@ -96,7 +96,7 @@ pose pools with a curated experimental list, forces `extra_count = 5`, and injec
 
 **Selection:** always one `expose_pool` entry, then `extra_count` more drawn from distinct
 categories (`Risk`, `Gear`, `Pose`, `Face`, `Conflicting`, and `CosplaySet` if
-`_settings.vip_requestAllowSets` and Rank > 2). Categories are removed from the pool as
+`_settings.vip_request_cosplaySet`>2 and Rank > 2). Categories are removed from the pool as
 they are drawn, so each contributes at most once.
 
 **Cosplay consistency:** if `vip_cosplaySet_remaining > 0`, the request skips the random
@@ -219,11 +219,6 @@ Runs every frame while a request is active and Manaka is not fully clothed. Reco
   ever added, daylight would be worth as much as a face reveal. Looks like a copy-paste slip.
 
 ### Score/setting inconsistencies
-
-- **`vipRequestChance` is captured at load time** (line 363, `= _settings.vip_RequestChance`).
-  Changing the slider mid-game has no effect until reload. Everything else in this file
-  reads `_settings.` live.
-
 - **VIP hype gain is effectively zero.** Line 924:
   `fans_hype += scoreVis/vip_requestScore*_settings.fans_bumpScale`
   → at most `1/100 × 0.1 = 0.001`, against a hype target of `200 + Rank`. Completing a VIP
@@ -235,14 +230,6 @@ Runs every frame while a request is active and Manaka is not fully clothed. Reco
   players see English once the meter appears. Should be a `Tx.*` key.
 
 ### Performance / robustness
-
-- **`vipCondObj` is rebuilt on every failed check.** Line 871:
-  `if vipCondObj.Check() == false: vipCondObj = CreateCondition(vipcond)` — with the comment
-  *"There is a strange bug with the condition. I hope this helps"*. `vip_check_current` runs
-  from `apply_vip_current_result` (once per photo), so this is not per-frame, but the CM2
-  docs explicitly say *"Avoid creating conditions in listeners"*. **What was the original
-  bug?** Worth tracking down rather than papering over — the same "recreate it" pattern
-  appears in `init_vip_system` and `refresh_vip_request`.
 
 - **`pool.Insert(...)` mutates the shared pool list** (lines 611, 618, 620, 631). `pool` is a
   reference to `risk_pool` / `pose_pool` / `conflicting_pool`, and those are rebuilt each
@@ -271,6 +258,3 @@ Runs every frame while a request is active and Manaka is not fully clothed. Reco
 - `HandcuffsObject` and `InOpenToilet` both carry the comment *"sometimes this is actually
   impossible to complete when combined with other conditions. Temporary disable until
   filtering added"* — but neither is actually disabled. Same underlying need.
-- `meta.json` has a label *"% VIP requests a cosplay change"* with no setting above it —
-  it dangles after `vip_requestAllowSets`. Was there meant to be a
-  `vip_requestCosplayChance` slider?

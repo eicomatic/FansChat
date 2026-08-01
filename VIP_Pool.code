@@ -264,6 +264,7 @@ get_vip_part_text:
 init_vip_system:
 	if Tx == null
 		Tx = Global("FC.Tx")
+	vipRequestChance = _settings.vip_RequestChance
 
 	if _save.vip_request_reward == null
 		_save.vip_request_reward = 0
@@ -455,7 +456,7 @@ generate_vip_request:
 
 	cosplaySetPart = null
 	cosplaySetLocked = false
-	if _settings.vip_requestAllowSets && _save.vip_cosplaySet_lock != null && _save.vip_cosplaySet_lock != "" && _save.vip_cosplaySet_lock != "null" && _save.vip_cosplaySet_remaining > 0
+	if _settings.vip_request_cosplaySet>0 && _save.vip_cosplaySet_lock != null && _save.vip_cosplaySet_lock != "" && _save.vip_cosplaySet_lock != "null" && _save.vip_cosplaySet_remaining > 0
 		cosplaySetLocked = true
 		cosplaySetPart = _save.vip_cosplaySet_lock
 
@@ -560,9 +561,9 @@ generate_vip_request:
 		cond = expose_pool[idx]
 		if _settings.vip_requestHardMode
 
-
 	#Log("FC.VIP: Expose condition = " + cond)
 
+	## Impossible Combination Cleanup pre-pick
 	if cosplaySetLocked && cond == "(Exposed_All,SubCondition_Vis_Naked)"
 		cond = "SubCondition_Exposed_Any" # naked contradicts wearing a cosplay set. Use SubCondition_Exposed_Any from ConditionRewards as a 'wildcard' flexible fallback. 
 
@@ -593,8 +594,12 @@ generate_vip_request:
 			risk_poolHard1.Insert("(InLight,IsDayTime)")
 
 	category_pool = CreateList("Risk","Gear","Pose","Face","Conflicting")
-	if _settings.vip_requestAllowSets && _state.Rank > 2 && !cosplaySetLocked
-		category_pool.Insert("CosplaySet")
+
+	## CosplaySet dice roll
+	if _settings.vip_request_cosplaySet>0
+		roll_cs = Round( Random(_settings.vip_request_cosplaySet) )
+		if roll_cs < _settings.vip_request_cosplaySet && _state.Rank > 2 && !cosplaySetLocked
+			category_pool.Insert("CosplaySet")
 
 	extra_picks = 0
 	pickedPose = false
@@ -668,7 +673,6 @@ generate_vip_request:
 				if cat_name == "CosplaySet"
 					cosplaySetPart = cond
 
-
 	# DEV TEST SPECIFIC REQUEST
 	# parts = null
 	# parts = CreateList()
@@ -679,7 +683,6 @@ generate_vip_request:
 	# parts.Insert("SubCondition_Risk_Panting")
 	# parts.Insert("Detection>1")
 	# parts.Insert("Futanari")
-
 	
 	# Log("FC.VIP: Condition count = " + parts.Count())
 	i = 0
@@ -694,7 +697,6 @@ generate_vip_request:
 		else
 			#Log("FC.VIP: Condition[" + i + "] = " + part)
 		i += 1
-
 
 	valid_parts = CreateList()
 	i = 0
@@ -746,7 +748,6 @@ generate_vip_request:
 		elseif Find("Vibration", part) >= 0
 			reward = reward + 25
 
-
 		part_text = get_vip_part_text(part=part)
 
 		#DumpVariable(part_text,4)
@@ -786,18 +787,12 @@ generate_vip_request:
 	if reward == null
 		reward = _settings.vip_requestScore
 
-
-
-
 	#Log("FC.VIP: Generated VIP condition = " + vip_string)
 	#Log("FC.VIP: Generated VIP text = " + readable_text)
 	#Log("FC.VIP: Generated VIP reward = " + reward)
 	#Log("FC.VIP: Final VIP condition = " + vip_string)
 	#Log("FC.VIP: Final text = " + readable_text)
 	#Log("FC.VIP: Final reward = " + reward)
-
-
-
 
 	vipCondObj = CreateCondition(vip_string)
 	_save.vip_request = vip_string
@@ -926,7 +921,6 @@ vip_check_current:
 
 	_result = ok && area_ok
 
-
 # -----------------------------------------
 # 应用VIP结果
 # -----------------------------------------
@@ -960,7 +954,7 @@ apply_vip_current_result:
 
 		if _save.vip_request_cosplaySet != null && _save.vip_request_cosplaySet != "" && _save.vip_request_cosplaySet != "null"
 			_save.vip_cosplaySet_lock = _save.vip_request_cosplaySet
-			_save.vip_cosplaySet_remaining = 5
+			_save.vip_cosplaySet_remaining = Random( Ceil(_settings.vip_request_cosplay_max/2), _settings.vip_request_cosplay_max)
 
 		clear_vip_request()
 		_result = true

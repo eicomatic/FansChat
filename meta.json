@@ -277,25 +277,35 @@
 			}
 		},
 		{
-			"name":"vip_requestAllowSets",
+			"name":"vip_request_cosplaySet",
 			"title":" ",
-			"type":"Boolean",
-			"default":false
+			"type":"Integer",
+			"minvalue":0,
+			"maxvalue":100,
+			"default":15
 		},
 		{
 			"type":"Label",
 			"title":{
-				"En":" VIPs can request cosplay sets\n\n",
-				"Sc":" ** VIPs can request cosplay sets\n\n",
-				"Ja":"** VIPs can request cosplay sets\n\n"
+				"En":" % VIP requests a specific cosplay\n\n",
+				"Sc":"**% VIP requests a specific cosplay\n\n",
+				"Ja":"**% VIP requests a specific cosplay\n\n"
 			}
 		},
 		{
+			"name":"vip_request_cosplay_max",
+			"title":" ",
+			"type":"Integer",
+			"minvalue":2,
+			"maxvalue":20,
+			"default":5
+		},
+		{
 			"type":"Label",
 			"title":{
-				"En":" % VIP requests a cosplay change\n\n",
-				"Sc":" 新区域的VIP请求比例\n\n",
-				"Ja":"** % VIP requests a cosplay change\n\n"
+				"En":" Cosplay set request stays up to X requests. \n\n",
+				"Sc":" **  Cosplay set request stays up to X requests. \n\n",
+				"Ja":"**  Cosplay set request stays up to X requests. \n\n"
 			}
 		},
 		{
