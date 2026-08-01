@@ -42,7 +42,6 @@ DefaultScoreTable:
 	table = AppendScoreTable(table, "[Cosplay_m_cosplay_general_upper_rain_coat,SubCondition_Hides_Breast,SubCondition_Hides_Groin,SubCondition_Vis_Neg]", 33,"Raincoat") # : True "Raincoat" - gives RP but reduces visibility of other conditions
 	table = AppendScoreTable(table, "[Cosplay_m_cosplay_general_upper_rubber_suit,SubCondition_Vis_Neg]", 33,"Rubber Suit") #: True "Rubber Suit"  - gives RP but reduces visibility of other conditions
 
-
 	#eg:	AppendScoreTable(table, "Condition_String", RP, "Condition description for UI")
 	table = AppendScoreTable(table, "Exposed_None", -10) # example penalty 
 	table = AppendScoreTable(table, "Exposed_Front", 19, "Exposed Front") # Baseline front exposure. Visibility requires Manaka facing camera.
@@ -123,8 +122,8 @@ DefaultScoreTable:
 	table = AppendScoreTable(table, "[(Action_UseDildoFloorPussy1,Action_UseDildoFloorAnal1),(Exposed_Front,Exposed_HipCrouch),SubCondition_Vis_High]", 100,"Dildo") # using floor dildo
 	table = AppendScoreTable(table, "[(Action_IntoWasher,Action_TakeFromWasher),SubCondition_Vis_High]", 50,"Laundry exposure") # while putting clothes in laundry
 	table = AppendScoreTable(table, "[Action_UseBuyMachine,(Exposed_Front,Exposed_HipCrouch,Exposed_Hip)]", 50,"Choice of beverage") # Vending machine
-	table = AppendScoreTable(table, "[Action_SwitchVibrator,(AdultToy_Vibrator,AdultToy_KuriRotor,AdultToy_TitRotor),(Exposed_Upper,Exposed_Front,Exposed_Hip)]", 100,"Vibrator self-pleasure")
-	table = AppendScoreTable(table, "[Action_SwitchPistonMachine,(AdultToy_PistonAnal,AdultToy_PistonPussy,AdultToy_PistonFuta),(Exposed_Upper,Exposed_Front,Exposed_Hip)]", 100,"Piston self-pleasure") # adjusting vibe or piston
+	table = AppendScoreTable(table, "[Action_SwitchVibrator,(AdultToy_Vibrator,AdultToy_KuriRotor,AdultToy_TitRotor),(Exposed_Upper,Exposed_Front,Exposed_Hip)]", 100,"Vibrator usage")
+	table = AppendScoreTable(table, "[Action_SwitchPistonMachine,(AdultToy_PistonAnal,AdultToy_PistonPussy,AdultToy_PistonFuta),(Exposed_Upper,Exposed_Front,Exposed_Hip)]", 100,"Piston usage") # adjusting vibe or piston
 	table = AppendScoreTable(table, "(Action_PutDildoWall,Action_PutDildoFloor,Action_PickDildo,Action_PickDildoWall)", 25,"Dildo placement")
 	table = AppendScoreTable(table, "[Action_TakeOffPants,SubCondition_Vis_High]", 66,"Undressing") 
 	table = AppendScoreTable(table, "[Action_TakeOffBra,SubCondition_Vis_High]", 66,"Undressing")
@@ -173,18 +172,7 @@ DefaultScoreTable:
 	table = AppendScoreTable(table, "[(AdultToy_PistonAnal,AdultToy_PistonPussy),(Exposed_Hip,Exposed_Front,SubCondition_Vis_Groin,HandcuffsObject),SubCondition_Vis_Med]", 50,"Piston(s)") # a score for either piston, no benefit for both
 	#table = AppendScoreTable(table, "[AdultToy_PistonPussy,(Exposed_Hip,Exposed_Front,SubCondition_Vis_Groin),SubCondition_Vis_Med]", 33)
 	table = AppendScoreTable(table, "[AdultToy_PistonFuta,(Exposed_Front,SubCondition_Vis_Groin,HandcuffsObject),SubCondition_Vis_High", 33,"Futa Piston") # Futa already gets a visibility bonus, so Vis_High not required
-	# - Groin
-	# General (Genitals):
-	#   m_cosplay_general_genital_maebari: True "Crotch Patch"
-	#   m_cosplay_general_genital_anal_plug: True "Anal Plug"
-	#   m_cosplay_general_genital_bansoukou: True "Bandage (Genitals)"
-	#   m_cosplay_general_genital_ofuda: True "Ofuda (Genitals)"
-	#   m_cosplay_general_genital_gentle_hand: True "GentlemanΓÇÖs Hand (Genitals)"
-	#   m_cosplay_general_genital_beads: True "Anal Beads"
-	#   m_cosplay_general_genital_rubbit_tail: True "Bunny Tail Plug"
-	#   m_cosplay_general_genital_ninjin: True "Carrot"
-	#   m_cosplay_general_genital_tail_plug: True "Tail Plug"
-	#   m_cosplay_general_genital_plug_light: True "Light-Up Anal Plug"
+
 	# - low vis
 	table = AppendScoreTable(table, "[Cosplay_m_cosplay_general_genital_anal_plug,([Exposed_HipCrouch,SubCondition_Vis_Groin],[Exposed_Front,SubCondition_Vis_Pose],SubCondition_Vis_Pose)]", 33,"Anal Plug") # The real anal plug 
 	
@@ -209,7 +197,6 @@ DefaultScoreTable:
 	table = AppendScoreTable(table, "[Cosplay_m_cosplay_general_upper_condom,(Exposed_Hip,Exposed_Front,SubCondition_Vis_Groin),SubCondition_Vis_High]", 20,"Condoms") # : True "Condom" # Vis High because it is visible from the side
 	table = AppendScoreTable(table, "[Cosplay_m_cosplay_general_upper_kikkou,(Exposed_HipCrouch,Exposed_Upper,SubCondition_Vis_Groin,SubCondition_Vis_Breast)]", 20,"Shibari") # : True "Kikkou Shibari"
 	table = AppendScoreTable(table, "[Cosplay_m_cosplay_general_upper_sling_shot,(Exposed_HipCrouch,Exposed_Upper,SubCondition_Vis_Groin)]", 10,"Slingshot Bikini") # : True "Slingshot Bikini"
-
 
 	# Set Bonusses!
 	table = AppendScoreTable(table, "[SubCondition_Set_Succubus,(Exposed_Front,Exposed_Upper,Exposed_Hip),(Orgasm,!Action_None,SubCondition_Vis_Pose,ShowingOff),SubCondition_Vis_High]", 60,"Succubus Cosplay")
@@ -1025,3 +1012,16 @@ conDetection_Extreme=CreateCondition("Detection>=2.33", id="Detection_Extreme")	
 	#   m_cosplay_general_upper_harness: True "Harness"
 	#   m_cosplay_general_upper_swimsuit: True "Competitive Swimsuit"
 	#   m_cosplay_general_upper_sukumizu: True "School Swimsuit"
+
+	# - Groin
+	# General (Genitals):
+	#   m_cosplay_general_genital_maebari: True "Crotch Patch"
+	#   m_cosplay_general_genital_anal_plug: True "Anal Plug"
+	#   m_cosplay_general_genital_bansoukou: True "Bandage (Genitals)"
+	#   m_cosplay_general_genital_ofuda: True "Ofuda (Genitals)"
+	#   m_cosplay_general_genital_gentle_hand: True "GentlemanΓÇÖs Hand (Genitals)"
+	#   m_cosplay_general_genital_beads: True "Anal Beads"
+	#   m_cosplay_general_genital_rubbit_tail: True "Bunny Tail Plug"
+	#   m_cosplay_general_genital_ninjin: True "Carrot"
+	#   m_cosplay_general_genital_tail_plug: True "Tail Plug"
+	#   m_cosplay_general_genital_plug_light: True "Light-Up Anal Plug"
