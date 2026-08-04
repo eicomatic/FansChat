@@ -38,7 +38,7 @@ mp_anon.SetVisible(false)
 mp_anon.SetGaugeVisible(true)
 mp_anon.SetGaugeProgress(0)
 key1 = 	CreateInput("<Keyboard>/"+_settings.key1)
-hud = CreateThread("fc_hud")
+#hud = CreateThread("fc_hud")
 
 # 常量
 # Data
@@ -817,18 +817,18 @@ mainThread:
 	debugloop:
 		debugTimer = debugTimer + _timediff
 		if debugTimer > 0.5 && debugInput.IsPressed()
-			DumpVariable(viewCurrent,3)
+			# DumpVariable(viewCurrent,3)
 			# Log("FC.main : area_lastSent.Inside() : " + area_lastSent.Inside())
-			photoCool+=_settings.photoCooldown
-
-			i = _state.NPCs.Count()
-			while i > 0
-				i -= 1
-				npc = Copy(_state.NPCs[i],deepCopy=true)
-				focus = InFocus_NPC(npc, _state.Camera)
-				if focus > 0
-					Log("FC.CR: NPC is in view : " + focus)
-					#DumpVariable(npc,2)
+			# photoCool+=_settings.photoCooldown
+# 
+			# i = _state.NPCs.Count()
+			# while i > 0
+				# i -= 1
+				# npc = Copy(_state.NPCs[i],deepCopy=true)
+				# focus = InFocus_NPC(npc, _state.Camera)
+				# if focus > 0
+					# Log("FC.CR: NPC is in view : " + focus)
+					# DumpVariable(npc,2)
 
 			# matrix.code self-test : known-conflicting and known-clean condition-strings / condition-lists
 			Log("FC.Matrix : Check [Sitting,Action_KaikyakuFella] (expect false) : " + CheckCompatibility("[Sitting,Action_KaikyakuFella]"))

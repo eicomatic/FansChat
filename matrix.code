@@ -222,15 +222,16 @@ CleanCondition:
 
 	isList = GetType(input) == "List"
 
-	if !isList && Length(input) >= 2
-		first = SubString(input, start=0, length=1)
-		last = SubString(input, start=Length(input)-1, length=1)
-		if first == "(" && last == ")"
-			if CheckCompatibility(input)
-				_result = input
-			else
-				_result = ""
-			return
+	if !isList
+		if Length(input) >= 2
+			first = SubString(input, start=0, length=1)
+			last = SubString(input, start=Length(input)-1, length=1)
+			if first == "(" && last == ")"
+				if CheckCompatibility(input)
+					_result = input
+				else
+					_result = ""
+				return
 
 	if isList
 		wrapOpen = ""
