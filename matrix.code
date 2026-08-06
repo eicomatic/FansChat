@@ -31,10 +31,10 @@ GetCompatibilityMatrix:
 	rules.Insert( CreateList(kind="members", members=CreateList("CoatDropped","CoatBackClosed","CoatBackOpen"), reason="only one at a time") )
 
 	# only one action animation at a time
-	rules.Insert( CreateList(kind="prefix", prefix="Action_", reason="only one Action at a time") )
+	rules.Insert( CreateList(kind="solo", solo="Action_", reason="only one Action at a time") )
 
 	# Handcuffs position and Handcuffs type are independent axes - kept as two separate small
-	# groups rather than one shared "Handcuffs" prefix rule, since eg "TimedHandcuffs,HandcuffsBack"
+	# groups rather than one shared "Handcuffs" solo rule, since eg "TimedHandcuffs,HandcuffsBack"
 	# is a real, valid combo (VIP_Pool.code pose_pool).
 	rules.Insert( CreateList(kind="members", members=CreateList("NoHandcuffs","HandcuffsBack","HandcuffsObject"), reason="only one Handcuffs position at a time") )
 	rules.Insert( CreateList(kind="members", members=CreateList("NormalHandcuffs","KeyedHandcuffs","TimedHandcuffs"), reason="only one Handcuffs type at a time") )
@@ -43,15 +43,15 @@ GetCompatibilityMatrix:
 	rules.Insert( CreateList(kind="pair", a="HandcuffsObject", b="Crouching", reason="can't action while cuffed to map object") )
 	rules.Insert( CreateList(kind="pair", a="HandcuffsObject", b="Sitting", reason="can't action while cuffed to map object") )
 	rules.Insert( CreateList(kind="pair", a="HandcuffsObject", b="Dashing", reason="can't action while cuffed to map object") )
-	
-	# "wearing eyemask can appear twice" (impossible.md) - these all represent covered/blindfolded eyes
+
+	# "wearing eyemask can appear twice"- these all represent covered/blindfolded eyes
 	rules.Insert( CreateList(kind="pair", a="AdultToy_EyeMask",  b="Blindfolded", reason="AdultToy_EyeMask implies Blindfolded") )
 
-	# "sitting, spread leg" (impossible.md) - covers Action_KaikyakuFella and Action_PeeKaikyaku
+	# Other Action conflicts - covers Action_KaikyakuFella and Action_PeeKaikyaku
 	rules.Insert( CreateList(kind="pair", a="Sitting", b="Action_", reason="no actions while sitting") )
 	rules.Insert( CreateList(kind="pair", a="Crouching", b="Action_", reason="no crouching while sitting") )
 
-	# "fully exposed, cosplay requests" (impossible.md)
+	# fully exposed contradicts wearing any cosplay piece / set
 	rules.Insert( CreateList(kind="pair", a="Exposed_All", b="Cosplay_", reason="fully exposed contradicts wearing a cosplay piece") )
 	rules.Insert( CreateList(kind="pair", a="Exposed_All", b="_Set_", reason="fully exposed contradicts a cosplay set") )
 
@@ -66,7 +66,7 @@ GetCompatibilityMatrix:
 	rules.Insert( CreateList(kind="pair", a="UseBuyMachine", b="HandcuffsObject", reason="can't use machine when immobile") )
 
 
-	# ponytail: "pair" rules (unlike "prefix"/"members") don't collapse an OR-group to one match -
+	# ponytail: "pair" rules (unlike "solo"/"members") don't collapse an OR-group to one match -
 	# a pair rule checks flat per-fragment presence, so "(Exposed_All,Cosplay_X)" (naked OR wearing
 	# X) would be flagged even though it's satisfiable. No existing OR-group in ConditionRewards.code
 	# trips this today, and it's still correct for the motivating case (VIP_Pool.code's expose_pool
@@ -117,7 +117,7 @@ split_top_level:
 # get_fragments(input) -> List of top-level AND-fragment Strings.
 # A List input is already fragment-shaped (eg VIP_Pool.code's "parts"), returned as-is -
 # NOT further split, so a single List item that itself contains multiple comma-joined AND
-# terms (eg "HandcuffsBack,HandcuffsObject") counts as one fragment for "members"/"prefix"
+# terms (eg "HandcuffsBack,HandcuffsObject") counts as one fragment for "members"/"solo"
 # purposes. No real pool entry looks like that today (comma-joined items pair independent
 # axes, eg "TimedHandcuffs,HandcuffsBack"); split each item too if that ever changes.
 # A String wrapped in "[...]" is an AND-list - stripped and split on top-level commas.
@@ -182,13 +182,13 @@ GetCompatibilityConflicts:
 				f += 1
 			if foundA && foundB
 				violated = true
-		elseif rule.kind == "prefix"
+		elseif rule.kind == "solo"
 			# count matching FRAGMENTS, not raw substring occurrences - a "(Action_A,Action_B)"
 			# OR-group is one alternative-set and must only count once
 			matchCount = 0
 			f = 0
 			while f < positive.Count()
-				if Find(rule.prefix, positive[f]) >= 0
+				if Find(rule.solo, positive[f]) >= 0
 					matchCount += 1
 				f += 1
 			if matchCount > 1

@@ -250,9 +250,9 @@ Runs every frame while a request is active and Manaka is not fully clothed. Reco
   `generate_vip_request()` now locks the same `SubCondition_Set_*` into the next
   `Random(Ceil(vip_request_cosplay_max/2), vip_request_cosplay_max)` generations after one
   is completed (`vip_cosplaySet_lock` / `_remaining`), and the
-  `(Exposed_All,SubCondition_Vis_Naked)` vs. cosplay-set conflict from `impossible.md` is
-  specifically guarded against while the lock is active (swapped for
-  `SubCondition_Exposed_Any`). The
+  `(Exposed_All,SubCondition_Vis_Naked)` vs. cosplay-set conflict (the `Exposed_All` /
+  `Cosplay_` pair rule in `matrix.code`) is specifically guarded against while the lock
+  is active (swapped for `SubCondition_Exposed_Any`). The
   same conflict can still occur on an *unlocked* random draw (expose pool and CosplaySet
   category both roll independently) — that per-pair case is still open, a general
   compatibility matrix / blacklist between pools is the fix if it matters.
