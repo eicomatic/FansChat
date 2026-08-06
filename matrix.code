@@ -26,9 +26,10 @@ GetCompatibilityMatrix:
 
 	rules = CreateList()
 
-	# only one Coat state at a time (small enough set to list explicitly - avoids a "Coat" prefix
-	# rule colliding with unrelated tokens like Action_PickingCoat or Cosplay_..._rain_coat)
-	rules.Insert( CreateList(kind="members", members=CreateList("CoatDropped","CoatFrontClosed","CoatFrontOpen1","CoatFrontOpen2","CoatBackClosed","CoatBackOpen"), reason="only one Coat state at a time") )
+	# Specific Coat combinations are possible, some are not.
+	rules.Insert( CreateList(kind="members", members=CreateList("CoatDropped","CoatFrontClosed","CoatFrontOpen1","CoatFrontOpen2"), reason="only one at a time") )
+	rules.Insert( CreateList(kind="members", members=CreateList("CoatDropped","CoatBackClosed","CoatBackOpen"), reason="only one at a time") )
+
 	# only one action animation at a time
 	rules.Insert( CreateList(kind="prefix", prefix="Action_", reason="only one Action at a time") )
 
@@ -37,23 +38,33 @@ GetCompatibilityMatrix:
 	# is a real, valid combo (VIP_Pool.code pose_pool).
 	rules.Insert( CreateList(kind="members", members=CreateList("NoHandcuffs","HandcuffsBack","HandcuffsObject"), reason="only one Handcuffs position at a time") )
 	rules.Insert( CreateList(kind="members", members=CreateList("NormalHandcuffs","KeyedHandcuffs","TimedHandcuffs"), reason="only one Handcuffs type at a time") )
-
+	rules.Insert( CreateList(kind="pair", a="HandcuffsObject", b="Action", reason="can't action while cuffed to map object") )
+	rules.Insert( CreateList(kind="pair", a="HandcuffsObject", b="Moving", reason="can't action while cuffed to map object") )
+	rules.Insert( CreateList(kind="pair", a="HandcuffsObject", b="Crouching", reason="can't action while cuffed to map object") )
+	rules.Insert( CreateList(kind="pair", a="HandcuffsObject", b="Sitting", reason="can't action while cuffed to map object") )
+	rules.Insert( CreateList(kind="pair", a="HandcuffsObject", b="Dashing", reason="can't action while cuffed to map object") )
+	
 	# "wearing eyemask can appear twice" (impossible.md) - these all represent covered/blindfolded eyes
-	rules.Insert( CreateList(kind="members", members=CreateList("AdultToy_EyeMask","Blindfolded","Cosplay_m_cosplay_general_head_mekakushi","Cosplay_m_cosplay_general_head_houtai","Cosplay_m_cosplay_general_head_eye_censor"), reason="duplicate eye-cover condition") )
+	rules.Insert( CreateList(kind="pair", a="AdultToy_EyeMask",  b="Blindfolded", reason="AdultToy_EyeMask implies Blindfolded") )
 
 	# "sitting, spread leg" (impossible.md) - covers Action_KaikyakuFella and Action_PeeKaikyaku
-	rules.Insert( CreateList(kind="pair", a="Sitting", b="Kaikyaku", reason="can't sit in a spread-leg pose") )
+	rules.Insert( CreateList(kind="pair", a="Sitting", b="Action_", reason="no actions while sitting") )
+	rules.Insert( CreateList(kind="pair", a="Crouching", b="Action_", reason="no crouching while sitting") )
 
 	# "fully exposed, cosplay requests" (impossible.md)
 	rules.Insert( CreateList(kind="pair", a="Exposed_All", b="Cosplay_", reason="fully exposed contradicts wearing a cosplay piece") )
 	rules.Insert( CreateList(kind="pair", a="Exposed_All", b="_Set_", reason="fully exposed contradicts a cosplay set") )
 
-	# "anal plug, face reveal" (impossible.md) - two spellings: AdultToy_AnalPlug and Cosplay_..._genital_anal_plug
-	rules.Insert( CreateList(kind="pair", a="AnalPlug", b="Exposed_Face", reason="anal plug conflicts with a face-reveal request") )
-	rules.Insert( CreateList(kind="pair", a="anal_plug", b="Exposed_Face", reason="anal plug conflicts with a face-reveal request") )
+	# Front/Back Conflicts
+	rules.Insert( CreateList(kind="members", members=CreateList("Exposed_Face","AdultToy_EyeMask","Cosplay_m_cosplay_general_head_mask","Cosplay_m_cosplay_general_head_glasses","Cosplay_m_cosplay_general_head_glasses","Cosplay_m_cosplay_general_head_sun_glasses","Cosplay_m_cosplay_ninja_omen","Cosplay_m_cosplay_ninja_mask","Cosplay_m_cosplay_latex_pony_full_face"), reason="items block face exposure") )
+	rules.Insert( CreateList(kind="pair", a="Exposed_Face", b="AnalPlug", reason="plug only visible behind, face only visible in front") )
+	rules.Insert( CreateList(kind="pair", a="Exposed_Face", b="_plug", reason="plug only visible behind, face only visible in front") )
+	rules.Insert( CreateList(kind="pair", a="futa", b="_plug", reason="plug only visible behind, futa only visible in front") )
 
-	# flagged in VIP_Pool.code comments as "sometimes impossible" but never actually guarded
-	rules.Insert( CreateList(kind="pair", a="HandcuffsObject", b="InOpenToilet", reason="can't be cuffed to an object and in an open toilet stall") )
+	# Map-specific conflicts
+	rules.Insert( CreateList(kind="pair", a="InOpenToilet", b="InLight", reason="toilet stalls are never in light") )
+	rules.Insert( CreateList(kind="pair", a="UseBuyMachine", b="HandcuffsObject", reason="can't use machine when immobile") )
+
 
 	# ponytail: "pair" rules (unlike "prefix"/"members") don't collapse an OR-group to one match -
 	# a pair rule checks flat per-fragment presence, so "(Exposed_All,Cosplay_X)" (naked OR wearing

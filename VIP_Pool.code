@@ -219,7 +219,7 @@ get_vip_part_text:
 		_result = Tx.VIP_SubCondition_Exposed_Face
 
 	# Conflicting Pool that require special filter
-	elseif part == "InOpenToilet" ## sometimes, this is actually impossible to complete when combined with other conditions. Temporary disable until filtering added
+	elseif part == "InOpenToilet" ## sometimes, this is actually impossible to complete when combined with other conditions, eg InLight. Temporary disable until filtering added
 		_result = Tx.VIP_InOpenToilet
 	elseif part == "(InLight,IsDayTime)"
 		_result = Tx.VIP_InLight

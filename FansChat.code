@@ -816,20 +816,7 @@ mainThread:
 	# 调试循环，仅用于测试和记录算法
 	debugloop:
 		debugTimer = debugTimer + _timediff
-		if debugTimer > 0.5 && debugInput.IsPressed()
-			# DumpVariable(viewCurrent,3)
-			# Log("FC.main : area_lastSent.Inside() : " + area_lastSent.Inside())
-			# photoCool+=_settings.photoCooldown
-# 
-			# i = _state.NPCs.Count()
-			# while i > 0
-				# i -= 1
-				# npc = Copy(_state.NPCs[i],deepCopy=true)
-				# focus = InFocus_NPC(npc, _state.Camera)
-				# if focus > 0
-					# Log("FC.CR: NPC is in view : " + focus)
-					# DumpVariable(npc,2)
-
+		if debugInput.WasPressed()
 			# matrix.code self-test : known-conflicting and known-clean condition-strings / condition-lists
 			Log("FC.Matrix : Check [Sitting,Action_KaikyakuFella] (expect false) : " + CheckCompatibility("[Sitting,Action_KaikyakuFella]"))
 			Log("FC.Matrix : Clean [Sitting,Action_KaikyakuFella] : " + CleanCondition("[Sitting,Action_KaikyakuFella]"))
@@ -847,6 +834,21 @@ mainThread:
 			Log("FC.Matrix : Check Vis_Groin w/ nested OR (expect true) : " + CheckCompatibility("[HandcuffsBack,(Exposed_HipCrouch,SubCondition_Vis_Groin,SubCondition_Vis_High)]"))
 			Log("FC.Matrix : Check Dildo OR-group (expect true) : " + CheckCompatibility("(Action_PutDildoWall,Action_PutDildoFloor,Action_PickDildo,Action_PickDildoWall)"))
 			Log("FC.Matrix : Check negated Exposed_Face (expect true) : " + CheckCompatibility("!(Blindfolded,Cosplay_m_cosplay_general_head_mekakushi,Cosplay_m_cosplay_general_head_houtai)"))
+		if debugTimer > 0.5 && debugInput.IsPressed()
+			# DumpVariable(viewCurrent,3)
+			# Log("FC.main : area_lastSent.Inside() : " + area_lastSent.Inside())
+			# photoCool+=_settings.photoCooldown
+# 
+			# i = _state.NPCs.Count()
+			# while i > 0
+				# i -= 1
+				# npc = Copy(_state.NPCs[i],deepCopy=true)
+				# focus = InFocus_NPC(npc, _state.Camera)
+				# if focus > 0
+					# Log("FC.CR: NPC is in view : " + focus)
+					# DumpVariable(npc,2)
+
+
 
 			debugTimer = 0
 	## Max camera distance: 1.5
