@@ -330,7 +330,7 @@ init_vip_system:
 	if _save.vip_request_area_text == null || _save.vip_request_area_text == "null"
 		_save.vip_request_area_text = ""
 
-	if _save.vip_cosplaySet_lock == null
+	if _save.vip_cosplaySet_lock == null || GetType(_save.vip_cosplaySet_lock) != "String"
 		_save.vip_cosplaySet_lock = ""
 	if _save.vip_cosplaySet_remaining == null
 		_save.vip_cosplaySet_remaining = 0
@@ -749,7 +749,7 @@ generate_vip_request:
 			reward = reward + 50
 		elseif part == "SubCondition_Exposed_Face" || part == "IsDayTime" #Face Reveal - no anonymity!
 			reward = reward + 150
-		elseif Find("tion_Face", part) >= 0
+		elseif Find("tion_Face", part)  >= 0 # 
 			reward = reward + 50
 		elseif Find("Action_Use", part) >= 0  # Action_Use, includes all dildo
 			reward = reward + 100
@@ -757,7 +757,7 @@ generate_vip_request:
 			reward = reward + 25
 		elseif Find("general_genital", part) >= 0 # Cosplay genitals: anal plugs etc
 			reward = reward + 25
-		elseif Find("_Set_", part) >= 0 # Cosplay Sets
+		elseif Find("_Set_", part)  >= 0 # Cosplay Sets
 			reward = reward + 50
 		elseif Find("Vibration", part) >= 0
 			reward = reward + 25
@@ -816,9 +816,9 @@ generate_vip_request:
 	_save.vip_request_area = selected_area
 	_save.vip_request_area_text = selected_area_text
 
-	_settings.vip_request_cosplaySet = ""
-	if cosplaySetPart != null && !cosplaySetLocked
-		_settings.vip_request_cosplaySet = cosplaySetPart
+	# _save.vip_cosplaySet = ""
+	# if cosplaySetPart != null && !cosplaySetLocked
+	# 	_save.vip_cosplaySet = cosplaySetPart
 
 	if cosplaySetLocked
 		_save.vip_cosplaySet_remaining = _save.vip_cosplaySet_remaining - 1
