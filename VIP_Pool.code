@@ -79,7 +79,7 @@ get_vip_part_text:
 		_result = Tx.VIP_Exposed_Upper
 	elseif part == "(Exposed_All,SubCondition_Vis_Naked)"
 		_result = Tx.VIP_Exposed_All
-	elseif part == "!Exposed_None"
+	elseif part == "SubCondition_Exposed_Any"
 		_result = Tx.VIP_Exposed_Any
 
 	# Risk Pool
@@ -262,6 +262,7 @@ get_vip_part_text:
 init_vip_system:
 	if Tx == null
 		Tx = Global("FC.Tx")
+	Log("FC.VIP : init_vip_system ")
 
 	if _save.vip_request_reward == null
 		_save.vip_request_reward = 0
@@ -362,6 +363,9 @@ sanitize_vip_request:
 		_result = false
 		return
 
+	_save.vip_request = CleanCondition(_save.vip_request)
+	Log("FC.VIP : sanitize_vip_request : " + CleanCondition(_save.vip_request))
+
 	_result = true
 
 
@@ -378,13 +382,15 @@ refresh_vip_request:
 	#Log(_save.vip_request_active)
 	#Log(_save.vip_request)
 
+	dice = Random()
+	Log("FC.VIP: Refresh: rolling VIP chance")
 	if has_valid_vip_request()
 		#Log("FC.VIP: Refresh: keeping current request")
 		#Log(_save.vip_request)
 		_result = false
 
-	elseif Random() <= _settings.vipRequestChance
-		#Log("FC.VIP: Refresh: rolling VIP chance")
+	elseif dice >= _settings.vip_RequestChance
+		Log("FC.VIP: Refresh: Vip roll failed, rolled " + dice)
 
 		_save.vip_request = null
 		_save.vip_request_text = Tx.VIP_None
@@ -399,9 +405,10 @@ refresh_vip_request:
 
 	else
 		#Log("FC.VIP: Refresh: rolling VIP chance")
-		#Log("FC.VIP: Refresh: roll success")
+		Log("FC.VIP: Refresh: Vip roll success, rolled " + dice)
 
 		generate_vip_request()
+		sanitize_vip_request()
 
 		#Log("FC.VIP: Refresh: generation complete")
 		#Log(_save.vip_request)
@@ -450,8 +457,8 @@ generate_vip_request:
 	pose_pool = CreateList("Crouching","Action_PeeKaikyaku","Action_IBalance","Action_Dogeza","Action_OnaniNormal","Action_KaikyakuFella")
 	area_pool = CreateList("Residence")
 	face_pool = CreateList("SubCondition_Face_Lewd","SubCondition_Face_Orgasm","AdultToy_EyeMask,SubCondition_Vis_Face,SubCondition_Vis_High")
-	cosplayset_pool = CreateList("SubCondition_Set_Succubus","SubCondition_Set_TacticalMaid")# "SubCondition_Set_AdultSweater","SubCondition_Set_Jumpsuit"
-	conflicting_pool = CreateList("Futanari") #IsDayTime, InOpenToilet and other conflicts added later in Part logic
+	cosplayset_pool = CreateList("SubCondition_Set_Succubus","SubCondition_Set_TacticalMaid")
+	conflicting_pool = CreateList("Futanari")
 
 	cosplaySetPart = null
 	cosplaySetLocked = false
@@ -497,6 +504,8 @@ generate_vip_request:
 		face_pool.Insert("SubCondition_Exposed_Face")
 		pose_pool.Insert("TimedHandcuffs,HandcuffsBack","TimedHandcuffs,HandcuffsObject","Dashing")
 		risk_pool.Insert("Detection>1","SubCondition_Risk_Panting")
+		# "SubCondition_Set_AdultSweater","SubCondition_Set_Jumpsuit"
+		 #IsDayTime
 
 	# Hard Mode!
 	risk_poolHard1 = CreateList("SubCondition_Vis_NPC","Detection>1","Orgasm","NearNPC","SubCondition_Risk_Panting")
@@ -558,7 +567,7 @@ generate_vip_request:
 	if expose_pool != null && expose_pool.Count() > 0
 		idx = RandomInt(0, expose_pool.Count())
 		cond = expose_pool[idx]
-		if _settings.vip_requestHardMode
+		#if _settings.vip_requestHardMode
 
 	#Log("FC.VIP: Expose condition = " + cond)
 
@@ -721,6 +730,12 @@ generate_vip_request:
 		reward = _settings.vip_requestScore  * (_settings.vip_requestPartMultiplier**4) 
 
 	readable_text = ""
+	
+	Log("FC.VIP : valid_parts[0] " + valid_parts[0])
+	Log("FC.VIP :part_count " + part_count)
+	Log("FC.VIP : parts dump " + parts)
+	DumpVariable(parts, 4)
+
 
 	i = 0
 	while i < valid_parts.Count()
@@ -734,7 +749,7 @@ generate_vip_request:
 			reward = reward + 50
 		elseif part == "SubCondition_Exposed_Face" || part == "IsDayTime" #Face Reveal - no anonymity!
 			reward = reward + 150
-		elseif Find("tion_Face", part)  >= 0 # 
+		elseif Find("tion_Face", part) >= 0
 			reward = reward + 50
 		elseif Find("Action_Use", part) >= 0  # Action_Use, includes all dildo
 			reward = reward + 100
@@ -742,7 +757,7 @@ generate_vip_request:
 			reward = reward + 25
 		elseif Find("general_genital", part) >= 0 # Cosplay genitals: anal plugs etc
 			reward = reward + 25
-		elseif Find("_Set_", part)  >= 0 # Cosplay Sets
+		elseif Find("_Set_", part) >= 0 # Cosplay Sets
 			reward = reward + 50
 		elseif Find("Vibration", part) >= 0
 			reward = reward + 25
@@ -951,9 +966,13 @@ apply_vip_current_result:
 		#Log("FC.VIP: Request COMPLETE! Final RP: " + reward  +", Visibility: " + cVis)
 		AddCurrentEarnRP( Ceil(reward) )
 
-		if _settings.vip_request_cosplaySet != null && _settings.vip_request_cosplaySet != "" && _settings.vip_request_cosplaySet != "null"
-			_save.vip_cosplaySet_lock = _settings.vip_request_cosplaySet
+		if _settings.vip_request_cosplaySet != null && _settings.vip_request_cosplaySet != "" && _settings.vip_request_cosplaySet != "null" && cosplaySetPart!=null && _save.vip_cosplaySet_remaining>0
+			_save.vip_cosplaySet_lock = cosplaySetPart
 			_save.vip_cosplaySet_remaining = Random( Ceil(_settings.vip_request_cosplay_max/2), _settings.vip_request_cosplay_max)
+		else
+			_save.vip_cosplaySet_lock=""
+			cosplaySetPart=""
+			_save.vip_cosplaySet_remaining=0
 
 		clear_vip_request()
 		_result = true

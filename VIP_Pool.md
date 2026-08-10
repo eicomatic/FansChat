@@ -67,7 +67,7 @@ Cheap check — active flag set and `vip_request` not null/empty/`"null"`.
 
 ### `refresh_vip_request()` → Boolean
 Called once per photo cycle from `step1`. Keeps an existing request; otherwise rolls
-`Random() >= vipRequestChance` and either clears to "no request" or calls
+`Random() >= vip_RequestChance` and either clears to "no request" or calls
 `generate_vip_request()`. Falls back to a hardcoded `Exposed_Front` @ Residence request if
 generation somehow produces nothing.
 
