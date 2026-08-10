@@ -277,6 +277,22 @@
 			}
 		},
 		{
+			"name":"vipRewardScale",
+			"title":" ",
+			"type":"Float",
+			"minvalue":0.5,
+			"maxvalue":2,
+			"default":1.0
+		},
+		{
+			"type":"Label",
+			"title":{
+				"En":" VIP overall reward scale\n\n",
+				"Sc":" VIP总奖励倍率\n\n",
+				"Ja":"** VIP overall reward scale\n\n"
+			}
+		},
+		{
 			"name":"vip_request_cosplaySet",
 			"title":" ",
 			"type":"Integer",

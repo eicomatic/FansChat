@@ -187,9 +187,9 @@ mainThread:
 		key1 = 	CreateInput("<Keyboard>/"+_settings.key1)
 
 		galleryRPSum = 0
-		refresh_vip_request()
 
-		init_vip_system()
+		#init_vip_system()
+		refresh_vip_request()
 		update_vip_mp()
 
 		chat.Add(Tx.FansChat_FansPrefix +_save.fans, "Left", silent=true)

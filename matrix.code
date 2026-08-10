@@ -3,6 +3,7 @@
 # A sparse blacklist of condition tags that must not co-occur, rather than a literal
 # grid of every condition against every other (see reference for why: ~300 tokens would
 # need ~45000 hand-authored cells, almost all "compatible").
+# GAMEPLAY NOTE: The game does not necessarily block equipping many items into one slot. Eg, the character can wear 3 shirts at once.
 #
 # Public API:
 #   CheckCompatibility(input)          -> Boolean
@@ -63,7 +64,7 @@ GetCompatibilityMatrix:
 
 	# Map-specific conflicts
 	rules.Insert( CreateList(kind="pair", a="InOpenToilet", b="InLight", reason="toilet stalls are never in light") )
-	rules.Insert( CreateList(kind="pair", a="UseBuyMachine", b="HandcuffsObject", reason="can't use machine when immobile") )
+	rules.Insert( CreateList(kind="pair", a="_Pinpon", b="InLight", reason="maybe no in light doors") )
 
 
 	# ponytail: "pair" rules (unlike "solo"/"members") don't collapse an OR-group to one match -
@@ -72,13 +73,6 @@ GetCompatibilityMatrix:
 	# trips this today, and it's still correct for the motivating case (VIP_Pool.code's expose_pool
 	# draw and a SubCondition_Set_* draw arrive as two separate top-level fragments, not one OR-group).
 	# Upgrade to OR-aware matching if a real pair-rule-inside-one-OR-group case shows up.
-
-	# ponytail: cosplay-piece-vs-cosplay-piece conflicts across different sets (eg maid top vs
-	# succubus top) aren't covered - needs game equip-slot knowledge this file doesn't have, and
-	# the game's own equip system likely already prevents wearing two pieces in the same slot.
-	# Also "Cosplay_" / "_Set_" pair rules above will over-match OwnsCosplay_* (ownership, not
-	# equipped) if that condition type is ever actually used in a pool - it isn't today.
-	# Add/adjust rules above if a concrete impossible combo turns up.
 
 	Global("FC.compatMatrix", rules)
 	_result = rules
@@ -149,7 +143,7 @@ get_fragments:
 
 GetCompatibilityConflicts:
 	input = _args[0]
-
+	Log("FC.Matrix : GetCompatibilityConflicts")
 	fragments = get_fragments(input)
 	rules = GetCompatibilityMatrix()
 
@@ -230,7 +224,7 @@ CheckCompatibility:
 # within it, so it's either kept whole or dropped whole.
 CleanCondition:
 	input = _args[0]
-
+	Log("FC.Matrix : CleanCondition")
 	isList = GetType(input) == "List"
 
 	if !isList
