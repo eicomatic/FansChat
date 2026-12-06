@@ -27,7 +27,6 @@ vip_focus_meter:
 				mp_focus.SetGaugeVisible(true)
 				mp_focus.SetText("VIP Camera Focus")
 				mp_focus.SetGaugeProgress( Max(0,cVis) )
-				if debugInput.IsPressed()
 			else
 				if !vipCondObj.Check()
 					mp_focus.SetVisible(false)
@@ -582,8 +581,7 @@ generate_vip_request:
 		parts.Insert("Exposed_Front")
 
 	if cosplaySetLocked
-		parts.Insert(cosplaySetPart)
-
+		parts.Insert(cosplaySetPart) 
 
 	r = Random(0,_state.Rank)
 	if r > 6
@@ -652,20 +650,20 @@ generate_vip_request:
 			elseif cat_name == "CosplaySet" && !_save.pickedCosplaySet && _state.Rank > 2
 				pool = cosplayset_pool
 				_save.pickedCosplaySet = true
-			elseif cat_name == "Face"
-				pool = face_pool
-				pickedFace = true
 			elseif cat_name == "Conflicting" && !pickedConflicting 
 				pool = conflicting_pool
 				pickedConflicting = true
 				if selected_area == "Park"
 					pool.Insert("InOpenToilet")
-			else
-				if !pickedFace
-					pool = face_pool
-					pickedFace = true
-				else
-					pool = gear_pool # we allow multiple gear as fallback, but prefer other categories first
+			# elseif cat_name == "Face" && !pickedFace
+			# 	pool = face_pool
+			# 	pickedFace = true
+			# else
+			# 	if !pickedFace
+			# 		pool = face_pool
+			# 		pickedFace = true
+			# 	else
+			# 		pool = gear_pool # we allow multiple gear as fallback, but prefer other categories first
 
 			cond = null
 			if pool != null
