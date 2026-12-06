@@ -66,28 +66,28 @@ fc_hud:
 		chat.SetFrontLayer(true)
 		chat.SetUnderlay(color=Color(0,0,0,1))
 		chat.Clear()
-	hud_updater = CreateListener("hud_update")
-	hud_update:
-		hudTick -= _timediff
-
-		if hudTick<=0
-			focusStatic.Clear()
-			focusZoom.Clear()
-			hudTick=0.25
-		else
-			con = "(Exposed_HipCrouch,Exposed_Hip,!Action_None)"
-			cVis = Min(1, ConditionVisibility(con) * 1.5 )
-			if (cVis>0.5)
-				iconFocusStatic = "▢" # focus icon - solid - conditions visible
-			else
-				iconFocusStatic = "⬚" # focus icon - dashed - conditions not visible
-			focusStatic.Add(text=iconFocusStatic, fadein=0, duration=_timediff*2, fadeout=0)			
-			zoom = 1-CameraDistanceNormalized( _state.CameraTarget.Body )
-			#Log("FC.Hud : zoom : " + zoom)
-			focusZoom.SetFace(color=Color(1,1,1,cVis),dilate=0.3)
-			focusZoom.SetSize(focusIconScale * (zoom+0.5) )
-			focusZoom.Add(text=iconFocusZoom, fadein=0, duration=_timediff*2, fadeout=1)
-
+#	hud_updater = CreateListener("hud_update")
+#	hud_update:
+#		hudTick -= _timediff
+#
+#		if hudTick<=0
+#			focusStatic.Clear()
+#			focusZoom.Clear()
+#			hudTick=0.25
+#		else
+#			con = "(Exposed_HipCrouch,Exposed_Hip,!Action_None)"
+#			cVis = Min(1, ConditionVisibility(con) * 1.5 )
+#			if (cVis>0.5)
+#				iconFocusStatic = "▢" # focus icon - solid - conditions visible
+#			else
+#				iconFocusStatic = "⬚" # focus icon - dashed - conditions not visible
+#			focusStatic.Add(text=iconFocusStatic, fadein=0, duration=_timediff*2, fadeout=0)			
+#			zoom = 1-CameraDistanceNormalized( _state.CameraTarget.Body )
+#			#Log("FC.Hud : zoom : " + zoom)
+#			focusZoom.SetFace(color=Color(1,1,1,cVis),dilate=0.3)
+#			focusZoom.SetSize(focusIconScale * (zoom+0.5) )
+#			focusZoom.Add(text=iconFocusZoom, fadein=0, duration=_timediff*2, fadeout=1)
+#
 
 	Chat_Add:
 		if text != null
