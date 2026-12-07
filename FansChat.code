@@ -777,8 +777,8 @@ mainThread:
 			mp_cam.SetVisible(false)
 		else
 			photoCool += _timediff
-			mp_cam.SetVisible(true)
-			mp_cam.SetGaugeProgress( photoCool / Max(0.1, _settings.photoCooldown) )
+			#mp_cam.SetVisible(true)
+			mp_cam.SetGaugeProgress( photoCool / Max(0.001, _settings.photoCooldown) )
 		photoCool = Min(photoCool, _settings.photoCooldown)
 		Global("FC.photoCool", photoCool)
 
@@ -818,14 +818,25 @@ mainThread:
 		debugTimer = debugTimer + _timediff
 		if debugInput.WasPressed()
 			# matrix.code self-test : known-conflicting and known-clean condition-strings / condition-lists
-			Log("FC.Matrix : Check [Sitting,Action_KaikyakuFella] (expect false) : " + CheckCompatibility("[Sitting,Action_KaikyakuFella]"))
-			Log("FC.Matrix : Clean [Sitting,Action_KaikyakuFella] : " + CleanCondition("[Sitting,Action_KaikyakuFella]"))
+			#Log("FC.Matrix : Check [Sitting,Action_KaikyakuFella] (expect false) : " + CheckCompatibility("[Sitting,Action_KaikyakuFella]"))
+			#Log("FC.Matrix : Clean [Sitting,Action_KaikyakuFella] : " + CleanCondition("[Sitting,Action_KaikyakuFella]"))
 			#Log("FC.Matrix : Check [Exposed_Front,NearNPC] (expect true) : " + CheckCompatibility("[Exposed_Front,NearNPC]"))
 			Log("FC.Matrix : Clean [Exposed_Front,NearNPC] : " + CleanCondition("[Exposed_Front,NearNPC]"))
 
+			# "hub" rule : HandcuffsObject conflicts with each of Action/Moving/Crouching/Sitting/
+			# Dashing, but those never conflict with each other
+			Log("FC.Matrix : Check [HandcuffsObject,Crouching] (expect false) : " + CheckCompatibility("[HandcuffsObject,Crouching]"))
+			Log("FC.Matrix : Check [Crouching,Moving] (expect true) : " + CheckCompatibility("[Crouching,Moving]"))
+			Log("FC.Matrix : Check [HandcuffsObject,Exposed_Front] (expect true) : " + CheckCompatibility("[HandcuffsObject,Exposed_Front]"))
+			Log("FC.Matrix : Clean [HandcuffsObject,Crouching] (expect [HandcuffsObject]) : " + CleanCondition("[HandcuffsObject,Crouching]"))
+
+			# duplicate removal : only among siblings of the SAME bracket tier
+			Log("FC.Matrix : Clean [Exposed_Front,Dashing,Dashing] (expect [Exposed_Front,Dashing]) : " + CleanCondition("[Exposed_Front,Dashing,Dashing]"))
+			Log("FC.Matrix : Clean ([Exposed_Front,Dashing,Dashing],Dashing) (expect ([Exposed_Front,Dashing],Dashing)) : " + CleanCondition("([Exposed_Front,Dashing,Dashing],Dashing)"))
+
 			testParts = CreateList("CoatDropped","CoatFrontClosed","Exposed_Front")
-			Log("FC.Matrix : Check parts CoatDropped+CoatFrontClosed (expect false) : " + CheckCompatibility(testParts))
-			Log("FC.Matrix : Clean parts CoatDropped+CoatFrontClosed (dump follows) :")
+			#Log("FC.Matrix : Check parts CoatDropped+CoatFrontClosed (expect false) : " + CheckCompatibility(testParts))
+			#Log("FC.Matrix : Clean parts CoatDropped+CoatFrontClosed (dump follows) :")
 			DumpVariable(CleanCondition(testParts), 2)
 
 			# real strings from ConditionRewards.code : OR-groups and negation must NOT be
@@ -833,8 +844,8 @@ mainThread:
 			# Log("FC.Matrix : Check OR-group Coat_Open (expect true) : " + CheckCompatibility("(CoatDropped,CoatFrontOpen1,CoatFrontOpen2,CoatBackOpen)"))
 			# Log("FC.Matrix : Check Vis_Groin w/ nested OR (expect true) : " + CheckCompatibility("[HandcuffsBack,(Exposed_HipCrouch,SubCondition_Vis_Groin,SubCondition_Vis_High)]"))
 			# Log("FC.Matrix : Check Dildo OR-group (expect true) : " + CheckCompatibility("(Action_PutDildoWall,Action_PutDildoFloor,Action_PickDildo,Action_PickDildoWall)"))
-			Log("FC.Matrix : Check negated Exposed_Face (expect true) : " + CheckCompatibility("!(Blindfolded,Cosplay_m_cosplay_general_head_mekakushi,Cosplay_m_cosplay_general_head_houtai)"))
-			Log("FC.Matrix : Clean (expect true) : " + CleanCondition("!(Blindfolded,Cosplay_m_cosplay_general_head_mekakushi,Cosplay_m_cosplay_general_head_houtai)"))
+			#Log("FC.Matrix : Check negated Exposed_Face (expect true) : " + CheckCompatibility("!(Blindfolded,Cosplay_m_cosplay_general_head_mekakushi,Cosplay_m_cosplay_general_head_houtai)"))
+			#Log("FC.Matrix : Clean (expect true) : " + CleanCondition("!(Blindfolded,Cosplay_m_cosplay_general_head_mekakushi,Cosplay_m_cosplay_general_head_houtai)"))
 
 		if debugTimer > 0.5 && debugInput.IsPressed()
 			# DumpVariable(viewCurrent,3)
