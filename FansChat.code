@@ -17,7 +17,7 @@ viewThresholdCrotch = 0.8
 viewThresholds = CreateList(front=viewThresholdFront, face=viewThresholdFace, body=viewThresholdBody, crotch=viewThresholdCrotch, side=viewThresholdSide)
 viewCurrent = CreateList(front=-1.0, face=-1.0, facing=-1.0, body=-1.0, crotch=-1.0, side=-1.0)
 anon = 0
-chatOpenAlready = False
+chatOpenAlready = false
 photoCool = _settings.photoCooldown
 debugTimer = 0
 anonGaugeTimer=0
@@ -38,6 +38,10 @@ mp_anon.SetVisible(false)
 mp_anon.SetGaugeVisible(true)
 mp_anon.SetGaugeProgress(0)
 key1 = 	CreateInput("<Keyboard>/"+_settings.key1)
+areaSizeInit=1
+areaSizeUpMult=1.2
+areaSizeUpAdd=0.5
+areaSizeMax=8
 #hud = CreateThread("fc_hud")
 
 # 常量
@@ -122,8 +126,8 @@ mainThread:
 	# hud_chat.SetFrontLayer(true)
 
 	area_lastHunting=false
-	area_lastSize=3
-	area_lastSent=CreateArea(type="cylinder", stage=_state.Position.stage, x=_state.Position.x, y=_state.Position.y,z=_state.Position.z,r=area_lastSize,h=99,outline=true,compass=false)
+	area_lastSize=areaSizeInit
+	area_lastSent=CreateArea(type="sphere", stage=_state.Position.stage, x=_state.Position.x, y=_state.Position.y,z=_state.Position.z,r=area_lastSize,outline=true,compass=false)
 	area_lastSent.SetVisible(true)
 	area_list = CreateList(area_lastSent)
 	area_listColors = CreateList( Color(0.25,0.5,1,1) )
@@ -242,6 +246,10 @@ mainThread:
 		anon=0
 		anonGaugeTimer=0
 
+		photoInRiskZone = false
+		if zone_risk.Inside() || zone_risk.DistanceToNearest()<0.2
+			photoInRiskZone = true
+
 		if viewCurrent.face>0.25 && viewCurrent.front>0
 			anon=CheckAnonymity(anonTable)
 		else 
@@ -249,7 +257,7 @@ mainThread:
 
 		Global("FC.anonymity", anon)
 		
-		if anon < _settings.anonRefusal
+		if (anon < _settings.anonRefusal) || (_settings.safety && photoInRiskZone)
 			thread.Goto("refusePhoto")
 		else	
 			chat.SetButtons()
@@ -261,19 +269,17 @@ mainThread:
 			# Log("FC.main: Safe anonymity threshold = " + _settings.anonThreshold)
 			
 			lowAnon = false
-			photoInRiskZone = false
 			faceRevealed = false
-			if anon < _settings.anonThreshold #BUG: floating points make it unreliable if the player sets their threshold to the same as their anonymity
+			if anon < _settings.anonThreshold
 				area_lastHunting = true
 				area_lastAlpha = 1
 				lowAnon = true
 				faceRevealed = true
 				# Log("FC.main: Low anonymity photo taken, hunter risk increased.")
-			if zone_risk.Inside() || zone_risk.DistanceToNearest()<0.2
+			if photoInRiskZone
 				area_lastHunting = true
 				area_lastAlpha = 1
 				lowAnon = true
-				photoInRiskZone = true
 				# Log("FC.main: photo taken in a risk zone, hunter risk increased.")
 			else
 				area_lastHunting = false
@@ -482,20 +488,6 @@ mainThread:
 			else
 				# Log("FC.main: send hunter | spawnPos is null")
 
-			# Log("FC.main: about to send hunter_warning")
-			# if spawnPos != null
-			# 	if position != null
-			# 		Global("fanschat_target_stage", position.stage)
-			# 		Global("fanschat_target_x", position.x)
-			# 		Global("fanschat_target_y", position.y)
-			# 		Global("fanschat_target_z", position.z)
-			# 		Log("FC.main: FansChat: saved target stage=" + position.stage + " x=" + position.x + " y=" + position.y + " z=" + position.z)
-			# 	else
-			# 		Log("FC.main: FansChat: save target skipped, position null")
-			# 	Log("FC.main: direct add hunter")
-			# 	SetEvent("hunted_add_hunter", CreateList(source="FansChat", avatar_type="NewMale", position=spawnPos))
-			# else
-			# 	Log("FC.main: direct add hunter skipped: spawnPos null")
 			# Log("FC.main: hunter_warning sent")
 			rand = Random()
 			if rand>0.5
@@ -732,24 +724,30 @@ mainThread:
 	showAreaRisk:
 		#area_lastSent.SetColor(colRisk.r, colRisk.g, colRisk.b, area_lastAlpha)
 		zone_risk.SetColor(colRisk.r, colRisk.g, colRisk.b, zone_lastAlpha)
-	areasAppend:
-		if _state.Position.stage != "Convenience" && _state.Position.stage != "FashionShop"
-			area_lastSent=CreateArea(type="cylinder", stage=_state.Position.stage, x=_state.Position.x, y=_state.Position.y,z=_state.Position.z,r=area_lastSize,h=20,outline=true,compass=false)
-			area_lastSent.SetVisible(true)
+	areasAppend:	
+		area_lastSize *= areaSizeUpMult
+		area_lastSize += areaSizeUpAdd
+		area_lastSize = Min(areaSizeMax,area_lastSize)
+		if (_state.Position.stage == "Convenience") || (_state.Position.stage == "FashionShop")
+			area_lastSize *= 0.2
 
-			area_list.Insert(area_lastSent)
-			area_listColors.Insert( Color(0.25,0.5,1,1))
-			zone_risk = CreateZone(area_list)
-			zone_risk.SetVisible(true)
+		area_lastSent=CreateArea(type="sphere", stage=_state.Position.stage, x=_state.Position.x, y=_state.Position.y,z=_state.Position.z,r=area_lastSize,outline=true,compass=false)
+		area_lastSent.SetVisible(true)
 
-			area_lastAlpha = 1
-			zone_lastAlpha = 1
-			if area_lastHunting	
-				showAreaRisk()
-			else
-				showAreaSafe()
+		area_list.Insert(area_lastSent)
+		area_listColors.Insert( Color(0.25,0.5,1,1))
+		zone_risk = CreateZone(area_list)
+		zone_risk.SetVisible(true)
+
+		area_lastAlpha = 1
+		zone_lastAlpha = 1
+		if area_lastHunting	
+			showAreaRisk()
+		else
+			showAreaSafe()
 	areasReset:
-		area_lastSent=CreateArea(type="cylinder", stage="Apart", x=0, y=0,z=0,r=area_lastSize,h=20,outline=true,compass=false)
+		area_lastSize=areaSizeInit
+		area_lastSent=CreateArea(type="sphere", stage="Apart", x=999, y=999,z=999,r=area_lastSize,outline=true,compass=false)
 		area_lastSent.SetVisible(false)
 		area_list = CreateList(area_lastSent)
 		area_listColors = CreateList( Color(0.25,0.5,1,1) )
