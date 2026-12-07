@@ -573,15 +573,13 @@ ConditionVisibility: # conString [, modHip,modChest]
 		#Log("FC.CR: Condition Visibility tagger: taggedAny-"+taggedAny+", taggedPoseNaked-"+taggedPoseNaked+", taggedHipCrouch-"+taggedHipCrouch+", taggedHip-"+ taggedHip+", taggedUpper-"+ taggedUpper+", taggedFront-"+ taggedFront +", taggedFuta-"+ taggedFuta)
 
 		# Visibility Front
-		# Gate on viewCurrent.facing (raw, +1 = towards camera). viewCurrent.front is a focus rating already
-		# clamped to 0 by Visibility.updateViewCurrent, so it can never tell us which way she is turned.
 		front = viewCurrent.front*modChest
 		# Log("FC.CR: front:"+front+" facing:"+viewCurrent.facing)
-		if viewCurrent.front > modifiedFacingThreshold # a high visibility bonus drives modifiedFacingThreshold negative, letting side-on and rear shots through
+		if viewCurrent.facing > modifiedFacingThreshold #
 			# Log("FC.CR:  < Facing camera, checking : _Front")
 			if taggedFront > 0 # Checks if required anatomy is in view (Expose_Front)
-				vis =Max( front, viewCurrent.body )*cBonus#Front Vis: determine entirely by how directly she is facing camera
-				cVis=Max(vis,cVis)
+				vis = Max( front, viewCurrent.body )*cBonus  #Front Vis: determined entirely by how directly she is facing camera
+				cVis = Max(vis,cVis)
 				# Log("FC.CR:  << Visible : _Front : " + front)
 
 				# Visibility Futa
@@ -591,9 +589,6 @@ ConditionVisibility: # conString [, modHip,modChest]
 		else
 			if taggedFront > 0  # Checks if required anatomy is in view (Expose_Front)
 				cNotVis+=visPenalty
-				# Log("FC.CR:  << Not Visible, facing wrong way : _Front : " + viewCurrent.front)
-			# Log("FC.CR:  < Facing away, skipped : _Front")
-
 
 		# Visibility Upper
 		upper = Max( viewCurrent.face, viewCurrent.body, viewCurrent.front) - ( Max(0,viewCurrent.crotch)/2)
@@ -667,6 +662,112 @@ ConditionVisibility: # conString [, modHip,modChest]
 	Log("FC.CR: Visibility for " +conString+ ", cVis:"+cVis+", cNotVis:"+cNotVis+", npcVis.focus:"+npcVis.focus)
 	_result = cVis
 
+
+# ConditionTokens( conString )
+# Splits a condition string into a list of unique condition names, discarding the grouping
+# punctuation "[ ] ( ) ," and whitespace. "!" stays attached, so "!Exposed_None" and
+# "Exposed_None" are different tokens.
+# eg. "[HandcuffsObject,(Exposed_Front,SubCondition_Vis_High)]"
+#     -> HandcuffsObject, Exposed_Front, SubCondition_Vis_High
+ConditionTokens:
+	if conString == null
+		conString = _args[0]
+
+	out = CreateList()
+	tok = ""
+	i = 0
+	n = Length(conString)
+	while i < n
+		ch = SubString(conString, start=i, length=1)
+		if Find(ch, "[](), 	") >= 0
+			if Length(tok) > 0
+				dupe = out.Contains(tok)
+				if !dupe
+					out.Insert(tok)
+			tok = ""
+		else
+			tok += ch
+		i += 1
+	if Length(tok) > 0
+		dupe = out.Contains(tok)
+		if !dupe
+			out.Insert(tok)
+
+	_result = out
+
+# ConditionDiff( conStringA, conStringB )
+# Returns how many condition names differ between the two strings, as an integer.
+# 0 = same set of conditions. Order and grouping punctuation are ignored.
+# eg. ConditionDiff("[HandcuffsObject,(Exposed_Front,SubCondition_Vis_Groin,SubCondition_Vis_High)]",
+#                   "[HandcuffsObject,(Exposed_Front,SubCondition_Vis_High)]") == 1
+# ponytail: set comparison only - it ignores AND/OR grouping and ! polarity pairing, so
+# "(A,B)" and "[A,B]" score 0 apart. Compare group structure too if that ever matters.
+ConditionDiff:
+	if conStringA == null
+		conStringA = _args[0]
+	if conStringB == null
+		conStringB = _args[1]
+
+	ta = ConditionTokens(conStringA)
+	tb = ConditionTokens(conStringB)
+	diff = 0
+
+	i = 0
+	while i < ta.Count()
+		found = tb.Contains(ta[i])
+		if !found
+			diff += 1
+		i += 1
+
+	i = 0
+	while i < tb.Count()
+		found = ta.Contains(tb[i])
+		if !found
+			diff += 1
+		i += 1
+
+	_result = diff
+
+# TestConditionDiff
+# Self check. Call it once from anywhere and read the log: every line must say PASS.
+TestConditionDiff:
+	a = "[HandcuffsObject,(Exposed_Front,SubCondition_Vis_Groin,SubCondition_Vis_High)]"
+	b = "[HandcuffsObject,(Exposed_Front,SubCondition_Vis_High)]"
+
+	r = ConditionDiff(a, b)
+	if r == 1
+		Log("FC.CR: TestConditionDiff PASS one missing : " + r)
+	else
+		Log("FC.CR: TestConditionDiff FAIL one missing : expected 1 got " + r)
+
+	r = ConditionDiff(a, a)
+	if r == 0
+		Log("FC.CR: TestConditionDiff PASS identical : " + r)
+	else
+		Log("FC.CR: TestConditionDiff FAIL identical : expected 0 got " + r)
+
+	# same tokens, different grouping and order
+	r = ConditionDiff("[A,(B,C)]", "(C,[B,A])")
+	if r == 0
+		Log("FC.CR: TestConditionDiff PASS reordered : " + r)
+	else
+		Log("FC.CR: TestConditionDiff FAIL reordered : expected 0 got " + r)
+
+	# polarity counts as a difference on both sides
+	r = ConditionDiff("[A,!B]", "[A,B]")
+	if r == 2
+		Log("FC.CR: TestConditionDiff PASS polarity : " + r)
+	else
+		Log("FC.CR: TestConditionDiff FAIL polarity : expected 2 got " + r)
+
+	# nothing in common
+	r = ConditionDiff("[Peeing,Exposed_None]", "[Sitting,Exposed_All,SubCondition_Vis_Naked]")
+	if r == 5
+		Log("FC.CR: TestConditionDiff PASS disjoint : " + r)
+	else
+		Log("FC.CR: TestConditionDiff FAIL disjoint : expected 5 got " + r)
+
+	_result = null
 
 
 ## SPECIAL CONDITIONS
