@@ -32,7 +32,7 @@ fc_hud:
 	#focusStatic.SetOutline(color=Color(0,0,0,1),width=0.3)
 	focusStatic.SetFrontLayer(false)
 	iconFocusStatic = "▢"
-	focusStatic.Add(text=iconFocusStatic, fadein=0, duration=1, fadeout=0)
+	focusStatic.Add(text=iconFocusStatic, fadein=0, duration=0, fadeout=0)
 
 	focusZoom = CreateText()
 	focusZoom.SetSize(focusIconScale)
@@ -44,7 +44,7 @@ fc_hud:
 	focusZoom.SetFrontLayer(true)
 	#focusZoom.SetUnderlay(color=Color(1,1,1,1),softness=0.5,dilate=0.5)
 	iconFocusZoom = "□"
-	focusZoom.Add(text=iconFocusZoom, fadein=0, duration=1, fadeout=0)
+	focusZoom.Add(text=iconFocusZoom, fadein=0, duration=0, fadeout=0)
 
 	camCooldown = CreateText()
 	camCooldown.SetSize(50)
@@ -57,8 +57,18 @@ fc_hud:
 	#camCooldown.SetUnderlay(color=Color(1,1,1,1),softness=0.5,dilate=0.5)
 	camCoolingIcon = "▢"
 	camReadyIcon = "□"
-	camCooldown.Add(text=camCoolingIcon, fadein=0, duration=1, fadeout=0)
+	camCooldown.Add(text=camCoolingIcon, fadein=0, duration=0, fadeout=0)
 	camCooling=true
+
+	hudNpc = CreateText()
+	hudNpc.SetSize(50)
+	hudNpc.SetAnchor(0.5,0.5)
+	hudNpc.SetAlignment("Center")
+	hudNpc.SetWidth(830)
+	hudNpc.SetFace(color=Color(0,0,1,1),dilate=0.3)
+	hudNpc.SetFrontLayer(true)
+	hudNpcIcon = "▢"
+	hudNpc.Add(text=hudNpc, fadein=0, duration=1, fadeout=0)
 
 	hudInterval=0.1
 	hudTick=0
@@ -93,12 +103,19 @@ fc_hud:
 				camCooldown.SetFace(color=Color(1,0.1,0.2,0.5),dilate=0.3)
 				camCooldown.Add(text=camCoolingIcon, fadein=0, duration=_settings.photoCooldown/3, fadeout=_settings.photoCooldown)
 				camCooling = true
-			elseif photoCool >= _settings.photoCooldown && camCooling
+			if photoCool >= _settings.photoCooldown && camCooling
 				camCooldown.Clear()
 				camCooldown.SetFace(color=Color(0,0.5,0.5,0.5),dilate=0.3)
-				camCooldown.Add(text=camCoolingIcon, fadein=0, duration=_settings.photoCooldown/3, fadeout=_settings.photoCooldown)
+				camCooldown.Add(text=camReadyIcon, fadein=0, duration=_settings.photoCooldown/3, fadeout=_settings.photoCooldown)
 				camCooling = false
 				
+			if debugInput.IsPressed()
+				hudNpc.SetFace(color=Color(dbgnpc,0,1,dbgnpc*dbgnpc),dilate=0.3)
+				hudNpc.Add(text=hudNpcIcon, fadein=0, duration=hudInterval/2, fadeout=hudInterval/2)
+			else
+				hudNpc.Clear()
+
+			
 #		if hudTick<=0
 #			focusStatic.Clear()
 #			focusZoom.Clear()

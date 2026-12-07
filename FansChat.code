@@ -59,6 +59,7 @@ if _save.fans==null
 
 # debug and dev
 debugInput = CreateInput("<Keyboard>/p")
+dbgnpc=0
 
 # -----------------------------------------
 # 文本函数
@@ -127,7 +128,7 @@ mainThread:
 
 	area_lastHunting=false
 	area_lastSize=areaSizeInit
-	area_lastSent=CreateArea(type="sphere", stage=_state.Position.stage, x=_state.Position.x, y=_state.Position.y,z=_state.Position.z,r=area_lastSize,outline=true,compass=false)
+	area_lastSent=CreateArea(type="sphere", stage="Apart", x=999, y=999,z=999,r=area_lastSize,outline=false,compass=false)
 	area_lastSent.SetVisible(true)
 	area_list = CreateList(area_lastSent)
 	area_listColors = CreateList( Color(0.25,0.5,1,1) )
@@ -305,6 +306,8 @@ mainThread:
 		sndCamera.Play(0.1)
 
 		# Area!
+		if photoInRiskZone
+			areasTriggered()
 		areasAppend()
 
 		chat.Add(file, "Right", user="M-chan", silent=true)
@@ -690,7 +693,7 @@ mainThread:
 			updateGlobals()
 
 		if area_lastHunting	# Pulse when high hunt risk 
-			area_lastAlpha = Sin(secondsTimer*6)*0.1 # 3 pulses per second
+			area_lastAlpha = Sin(secondsTimer*10)*0.2 # 5 pulses per second
 			area_lastAlpha = Max(0, area_lastAlpha)
 			zone_lastAlpha = area_lastAlpha
 			showAreaRisk()
@@ -705,8 +708,8 @@ mainThread:
 				area_lastAlpha += _timediff/1
 
 	showAreaSafe:
-		if area_listColors.Count() != area_list.Count()
-			Log("FC.main: area_listColors.Count() != area_list.Count()")
+		# if area_listColors.Count() != area_list.Count()
+			# Log("FC.main: area_listColors.Count() != area_list.Count()")
 
 		i = area_list.Count()
 		while i > 0
@@ -745,9 +748,17 @@ mainThread:
 			showAreaRisk()
 		else
 			showAreaSafe()
+	areasTriggered:
+		area_lastSize = Min(area_lastSize/2,areaSizeInit)
+		area_lastSent=CreateArea(type="sphere", stage="Apart", x=999, y=999,z=999,r=area_lastSize,outline=false,compass=false)
+		area_lastSent.SetVisible(false)
+		area_list = CreateList(area_lastSent)
+		zone_risk = CreateZone(area_list)
+		zone_risk.SetVisible(false)
+		showAreaSafe()			
 	areasReset:
 		area_lastSize=areaSizeInit
-		area_lastSent=CreateArea(type="sphere", stage="Apart", x=999, y=999,z=999,r=area_lastSize,outline=true,compass=false)
+		area_lastSent=CreateArea(type="sphere", stage="Apart", x=999, y=999,z=999,r=area_lastSize,outline=false,compass=false)
 		area_lastSent.SetVisible(false)
 		area_list = CreateList(area_lastSent)
 		area_listColors = CreateList( Color(0.25,0.5,1,1) )
@@ -819,23 +830,23 @@ mainThread:
 			#Log("FC.Matrix : Check [Sitting,Action_KaikyakuFella] (expect false) : " + CheckCompatibility("[Sitting,Action_KaikyakuFella]"))
 			#Log("FC.Matrix : Clean [Sitting,Action_KaikyakuFella] : " + CleanCondition("[Sitting,Action_KaikyakuFella]"))
 			#Log("FC.Matrix : Check [Exposed_Front,NearNPC] (expect true) : " + CheckCompatibility("[Exposed_Front,NearNPC]"))
-			Log("FC.Matrix : Clean [Exposed_Front,NearNPC] : " + CleanCondition("[Exposed_Front,NearNPC]"))
+			#Log("FC.Matrix : Clean [Exposed_Front,NearNPC] : " + CleanCondition("[Exposed_Front,NearNPC]"))
 
 			# "hub" rule : HandcuffsObject conflicts with each of Action/Moving/Crouching/Sitting/
 			# Dashing, but those never conflict with each other
-			Log("FC.Matrix : Check [HandcuffsObject,Crouching] (expect false) : " + CheckCompatibility("[HandcuffsObject,Crouching]"))
-			Log("FC.Matrix : Check [Crouching,Moving] (expect true) : " + CheckCompatibility("[Crouching,Moving]"))
-			Log("FC.Matrix : Check [HandcuffsObject,Exposed_Front] (expect true) : " + CheckCompatibility("[HandcuffsObject,Exposed_Front]"))
-			Log("FC.Matrix : Clean [HandcuffsObject,Crouching] (expect [HandcuffsObject]) : " + CleanCondition("[HandcuffsObject,Crouching]"))
-
+			#Log("FC.Matrix : Check [HandcuffsObject,Crouching] (expect false) : " + CheckCompatibility("[HandcuffsObject,Crouching]"))
+			#Log("FC.Matrix : Check [Crouching,Moving] (expect true) : " + CheckCompatibility("[Crouching,Moving]"))
+			#Log("FC.Matrix : Check [HandcuffsObject,Exposed_Front] (expect true) : " + CheckCompatibility("[HandcuffsObject,Exposed_Front]"))
+			#Log("FC.Matrix : Clean [HandcuffsObject,Crouching] (expect [HandcuffsObject]) : " + CleanCondition("[HandcuffsObject,Crouching]"))
+#
 			# duplicate removal : only among siblings of the SAME bracket tier
-			Log("FC.Matrix : Clean [Exposed_Front,Dashing,Dashing] (expect [Exposed_Front,Dashing]) : " + CleanCondition("[Exposed_Front,Dashing,Dashing]"))
-			Log("FC.Matrix : Clean ([Exposed_Front,Dashing,Dashing],Dashing) (expect ([Exposed_Front,Dashing],Dashing)) : " + CleanCondition("([Exposed_Front,Dashing,Dashing],Dashing)"))
+			#Log("FC.Matrix : Clean [Exposed_Front,Dashing,Dashing] (expect [Exposed_Front,Dashing]) : " + CleanCondition("[Exposed_Front,Dashing,Dashing]"))
+			#Log("FC.Matrix : Clean ([Exposed_Front,Dashing,Dashing],Dashing) (expect ([Exposed_Front,Dashing],Dashing)) : " + CleanCondition("([Exposed_Front,Dashing,Dashing],Dashing)"))
 
-			testParts = CreateList("CoatDropped","CoatFrontClosed","Exposed_Front")
+			#testParts = CreateList("CoatDropped","CoatFrontClosed","Exposed_Front")
 			#Log("FC.Matrix : Check parts CoatDropped+CoatFrontClosed (expect false) : " + CheckCompatibility(testParts))
 			#Log("FC.Matrix : Clean parts CoatDropped+CoatFrontClosed (dump follows) :")
-			DumpVariable(CleanCondition(testParts), 2)
+			#DumpVariable(CleanCondition(testParts), 2)
 
 			# real strings from ConditionRewards.code : OR-groups and negation must NOT be
 			# mistaken for several simultaneous AND terms (expect true for all four below)
@@ -845,11 +856,10 @@ mainThread:
 			#Log("FC.Matrix : Check negated Exposed_Face (expect true) : " + CheckCompatibility("!(Blindfolded,Cosplay_m_cosplay_general_head_mekakushi,Cosplay_m_cosplay_general_head_houtai)"))
 			#Log("FC.Matrix : Clean (expect true) : " + CleanCondition("!(Blindfolded,Cosplay_m_cosplay_general_head_mekakushi,Cosplay_m_cosplay_general_head_houtai)"))
 
-		if debugTimer > 0.5 && debugInput.IsPressed()
-			# DumpVariable(viewCurrent,3)
-			# Log("FC.main : area_lastSent.Inside() : " + area_lastSent.Inside())
-			# photoCool+=_settings.photoCooldown
-# 
+		if debugTimer > 0.1 && debugInput.IsPressed()
+			debugTimer = 0
+			dbgnpc=NpcVis().highestFocus
+			Log("FC.Main : dbgnpc " +dbgnpc)
 			# i = _state.NPCs.Count()
 			# while i > 0
 				# i -= 1
@@ -860,8 +870,6 @@ mainThread:
 					# DumpVariable(npc,2)
 
 
-
-			debugTimer = 0
 	## Max camera distance: 1.5
 	## Min camera distance 3rd person: 0.2
 	## Min camera distance 1st person: 0.12
