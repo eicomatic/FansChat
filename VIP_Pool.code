@@ -22,7 +22,12 @@ vip_focus_meter:
 		if focusTimer > 0.01
 			focusTimer = 0
 			if vipCondObj != null && vipCondObj.Check() && _save.vip_request != null && _save.vip_request!=""
-				cVis = Min(1, ConditionVisibility(_save.vip_request) * 1.5 )
+				cVis=1
+				# If request requires 'naked', use 'any' visibility check
+				if Find("Exposed_All", _save.vip_request) >= 0
+					cVis = Min(1, ConditionVisibility("Exposed_Any") * 1.5 )
+				else
+					cVis = Min(1, ConditionVisibility(_save.vip_request) * 1.5 )
 				mp_focus.SetVisible(true)
 				mp_focus.SetGaugeVisible(true)
 				mp_focus.SetText("VIP Camera Focus")
@@ -76,7 +81,7 @@ get_vip_part_text:
 		_result = Tx.VIP_Exposed_Hip
 	elseif part == "Exposed_Upper"
 		_result = Tx.VIP_Exposed_Upper
-	elseif part == "(Exposed_All,SubCondition_Vis_Naked)"
+	elseif part == "[CoatDropped,Exposed_All]"
 		_result = Tx.VIP_Exposed_All
 	elseif part == "SubCondition_Exposed_Any"
 		_result = Tx.VIP_Exposed_Any
@@ -493,7 +498,7 @@ generate_vip_request:
 		gear_pool.Insert("SubCondition_Shibari,(SubCondition_Vis_Breast,SubCondition_Vis_Groin)")
 		pose_pool.Insert("Action_PeeDog","Action_GanimataKoshiHeko","Action_Haigure","Action_WakimiseCrouch")
 	if _state.Rank > 4 #Flasher
-		expose_pool.Insert("(Exposed_All,SubCondition_Vis_Naked)")
+		expose_pool.Insert("[CoatDropped,Exposed_All]")
 		pose_pool.Insert("SubCondition_Action_SwitchP")
 		gear_pool.Insert("AdultToy_PistonPussy,(SubCondition_Vis_Groin,SubCondition_Vis_High)","AdultToy_PistonAnal,(SubCondition_Vis_Groin,SubCondition_Vis_High)")
 	if _state.Rank > 5 #Flash Fiend
@@ -571,7 +576,7 @@ generate_vip_request:
 	#Log("FC.VIP: Expose condition = " + cond)
 
 	## Impossible Combination Cleanup pre-pick
-	if cosplaySetLocked && cond == "(Exposed_All,SubCondition_Vis_Naked)"
+	if cosplaySetLocked && cond == "[CoatDropped,Exposed_All]"
 		cond = "SubCondition_Exposed_Any" # naked contradicts wearing a cosplay set. Use SubCondition_Exposed_Any from ConditionRewards as a 'wildcard' flexible fallback. 
 
 	if cond != null && cond != "" && cond != "null"
@@ -616,19 +621,19 @@ generate_vip_request:
 	pickedConflicting = false
 	pickedGear = false
 	pickedFace = false
+	pickedCosplay = false
+	pickedEcstasy = false
+	pickedMovement = false
 	while extra_picks < extra_count
 		if category_pool.Count() == 0
 			extra_picks = extra_count
 		else
 			cat_idx = RandomInt(0, category_pool.Count())
 			cat_name = category_pool[cat_idx]
-
-			#Log("FC.VIP: Category = " + cat_name)
-
 			category_pool.Remove(index=cat_idx)
-
+			#Log("FC.VIP: Category = " + cat_name)
 			pool = null
-			if cat_name == "Risk" && pickedRisk<=1
+			if cat_name == "Risk" && pickedRisk<1
 				if _settings.vip_requestHardMode && !pickedRiskHard1
 					pool=risk_poolHard1
 					pickedRiskHard1=true
@@ -640,15 +645,17 @@ generate_vip_request:
 						risk_pool.Insert("Sitting")
 					pool = risk_pool
 				pickedRisk +=1
-			elseif cat_name == "Pose" && !pickedPose
+			elseif cat_name == "Pose" && !pickedPose && !pickedMovement
+				pickedMovement = true
 				pickedPose = true
 				pool = pose_pool
 				if selected_area == "Residence" || selected_area == "Mansion" 
 					pool.Insert("Action_Pinpon")
 				if selected_area == "Residence" || selected_area == "StationFront"  || selected_area == "Park"
 					pool.Insert("Action_UseBuyMachine") #note: BuyMachine in park conflicts with InOpenToilet, so it is omitted
-			elseif cat_name == "CosplaySet" && !_save.pickedCosplaySet && _state.Rank > 2
+			elseif !pickedCosplay && cat_name == "CosplaySet" && !_save.pickedCosplaySet && _state.Rank > 2
 				pool = cosplayset_pool
+				pickedCosplay = true
 				_save.pickedCosplaySet = true
 			elseif cat_name == "Conflicting" && !pickedConflicting 
 				pool = conflicting_pool
@@ -806,6 +813,7 @@ generate_vip_request:
 	#Log("FC.VIP: Final text = " + readable_text)
 	#Log("FC.VIP: Final reward = " + reward)
 
+	vip_string = CleanCondition(vip_string)
 	vipCondObj = CreateCondition(vip_string)
 	_save.vip_request = vip_string
 	_save.vip_request_text = readable_text
@@ -940,7 +948,12 @@ apply_vip_current_result:
 		Tx = Global("FC.Tx")
 
 	ok = vip_check_current() && conVisible.Check()
-	cVis = Min(1, ConditionVisibility(_save.vip_request) * 1.5 )
+	cVis=1
+	# If request requires 'naked', use 'any' visibility check
+	if Find("Exposed_All", _save.vip_request) >= 0
+		cVis = Min(1, ConditionVisibility("Exposed_Any") * 1.5 )
+	else
+		cVis = Min(1, ConditionVisibility(_save.vip_request) * 1.5 )
 	# #Log("FC.VIP: > VIP cVis : " + cVis)
 
 	if ok && cVis > 0.5
