@@ -370,6 +370,7 @@ ScoreSnapshotData:
 	out.rp = rp	
 	_result = out
 
+# Checks all NPCs within camera frame, return focus value from 0 to 1 for the single NPC that is 'most focussed'
 NpcVis: # npcList, camera
 	if _args[0] == null
 		npcList = Copy(_state.NPCs,deepCopy=true)
@@ -494,7 +495,7 @@ ConditionVisibility: # conString [, modHip,modChest]
 	if conCosplayNeg.Check() # the 'global' penalty from concealing cosplay items that will affect the entire photo
 		cNotVis+=visNegPenalty
 
-	# Log("FC.CR: ConditionVisibility >> " + conString )
+	Log("FC.CR: ConditionVisibility >> " + conString )
 
 	npcVis = CreateList()
 	npcVis.focus = 1.0
@@ -523,30 +524,49 @@ ConditionVisibility: # conString [, modHip,modChest]
 		# DumpVariable(viewThresholds,3)
 		# DumpVariable(modifiedFacingThreshold,3)
 		# DumpVariable(cAngleBonus,3)
+		
+		if Find("Exposed_Any", conString) >=0 || Find("!Exposed_None", conString) >=0 
+			taggedAny = 1
+		else 
+			taggedAny = 0 
+		
+		taggedPoseNaked = 0
+		if Find("_Vis_Naked", conString) >=0 
+			taggedPoseNaked += 1
+		if Find("_Vis_Pose", conString) >=0  # Each pose should have unique visibility angles, but its too hard rn, so make poses visible anywhere
+			taggedPoseNaked += 1
 
-		taggedAny = Max(0,Find("Exposed_Any", conString), Find("!Exposed_None", conString))
-
-		taggedPoseNaked = Max(0,Find("_Vis_Naked", conString))
-		taggedPoseNaked += Max(0,Find("_Vis_Pose", conString))
-
-		taggedHipCrouch = Max(0,Find("_HipCrouch", conString))
-		taggedHipCrouch += Max(0,Find("_Vis_Groin", conString))
+		taggedHipCrouch = 0
+		if Find("_HipCrouch", conString) >=0 
+			taggedHipCrouch += 1
+		if Find("_Vis_Groin", conString) >=0 
+			taggedHipCrouch += 1
 		taggedHipCrouch += taggedPoseNaked + taggedAny
 
 		taggedHip = taggedHipCrouch
-		taggedHip += Max(0,Find("_Hip", conString))
+		if Find("_Hip", conString) >=0 
+			taggedHip += 1
 
-		taggedUpper = Max(0,Find("_Upper", conString))
-		taggedUpper += Max(0,Find("_Vis_Pose", conString))
-		taggedUpper +=  taggedAny
+		taggedUpper = 0
+		if Find("_Hip", conString) >=0
+			taggedUpper += 1
+		if Find("_Vis_Pose", conString) >=0
+			taggedUpper += 1
+		taggedUpper += taggedAny
 
-		taggedFront = Max(0,Find("_Front", conString))
-		taggedFront += Max(0,Find("_Vis_Breast", conString))
+		taggedFront = 0
+		if Find("_Front", conString) >=0
+			taggedFront += 1
+		if Find("_Vis_Breast", conString) >=0
+			taggedFront += 1
 		taggedFront += taggedAny
-		
-		# !!!! futa tag here
-		taggedFuta = Max(0,Find("Futa", conString))
-		# Log("FC.CR: Tagged Futa")
+
+		if Find("Futa", conString) >=0
+			taggedFuta = 1
+		else
+			taggedFuta = 0
+
+		Log("FC.CR: Condition Visibility tagger: taggedAny-"+taggedAny+", taggedPoseNaked-"+taggedPoseNaked+", taggedHipCrouch-"+taggedHipCrouch+", taggedHip-"+ taggedHip+", taggedUpper-"+ taggedUpper+", taggedFront-"+ taggedFront +", taggedFuta-"+ taggedFuta)
 
 		# Visibility Front
 		# Gate on viewCurrent.facing (raw, +1 = towards camera). viewCurrent.front is a focus rating already
@@ -640,7 +660,6 @@ ConditionVisibility: # conString [, modHip,modChest]
 		cVis = 1
 
 	cVis=Max(0,cVis)
-	cVis *= npcVis.focus
 	#Log("FC.CR: Visibility for " +conString+ ", cVis:"+cVis+" cNotVis:"+cNotVis+" npcVis.focus:"+npcVis.focus)
 	_result = cVis
 
@@ -665,7 +684,7 @@ conCoatOpen=CreateCondition("(CoatDropped,CoatFrontOpen1,CoatFrontOpen2,CoatBack
 ## VISIBILITY
 # SubCondition_Vis_Naked : only if VISIBLY naked 
 conNaked=CreateCondition("[CoatDropped,Exposed_All,!Bodypaint,!Invisible]", id="Vis_Naked")
-# SubCondition_Vis_Pose : a shortcut to help detect if Manaka is posing. No algorithm is suitable for all poses/actions, so a flat bonus is given - better than nothing?
+# SubCondition_Vis_Pose : a shortcut to help detect if Manaka is posing. But no condition accounts for all poses/actions
 conVisPose=CreateCondition("[!Action_None,!HandcuffsBack,!Moving,!Crouching,!Sitting]", id="Vis_Pose")
 # SubCondition_Vis_Groin :
 conGroin=CreateCondition("(Exposed_HipCrouch,Exposed_Hip,!Action_None)", id="Vis_Groin")
