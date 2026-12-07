@@ -20,6 +20,13 @@
 # Rules are matched with plain substring search (the same idiom already used in
 # ConditionRewards.code, eg Find("Exposed_Any", conString)), but only against the
 # top-level AND fragments, and only the ones that aren't negated - see get_fragments().
+#
+# Rule kinds:
+#   pair    : a + b both present     -> conflict
+#   members : >1 of members present  -> conflict (mutually exclusive set, one axis)
+#   solo    : >1 fragment matches solo prefix -> conflict
+#   hub     : hub + any one of others present -> conflict. One-to-many: the others are
+#             each incompatible with hub, but NOT with each other.
 
 GetCompatibilityMatrix:
 	if Global("FC.compatMatrix") != null
@@ -39,11 +46,9 @@ GetCompatibilityMatrix:
 	# is a real, valid combo (VIP_Pool.code pose_pool).
 	rules.Insert( CreateList(kind="members", members=CreateList("NoHandcuffs","HandcuffsBack","HandcuffsObject"), reason="only one Handcuffs position at a time") )
 	rules.Insert( CreateList(kind="members", members=CreateList("NormalHandcuffs","KeyedHandcuffs","TimedHandcuffs"), reason="only one Handcuffs type at a time") )
-	rules.Insert( CreateList(kind="pair", a="HandcuffsObject", b="Action", reason="can't action while cuffed to map object") )
-	rules.Insert( CreateList(kind="pair", a="HandcuffsObject", b="Moving", reason="can't action while cuffed to map object") )
-	rules.Insert( CreateList(kind="pair", a="HandcuffsObject", b="Crouching", reason="can't action while cuffed to map object") )
-	rules.Insert( CreateList(kind="pair", a="HandcuffsObject", b="Sitting", reason="can't action while cuffed to map object") )
-	rules.Insert( CreateList(kind="pair", a="HandcuffsObject", b="Dashing", reason="can't action while cuffed to map object") )
+	# "hub" : HandcuffsObject conflicts with each of these, but they don't conflict with each
+	# other (eg "Crouching,Moving" is fine on its own). Replaces 5 identical "pair" rules.
+	rules.Insert( CreateList(kind="hub", hub="HandcuffsObject", others=CreateList("Action","Moving","Crouching","Sitting","Dashing"), reason="can't move or act while cuffed to map object") )
 
 	# "wearing eyemask can appear twice"- these all represent covered/blindfolded eyes
 	rules.Insert( CreateList(kind="pair", a="AdultToy_EyeMask",  b="Blindfolded", reason="AdultToy_EyeMask implies Blindfolded") )
@@ -65,6 +70,9 @@ GetCompatibilityMatrix:
 	# Map-specific conflicts
 	rules.Insert( CreateList(kind="pair", a="InOpenToilet", b="InLight", reason="toilet stalls are never in light") )
 	rules.Insert( CreateList(kind="pair", a="_Pinpon", b="InLight", reason="maybe no in light doors") )
+
+	# Movement based conflicts
+	rules.Insert( CreateList(kind="hub", hub="Dashing", others=CreateList("Action","Crouching","Sitting","Dashing","Orgasm","Bukkake"), reason="can't move or act while cuffed to map object") )
 
 
 	# ponytail: "pair" rules (unlike "solo"/"members") don't collapse an OR-group to one match -
@@ -176,6 +184,27 @@ GetCompatibilityConflicts:
 				f += 1
 			if foundA && foundB
 				violated = true
+		elseif rule.kind == "hub"
+			# one-to-many : hub plus ANY single entry of others is a conflict. Flat per-fragment
+			# presence, same as "pair" - the others are not checked against each other.
+			# ponytail: an "others" entry that is a substring of the hub tag (eg hub
+			# "HandcuffsObject" + other "Handcuffs") would self-match and always conflict.
+			# Authoring error, not guarded - add a skip-if-substring check if it ever bites.
+			foundHub = false
+			f = 0
+			while f < positive.Count()
+				if Find(rule.hub, positive[f]) >= 0
+					foundHub = true
+				f += 1
+			if foundHub
+				m = 0
+				while m < rule.others.Count()
+					f = 0
+					while f < positive.Count()
+						if Find(rule.others[m], positive[f]) >= 0
+							violated = true
+						f += 1
+					m += 1
 		elseif rule.kind == "solo"
 			# count matching FRAGMENTS, not raw substring occurrences - a "(Action_A,Action_B)"
 			# OR-group is one alternative-set and must only count once
@@ -217,11 +246,67 @@ CheckCompatibility:
 	_result = GetCompatibilityConflicts(input).Count() == 0
 
 
-# CleanCondition(input) -> same type as input, with the first-occurring incompatible fragments dropped.
+# dedupe_tier(s) -> s with exact-duplicate fragments removed, PER BRACKET TIER.
+# Duplicates are only collapsed among siblings of the same tier, so
+# "([Exposed_Front,Dashing,Dashing],Dashing)" -> "([Exposed_Front,Dashing],Dashing)" :
+# the inner "[...]" loses its repeat, but the outer "Dashing" is a different tier and stays.
+# Matching is exact string equality AFTER each fragment is itself deduped, so "[A,A]" and
+# "[A]" as siblings do collapse to one. No trimming - CM2 strings are whitespace-sensitive,
+# so "A" and " A" are deliberately treated as different fragments.
+# A leading "!" is preserved and the group behind it is still deduped ( !(A,A) == !(A) ).
+dedupe_tier:
+	s = _args[0]
+
+	prefix = ""
+	body = s
+	if Length(body) >= 1 && SubString(body, start=0, length=1) == "!"
+		prefix = "!"
+		body = SubString(body, start=1, end=Length(body)-1)
+
+	parts = split_top_level(body)
+
+	# one fragment : either a bracket group to descend into, or a bare token (recursion stops)
+	if parts.Count() == 1
+		if Length(body) >= 2
+			first = SubString(body, start=0, length=1)
+			last = SubString(body, start=Length(body)-1, length=1)
+			if (first == "[" && last == "]") || (first == "(" && last == ")")
+				inner = dedupe_tier( SubString(body, start=1, end=Length(body)-2) )
+				_result = prefix + first + inner + last
+				return
+		_result = prefix + body
+		return
+
+	kept = CreateList()
+	i = 0
+	while i < parts.Count()
+		frag = dedupe_tier(parts[i])
+		isDupe = false
+		k = 0
+		while k < kept.Count()
+			if kept[k] == frag
+				isDupe = true
+			k += 1
+		if !isDupe
+			kept.Insert(frag)
+		i += 1
+
+	joined = ""
+	i = 0
+	while i < kept.Count()
+		if i > 0
+			joined = joined + ","
+		joined = joined + kept[i]
+		i += 1
+	_result = prefix + joined
+
+
+# CleanCondition(input) -> same type as input, with the first-occurring incompatible fragments dropped
+# and exact-duplicate fragments collapsed per bracket tier (see dedupe_tier).
 # Greedy: walks fragments in order and only keeps one if it doesn't conflict with what's already kept -
 # mirrors the precedent in VIP_Pool.code (the later/conflicting draw gets replaced, not the earlier pick).
 # A top-level "(...)" OR-group is indivisible (see get_fragments) - there's no single fragment to drop
-# within it, so it's either kept whole or dropped whole.
+# within it, so it's either kept whole or dropped whole, but its inner tiers are still deduped.
 CleanCondition:
 	input = _args[0]
 	Log("FC.Matrix : CleanCondition")
@@ -233,7 +318,7 @@ CleanCondition:
 			last = SubString(input, start=Length(input)-1, length=1)
 			if first == "(" && last == ")"
 				if CheckCompatibility(input)
-					_result = input
+					_result = dedupe_tier(input)
 				else
 					_result = ""
 				return
@@ -258,11 +343,20 @@ CleanCondition:
 	kept = CreateList()
 	i = 0
 	while i < fragments.Count()
-		candidate = fragments[i]
-		tentative = Copy(kept)
-		tentative.Insert(candidate)
-		if CheckCompatibility(tentative)
-			kept.Insert(candidate)
+		# dedupe_tier cleans repeats INSIDE the candidate's own nested tiers; the isDupe scan
+		# below removes repeats among the siblings at THIS tier
+		candidate = dedupe_tier(fragments[i])
+		isDupe = false
+		k = 0
+		while k < kept.Count()
+			if kept[k] == candidate
+				isDupe = true
+			k += 1
+		if !isDupe
+			tentative = Copy(kept)
+			tentative.Insert(candidate)
+			if CheckCompatibility(tentative)
+				kept.Insert(candidate)
 		i += 1
 
 	if isList
