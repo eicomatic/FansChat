@@ -548,9 +548,7 @@ ConditionVisibility: # conString [, modHip,modChest]
 			taggedHip += 1
 
 		taggedUpper = 0
-		if Find("_Hip", conString) >=0
-			taggedUpper += 1
-		if Find("_Vis_Pose", conString) >=0
+		if Find("_Upper", conString) >=0
 			taggedUpper += 1
 		taggedUpper += taggedAny
 
@@ -765,11 +763,11 @@ conCosplay_Shibari=CreateCondition("Cosplay_m_cosplay_general_upper_kikkou", id=
 conCosplay_Kanban=CreateCondition("Cosplay_m_cosplay_general_upper_kanban", id="Kanban") # : True "Pervert Sign" - gives RP but reduces visibility of breast conditions
 conSwitch_Vibrator=CreateCondition("[Action_SwitchVibrator,(AdultToy_Vibrator,AdultToy_KuriRotor,AdultToy_TitRotor)]", id="Action_SwitchV") #SubCondition_Action_SwitchV
 conSwitch_Piston=CreateCondition("[Action_SwitchPistonMachine,(AdultToy_PistonAnal,AdultToy_PistonPussy,AdultToy_PistonFuta)]", id="Action_SwitchP")#SubCondition_Action_SwitchP
-conRisk_Busting=CreateCondition("Moisture>0.90,Ecstasy>0.90", id="Risk_Busting")
-conRisk_Blushing=CreateCondition("Ecstasy>0.5,Stamina<0.10", id="Risk_Blushing")
-conRisk_Panting=CreateCondition("Ecstasy>0.90,Stamina<0.10", id="Risk_Panting")
+conRisk_Edging=CreateCondition("Ecstasy>0.9", id="Risk_Edging") #SubCondition_Risk_Edging
+conRisk_Panting=CreateCondition("Stamina<0.10", id="Risk_Panting") #SubCondition_Risk_Panting
 conRisk_Overt=CreateCondition("[!Invisible,(InLight,IsDayTime),Detection>=100,(Watched,ShowingOff,NearNPC),(Orgasm,Peeing,!Action_None,Sitting),SubCondition_Exposed_Any]", id="Risk_Overt")
 conWalkingPose=CreateCondition("[Moving,!Action_None]", id="Walking_Pose")
+#conRisk_Busting=CreateCondition("Moisture>0.90", id="Risk_Busting")  #SubCondition_Risk_Busting . removed: not visible in photos
 
 conDetection_Ninja=CreateCondition("Detection<=0.15", id="Detection_Ninja") #SubCondition_Detection_Ninja
 conDetection_VeryLow=CreateCondition("[Detection<0.33,Detection>0.15]", id="Detection_VeryLow") #SubCondition_Detection_VeryLow
