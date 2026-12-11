@@ -56,7 +56,7 @@ fc_hud:
 	#camCooldown.SetOutline(color=Color(0,0,0,1),width=0.3)
 	camCooldown.SetFrontLayer(true)	
 	#camCooldown.SetUnderlay(color=Color(1,1,1,1),softness=0.5,dilate=0.5)
-	camCoolingIcon = "Θ"
+	camCoolingIcon = "▒"
 	camReadyIcon = "█"
 	#camCooldown.Add(text=camCoolingIcon, fadein=0, duration=0, fadeout=0)
 	camCooling=true
@@ -164,7 +164,7 @@ fc_hud:
 			camCooling = false
 				
 		if npcFocus>0
-			hudNpc.SetFace(color=Color(npcFocus,0,1,npcFocus*npcFocus),dilate=0)
+			hudNpc.SetFace(color=Color(npcFocus,0,1,npcFocus*npcFocus),dilate=npcFocus/2)
 			hudNpc.Add(text=hudNpcIcon, fadein=0, duration=_timediff, fadeout=0)
 		else
 			hudNpc.Clear()
