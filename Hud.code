@@ -17,60 +17,85 @@ fc_hud:
 	info.SetAlignment("Center")
 	info.SetWidth(830)
 	info.SetOutline(width=0.2)
-	info.SetFace(color=Color(1,0,0.5,1),dilate=0.3)
+	info.SetFace(color=Color(1,0,0.5,1),dilate=0)
 	info.SetOutline(color=Color(0,0,0,1),width=0.3)
 	info.SetFrontLayer(true)
 	info.SetUnderlay(color=Color(1,1,1,1),softness=0.5,dilate=0.5)
 
-	focusIconScale = 100
+	focusIconScale = 50
 	focusStatic = CreateText()
 	focusStatic.SetSize(focusIconScale)
-	focusStatic.SetAnchor(0.5,0.2)
+	focusStatic.SetAnchor(0.8,0.4)
 	focusStatic.SetAlignment("Center")
 	focusStatic.SetWidth(830)
-	focusStatic.SetFace(color=Color(1,0,0.5,0.5,0.5),dilate=0.3)
+	focusStatic.SetFace(color=Color(1,0,0.5,0.5,0.75),dilate=0)
 	#focusStatic.SetOutline(color=Color(0,0,0,1),width=0.3)
 	focusStatic.SetFrontLayer(false)
 	iconFocusStatic = "▢"
-	focusStatic.Add(text=iconFocusStatic, fadein=0, duration=0, fadeout=0)
+	#focusStatic.Add(text=iconFocusStatic, fadein=0, duration=0, fadeout=0)
 
 	focusZoom = CreateText()
 	focusZoom.SetSize(focusIconScale)
-	focusZoom.SetAnchor(0.5,0.2)
+	focusZoom.SetAnchor(0.8,0.4)
 	focusZoom.SetAlignment("Center")
 	focusZoom.SetWidth(830)
-	focusZoom.SetFace(color=Color(1,1,1,1),dilate=0.3)
+	focusZoom.SetFace(color=Color(1,1,1,1),dilate=0)
 	#focusZoom.SetOutline(color=Color(0,0,0,1),width=0.3)
 	focusZoom.SetFrontLayer(true)
 	#focusZoom.SetUnderlay(color=Color(1,1,1,1),softness=0.5,dilate=0.5)
-	iconFocusZoom = "□"
-	focusZoom.Add(text=iconFocusZoom, fadein=0, duration=0, fadeout=0)
+	#iconFocusZoom = "□"
+	iconFocusZoom = "⬚"
+	#focusZoom.Add(text=iconFocusZoom, fadein=0, duration=0, fadeout=0)
 
 	camCooldown = CreateText()
-	camCooldown.SetSize(50)
-	camCooldown.SetAnchor(0.5,0.2)
+	camCooldown.SetSize(25)
+	camCooldown.SetAnchor(0.8,0.5)
 	camCooldown.SetAlignment("Center")
 	camCooldown.SetWidth(830)
-	camCooldown.SetFace(color=Color(1,0.1,0.2,0.5),dilate=0.3)
+	camCooldown.SetFace(color=Color(1,0.1,0.2,1),dilate=0)
 	#camCooldown.SetOutline(color=Color(0,0,0,1),width=0.3)
-	camCooldown.SetFrontLayer(true)
+	camCooldown.SetFrontLayer(true)	
 	#camCooldown.SetUnderlay(color=Color(1,1,1,1),softness=0.5,dilate=0.5)
-	camCoolingIcon = "▢"
-	camReadyIcon = "□"
-	camCooldown.Add(text=camCoolingIcon, fadein=0, duration=0, fadeout=0)
+	camCoolingIcon = "Θ"
+	camReadyIcon = "█"
+	#camCooldown.Add(text=camCoolingIcon, fadein=0, duration=0, fadeout=0)
 	camCooling=true
+
+	camCoolLabel = CreateText()
+	camCoolLabel.SetSize(25)
+	camCoolLabel.SetAnchor(0.79,0.5)
+	camCoolLabel.SetAlignment("Right")
+	camCoolLabel.SetWidth(830)
+	camCoolLabel.SetFace(color=Color(1,0.1,0.2,1),dilate=0)
+	#camCooldown.SetOutline(color=Color(0,0,0,1),width=0.3)
+	camCoolLabel.SetFrontLayer(true)
+	#camCooldown.SetUnderlay(color=Color(1,1,1,1),softness=0.5,dilate=0.5)
+	camCoolLabelText = "FansChat Cooldown "
+	#camCoolLabel.Add(text=camCoolLabelText, fadein=0, duration=0.5, fadeout=_settings.photoCooldown/3)
 
 	hudNpc = CreateText()
 	hudNpc.SetSize(50)
-	hudNpc.SetAnchor(0.5,0.5)
+	hudNpc.SetAnchor(0.8,0.3)
 	hudNpc.SetAlignment("Center")
 	hudNpc.SetWidth(830)
-	hudNpc.SetFace(color=Color(0,0,1,1),dilate=0.3)
+	hudNpc.SetFace(color=Color(0,0,1,1),dilate=0)
 	hudNpc.SetFrontLayer(true)
-	hudNpcIcon = "▢"
-	hudNpc.Add(text=hudNpc, fadein=0, duration=1, fadeout=0)
+	hudNpcIcon = "Ω"
+	#hudNpc.Add(text=hudNpc, fadein=0, duration=1, fadeout=0)
 
-	hudInterval=0.1
+	anonWarn = CreateText()
+	anonWarn.SetSize(25)
+	anonWarn.SetAnchor(0.8,0.2)
+	anonWarn.SetAlignment("Center")
+	anonWarn.SetWidth(830)
+	anonWarn.SetFace(color=Color(0.75,0.75,0.2,0.75),dilate=0)
+	anonWarn.SetFrontLayer(true)
+	anonWarnLabel1 = "!"
+	anonWarnLabel2 = "!!"
+	anonWarn.Add(text=anonWarnLabel1, fadein=0, duration=0.01, fadeout=0.01)
+
+
+	hudInterval=0.05
 	hudTick=0
 
 	chat_index = 0
@@ -93,47 +118,87 @@ fc_hud:
 		chat.Clear()
 	hud_updater = CreateListener("hud_update")
 	hud_update:
+		if _timediff==0
+			return
 		hudTick -= _timediff
+		coat = conCoatOpen.Check()
+		exp = conExposedAny.Check()
+		con = vipCondObj.Check()
+		if con == null
+			con = false
+		if exp == null
+			exp = false
+		if coat == null
+			coat = false
+		if vipConVisRequired == null
+			vipConVisRequired=0
 
 		if hudTick<=0
 			hudTick=hudInterval
 
-			if photoCool < _settings.photoCooldown && !camCooling
-				camCooldown.Clear()
-				camCooldown.SetFace(color=Color(1,0.1,0.2,0.5),dilate=0.3)
-				camCooldown.Add(text=camCoolingIcon, fadein=0, duration=_settings.photoCooldown/3, fadeout=_settings.photoCooldown)
-				camCooling = true
-			if photoCool >= _settings.photoCooldown && camCooling
-				camCooldown.Clear()
-				camCooldown.SetFace(color=Color(0,0.5,0.5,0.5),dilate=0.3)
-				camCooldown.Add(text=camReadyIcon, fadein=0, duration=_settings.photoCooldown/3, fadeout=_settings.photoCooldown)
-				camCooling = false
-				
-			if debugInput.IsPressed()
-				hudNpc.SetFace(color=Color(dbgnpc,0,1,dbgnpc*dbgnpc),dilate=0.3)
-				hudNpc.Add(text=hudNpcIcon, fadein=0, duration=hudInterval/2, fadeout=hudInterval/2)
+		if _settings.useAnon
+			anonHud = CheckAnonymity(anonTable)
+			if anonHud == null
+				anonHud = 1
+			if (anonHud < _settings.anonThreshold) && (viewCurrent.face>0.1)
+				anonWarn.SetFace(color=Color(0.75,0.75,0.2,0.75),dilate=0)
+				anonWarn.Add(text=anonWarnLabel2, fadein=0, duration=_timediff, fadeout=0)
+			elseif (anon < _settings.anonThreshold)
+				anonWarn.SetFace(color=Color(0.75,0.75,0.2,0.5),dilate=0)
+				anonWarn.Add(text=anonWarnLabel1, fadein=0, duration=_timediff, fadeout=0)
 			else
-				hudNpc.Clear()
+				anonWarn.SetFace(color=Color(0.75,0.75,0.2,0.0),dilate=0)
 
-			
-#		if hudTick<=0
-#			focusStatic.Clear()
-#			focusZoom.Clear()
-#			hudTick=hudInterval
-#		else
-#			con = "(Exposed_HipCrouch,Exposed_Hip,!Action_None)"
-#			cVis = Min(1, ConditionVisibility(con) * 1.5 )
-#			if (cVis>0.5)
-#				iconFocusStatic = "▢" # focus icon - solid - conditions visible
-#			else
-#				iconFocusStatic = "⬚" # focus icon - dashed - conditions not visible
-#			focusStatic.Add(text=iconFocusStatic, fadein=0, duration=_timediff*2, fadeout=0)			
-#			zoom = 1-CameraDistanceNormalized( _state.CameraTarget.Body )
-#			#Log("FC.Hud : zoom : " + zoom)
-#			focusZoom.SetFace(color=Color(1,1,1,cVis),dilate=0.3)
-#			focusZoom.SetSize(focusIconScale * (zoom+0.5) )
-#			focusZoom.Add(text=iconFocusZoom, fadein=0, duration=_timediff*2, fadeout=1)
-#
+
+		if photoCool < _settings.photoCooldown && !camCooling # cooldown starts, show icon and label
+			camCooldown.Clear()
+			camCooldown.SetFace(color=Color(1,0.1,0.2,1),dilate=0)
+			camCooldown.Add(text=camCoolingIcon, fadein=0, duration=_settings.photoCooldown/2, fadeout=_settings.photoCooldown/2)
+			camCooling = true
+			camCoolLabel.Clear()
+			camCoolLabel.Add(text=camCoolLabelText, fadein=0, duration=0.5, fadeout=0.5)
+		elseif photoCool >= _settings.photoCooldown && camCooling # cooldown ends, show ready icon
+			#camCooldown.Clear()
+			camCooldown.SetFace(color=Color(0,0.5,0.75,1.0),dilate=0)
+			camCooldown.Add(text=camReadyIcon, fadein=0, duration=1.0, fadeout=0.5)
+			camCooling = false
+				
+		if npcFocus>0
+			hudNpc.SetFace(color=Color(npcFocus,0,1,npcFocus*npcFocus),dilate=0)
+			hudNpc.Add(text=hudNpcIcon, fadein=0, duration=_timediff, fadeout=0)
+		else
+			hudNpc.Clear()
+
+
+		if con # Vip condition is valid
+			if Find("Exposed_All", _save.vip_request) >= 0
+				cVis = Min(1.5, ConditionVisibility("Exposed_Any") )
+			else
+				cVis = Min(1.5, ConditionVisibility(_save.vip_request) )
+
+			focus = Max(vipConVisRequired,cVis)
+			focusZoom.SetSize(focusIconScale * focus )
+
+			if (cVis >= focus )
+				#iconFocusStatic = "▢" # focus icon - solid - conditions visible
+				iconFocusStatic = "▢" # focus icon - solid - conditions visible
+				focusZoom.Add(text=iconFocusZoom, fadein=0, duration=_timediff, fadeout=0)
+			else
+				#iconFocusStatic = "⬚" # focus icon - dashed - conditions not visible
+				iconFocusStatic = "▒" # focus icon - dashed - conditions not visible
+			focusStatic.Add(text=iconFocusStatic, fadein=0, duration= _timediff, fadeout=0)
+			#zoom = 1-CameraDistanceNormalized( _state.CameraTarget.Body )
+			#focusZoom.SetSize(focusIconScale * (zoom+0.5) )
+			#Log("FC.Hud : zoom : " + zoom)
+			#focusZoom.SetFace(color=Color(1,1,1,cVis),dilate=0)
+
+		elseif exp || coat # Vip condition not valid, so show invalid icon, but skip it completely if not even exposing self.
+			iconFocusStatic = "▒" # focus icon - dashed - conditions not visible
+			focusStatic.Add(text=iconFocusStatic, fadein=0, duration= _timediff, fadeout=0)
+		else
+			focusStatic.Clear()
+			focusZoom.Clear()
+
 
 	Chat_Add:
 		if text != null

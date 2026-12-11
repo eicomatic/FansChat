@@ -23,7 +23,7 @@ debugTimer = 0
 anonGaugeTimer=0
 mainTimer = 0
 secondsTimer = 0
-mainLoopPeriod = 0.1 # frequency for main loop to do periodic checks.
+mainLoopPeriod = 2 # update every X frames, multiplies against timediff
 fans_hypeTarget = 200+_state.Rank # every x hype, number of fans increases!
 fans_hype = 0
 fans_tier1 = 100
@@ -59,7 +59,7 @@ if _save.fans==null
 
 # debug and dev
 debugInput = CreateInput("<Keyboard>/p")
-dbgnpc=0
+npcFocus=0
 
 # -----------------------------------------
 # 文本函数
@@ -143,7 +143,7 @@ mainThread:
 
 	debuglooper = CreateListener("debugloop")
 	photoCooler = CreateListener("photoCooling")
-	anonGaugeLoop = CreateListener("anonGauge")
+	#anonGaugeLoop = CreateListener("anonGauge")
 	mainLooper = CreateListener("mainLoop")
 
 	mp_vip = CreateMissionPanel()
@@ -251,14 +251,14 @@ mainThread:
 		if zone_risk.Inside() || zone_risk.DistanceToNearest()<0.2
 			photoInRiskZone = true
 
-		if viewCurrent.face>0.25 && viewCurrent.front>0
+		if viewCurrent.face>0.25
 			anon=CheckAnonymity(anonTable)
 		else 
 			anon=1
 
 		Global("FC.anonymity", anon)
 		
-		if (anon < _settings.anonRefusal) || (_settings.safety && photoInRiskZone)
+		if ((anon < _settings.anonRefusal) || (_settings.safety && photoInRiskZone)) &&  _settings.useAnon
 			thread.Goto("refusePhoto")
 		else	
 			chat.SetButtons()
@@ -271,7 +271,7 @@ mainThread:
 			
 			lowAnon = false
 			faceRevealed = false
-			if anon < _settings.anonThreshold
+			if anon < _settings.anonThreshold && _settings.useAnon
 				area_lastHunting = true
 				area_lastAlpha = 1
 				lowAnon = true
@@ -315,7 +315,7 @@ mainThread:
 		hunterChance = _settings.hunterChance * (1 - anon)
 		hunterLevel = 1
 
-		if viewCurrent.face > 0.2
+		if viewCurrent.face > 0.2 && _settings.useAnon
 			faceRisk = 1.0 - anon
 			headRisk = (viewCurrent.face - 0.5) * 2.0
 		
@@ -347,7 +347,7 @@ mainThread:
 			else
 				hunterLevel = 3
 
-		if lowAnon
+		if lowAnon &&  _settings.useAnon
 			if anon < _settings.anonThreshold/2
 				hunterLevel = 3
 			elseif anon < _settings.anonThreshold
@@ -410,7 +410,7 @@ mainThread:
 			if _state != null && _state.Position != null
 				spawnPos = _state.Position
 
-		if lowAnon
+		if lowAnon &&  _settings.useAnon
 			if faceRevealed != null && faceRevealed
 				message = get_fanschat_risky_message_list()
 				message = message[RandomInt(0, message.Count())]
@@ -469,7 +469,7 @@ mainThread:
 				else
 					# Log("FC.main: fanschat_spawn_hunter skipped: spawnPos null")
 
-		elseif Random() < hunterChance
+		elseif Random() < hunterChance &&  _settings.useAnon && _settings.useHunted
 			data = GetSnapshotData(imageRef)
 
 			position = null
@@ -677,7 +677,10 @@ mainThread:
 				else
 					thread.Goto(nextstep)
 
-	mainLoop: 
+	mainLoop:
+		if _timediff==0 # skip when game paused
+			return
+			
 	# checks every frame
 		mainTimer+=_timediff
 		secondsTimer+=_timediff
@@ -700,10 +703,12 @@ mainThread:
 		else 
 			showAreaSafe()
 	# polling loop, only updates every mainLoopPeriod seconds
-		if mainTimer>mainLoopPeriod || _stagechanged
+		if (mainTimer > mainLoopPeriod*_timediff) || _stagechanged
 			mainTimer=0
 			updateViewCurrent()
-			anon = CheckAnonymity(anonTable)
+			npcFocus=NpcVis().highestFocus
+			if _settings.useAnon
+				anon = CheckAnonymity(anonTable)
 			if chat.Opened() || zone_risk.Inside()
 				area_lastAlpha += _timediff/1
 
@@ -766,20 +771,20 @@ mainThread:
 		zone_risk.SetVisible(false)
 		showAreaSafe()
 
-	anonGauge:
-		if anonGaugeTimer==null
-			anonGaugeTimer=0
+	# anonGauge:
+	# 	if anonGaugeTimer==null
+	# 		anonGaugeTimer=0
 
-		if chat != null
-			if (_stagechanged || chat.Opened() ) 
-				if viewCurrent.face > 0.1
-					anonGaugeTimer=0
-			if anonGaugeTimer <3 
-				mp_anon.SetVisible(true)
-				mp_anon.SetGaugeProgress( CheckAnonymity(anonTable) )
-			else 
-				mp_anon.SetVisible(false)
-		anonGaugeTimer+=_timediff
+	# 	if chat != null
+	# 		if (_stagechanged || chat.Opened() ) 
+	# 			if viewCurrent.face > 0.1
+	# 				anonGaugeTimer=0
+	# 		if anonGaugeTimer <3 
+	# 			mp_anon.SetVisible(true)
+	# 			mp_anon.SetGaugeProgress( CheckAnonymity(anonTable) )
+	# 		else 
+	# 			mp_anon.SetVisible(false)
+	# 	anonGaugeTimer+=_timediff
 
 	photoCooling:
 		if photoCool >= _settings.photoCooldown
@@ -826,6 +831,7 @@ mainThread:
 	debugloop:
 		debugTimer = debugTimer + _timediff
 		if debugInput.WasPressed()
+			TestConditionDiff() # test condition-similarity algorithms
 			# matrix.code self-test : known-conflicting and known-clean condition-strings / condition-lists
 			#Log("FC.Matrix : Check [Sitting,Action_KaikyakuFella] (expect false) : " + CheckCompatibility("[Sitting,Action_KaikyakuFella]"))
 			#Log("FC.Matrix : Clean [Sitting,Action_KaikyakuFella] : " + CleanCondition("[Sitting,Action_KaikyakuFella]"))
@@ -856,18 +862,10 @@ mainThread:
 			#Log("FC.Matrix : Check negated Exposed_Face (expect true) : " + CheckCompatibility("!(Blindfolded,Cosplay_m_cosplay_general_head_mekakushi,Cosplay_m_cosplay_general_head_houtai)"))
 			#Log("FC.Matrix : Clean (expect true) : " + CleanCondition("!(Blindfolded,Cosplay_m_cosplay_general_head_mekakushi,Cosplay_m_cosplay_general_head_houtai)"))
 
-		if debugTimer > 0.1 && debugInput.IsPressed()
-			debugTimer = 0
-			dbgnpc=NpcVis().highestFocus
-			Log("FC.Main : dbgnpc " +dbgnpc)
-			# i = _state.NPCs.Count()
-			# while i > 0
-				# i -= 1
-				# npc = Copy(_state.NPCs[i],deepCopy=true)
-				# focus = InFocus_NPC(npc, _state.Camera)
-				# if focus > 0
-					# Log("FC.CR: NPC is in view : " + focus)
-					# DumpVariable(npc,2)
+		#if debugTimer > 0.1 && debugInput.IsPressed()
+		#	debugTimer = 0
+		#	npcFocus=NpcVis().highestFocus
+		#	Log("FC.Main : npcFocus " +npcFocus)
 
 
 	## Max camera distance: 1.5

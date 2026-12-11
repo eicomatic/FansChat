@@ -54,10 +54,10 @@ updateViewCurrent:
 		b=(inMax-inMin)+outMin
 		c=a/b
 
-		zoom = 1-CameraDistanceNormalized( _state.CameraTarget.Face )
-		zoomMod = (0.5+zoom)
-		c *= zoomMod
-		# Log("FC.Visibility : viewCurrent.face " + c)
+		# zoom = 1-CameraDistanceNormalized( _state.CameraTarget.Face )
+		# zoomMod = (0.5+zoom)
+		# c *= zoomMod
+		#Log("FC.Visibility : viewCurrent.face " + c)
 		viewCurrent.face=c
 	else
 		viewCurrent.face=0
@@ -240,6 +240,8 @@ NpcDotCamera: #npc [, camera]
 	_result = vdot
 
 # InFocus_Npc: # npc
+## Requires that NPC is looking directly at Manaka, a design compromise to ensure the NPC has correct line of sight without needing an extra DLL.
+## Also gives us a performant early-exit when searching through 50+ npc
 InFocus_NPC: #npc [, camera]
 	if npc == null
 		npc = _args[0]
@@ -248,6 +250,10 @@ InFocus_NPC: #npc [, camera]
 	if cam == null
 		cam = _state.Camera
 
+	## Both an early exit and guarantee that the 
+	if !npc.SeesPlayer ## early exit
+		return 0
+
 	focus = 0
 	camPos = Vector(cam.x, cam.y, cam.z)
 	focusPos = Vector(npc.Position.x, npc.Position.y+1.5, npc.Position.z) #offset Y for npc height
@@ -255,7 +261,7 @@ InFocus_NPC: #npc [, camera]
 	dist = Vector3Distance(camPos,focusPos)
 
 	if !_state.NearNPC && (!npc.SeesPlayer || dist > npcVisDistance)
-		Log("FC.Visibility : InFocus_NPC :  NPC looking away or outside of range : "+ npc.ID+" "+npc.SeesPlayer+" "+dist )
+		#Log("FC.Visibility : InFocus_NPC :  NPC looking away or outside of range : "+ npc.ID+" "+npc.SeesPlayer+" "+dist )
 		focus = 0
 	else
 		camq = Quaternion(cam.rx, cam.ry,cam.rz,cam.rw)
@@ -282,7 +288,7 @@ InFocus_NPC: #npc [, camera]
 			focus = 0
 
 		# 	# Log("FC.Visibility : InFocus_NPC :  Visible! : "+ npc.ID+" "+npc.SeesPlayer+" "+dist )
-		Log("FC.Visibility : InFocus_NPC : "+npc.ID+" "+  focus)
+		#Log("FC.Visibility : InFocus_NPC : "+npc.ID+" "+  focus)
 	focus = Min(1,Max(0,focus))
 	_result=focus
 

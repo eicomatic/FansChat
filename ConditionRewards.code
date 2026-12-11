@@ -392,14 +392,15 @@ NpcVis: # npcList, camera
 	i = npcList.Count()
 	while i > 0
 		i -= 1
-		npc = Copy(npcList[i],deepCopy=true)
-		focus = InFocus_NPC(npc, camera)
-		if focus > 0
-			out.NpcsInView.Insert(npc)
-		out.sumFocus += focus
-		if focus > out.highestFocus
-			out.highestFocus = focus
-			out.highestNpc = npc
+		if (npcList[i].SeesPlayer)
+			npc = Copy(npcList[i],deepCopy=true)
+			focus = InFocus_NPC(npc, camera)
+			if focus > 0
+				out.NpcsInView.Insert(npc)
+			out.sumFocus += focus
+			if focus > out.highestFocus
+				out.highestFocus = focus
+				out.highestNpc = npc
 	_result = out
 
 ConditionsToSnapshotData:
@@ -779,7 +780,9 @@ conFP=CreateCondition("FPCamera")
 conNone=CreateCondition("Exposed_None", id="None")
 conVisible=CreateCondition("!Invisible", id="Visible")
 # SubCondition_Exposed_Any : ultimately this is inverse of conNone
-conExposedAny=CreateCondition("(!Exposed_None,[Crouching,Exposed_HipCrouch])", id="Exposed_Any")
+#conExposedAny=CreateCondition("(!Exposed_None,[Crouching,Exposed_HipCrouch])", id="Exposed_Any")
+conExposedAny=CreateCondition("[Exposed_Front,Exposed_Hip,Exposed_Upper,Exposed_All]", id="Exposed_Any")
+
 # SubCondition_NotAll : Omits Exposed keyword to avoid affecting visibility
 conNotAll=CreateCondition("(!Exposed_None,!Exposed_All)", id="NotAll")
 

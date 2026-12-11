@@ -4,6 +4,7 @@
 
 # Local Var
 vipCondObj = CreateCondition("[Exposed_All,Exposed_None]")
+vipConVisRequired = 0.33
 mp_focus = CreateMissionPanel()
 mp_focus.SetText("VIP摄像头焦距")
 mp_focus.SetVisible(false)
@@ -95,7 +96,7 @@ get_vip_part_text:
 	# 	_result = Tx.VIP_ShowingOff
 	elseif part == "NPCArea"
 		_result = Tx.VIP_NPCArea
-	elseif part == "Peeing"
+	elseif part == "Peeing,SubCondition_Vis_Groin"
 		_result = Tx.VIP_Peeing
 	elseif part == "Orgasm"
 		_result = Tx.VIP_Orgasm
@@ -456,13 +457,13 @@ generate_vip_request:
 	init_vip_system()
 
 	expose_pool = CreateList("Exposed_Front")
-	risk_pool = CreateList("NearNPC","NPCArea","Peeing","Watched,SubCondition_Vis_NPC")
+	risk_pool = CreateList("NearNPC","NPCArea","Peeing,SubCondition_Vis_Groin","Watched,SubCondition_Vis_NPC")
 	gear_pool = CreateList("Cosplay_m_cosplay_general_genital_anal_plug,SubCondition_Vis_Groin")
 	pose_pool = CreateList("Crouching","Action_PeeKaikyaku","Action_IBalance","Action_Dogeza","Action_OnaniNormal","Action_KaikyakuFella")
 	area_pool = CreateList("Residence")
 	face_pool = CreateList("SubCondition_Face_Lewd","SubCondition_Face_Orgasm","AdultToy_EyeMask,SubCondition_Vis_Face,SubCondition_Vis_High")
 	cosplayset_pool = CreateList("SubCondition_Set_Succubus","SubCondition_Set_TacticalMaid")
-	conflicting_pool = CreateList("Futanari")
+	#conflicting_pool = CreateList("Futanari")
 
 	cosplaySetPart = null
 	cosplaySetLocked = false
@@ -470,7 +471,7 @@ generate_vip_request:
 		cosplaySetLocked = true
 		cosplaySetPart = _save.vip_cosplaySet_lock
 
-	if _state.Futanari
+	if _state.Futanari && _settings.useFuta
 		#risk_pool.Insert("Bukkake") #doesnt work?
 		gear_pool.Insert("AdultToy_PistonFuta,(SubCondition_Vis_Groin,SubCondition_Vis_High)")
 		pose_pool.Insert("Action_OnaniSikoru")
@@ -502,18 +503,18 @@ generate_vip_request:
 		pose_pool.Insert("SubCondition_Action_SwitchP")
 		gear_pool.Insert("AdultToy_PistonPussy,(SubCondition_Vis_Groin,SubCondition_Vis_High)","AdultToy_PistonAnal,(SubCondition_Vis_Groin,SubCondition_Vis_High)")
 	if _state.Rank > 5 #Flash Fiend
-		risk_pool.Insert("!Skill_Slow,!Skill_TimeStop")
+		risk_pool.Insert("!Skill_Slow")
 		face_pool.Insert("SubCondition_Face_Kink")
 	if _state.Rank > 6 #Apex Flasher
 		face_pool.Insert("SubCondition_Exposed_Face")
 		pose_pool.Insert("TimedHandcuffs,HandcuffsBack","TimedHandcuffs,HandcuffsObject","Dashing")
-		risk_pool.Insert("Detection>1","SubCondition_Risk_Panting")
+		risk_pool.Insert("Detection>1")
 		# "SubCondition_Set_AdultSweater","SubCondition_Set_Jumpsuit"
 		 #IsDayTime
 
 	# Hard Mode!
 	risk_poolHard1 = CreateList("SubCondition_Vis_NPC","Detection>1","Orgasm","NearNPC","SubCondition_Risk_Panting")
-	risk_poolHard2 = CreateList("ShowingOff,SubCondition_Vis_NPC","Peeing","!Skill_Slow,!Skill_TimeStop")
+	risk_poolHard2 = CreateList("ShowingOff,SubCondition_Vis_NPC","Peeing,SubCondition_Vis_Groin","!Skill_Slow,!Skill_TimeStop")
 	if _settings.vip_requestHardMode && _state.Rank > 6
 		cosplayset_pool = CreateList("SubCondition_Set_Cowgirl","SubCondition_Set_Bunny","SubCondition_Set_Pony","SubCondition_Set_Sister","SubCondition_Set_WildBeast","SubCondition_Set_Guard")
 		pose_pool = CreateList("Dashing","HandcuffsBack","HandcuffsObject","TimedHandcuffs,HandcuffsBack","TimedHandcuffs,HandcuffsObject","SubCondition_Action_SwitchV","SubCondition_Action_SwitchP","Action_UseDildoWallPussy1","Action_UseDildoWallAnal1","Action_UseDildoWallFella1","Action_UseDildoFloorPussy1","Action_UseDildoFloorAnal1")
@@ -657,11 +658,11 @@ generate_vip_request:
 				pool = cosplayset_pool
 				pickedCosplay = true
 				_save.pickedCosplaySet = true
-			elseif cat_name == "Conflicting" && !pickedConflicting 
-				pool = conflicting_pool
-				pickedConflicting = true
-				if selected_area == "Park"
-					pool.Insert("InOpenToilet")
+			# elseif cat_name == "Conflicting" && !pickedConflicting 
+			# 	pool = conflicting_pool
+			# 	pickedConflicting = true
+			# 	if selected_area == "Park"
+			# 		pool.Insert("InOpenToilet")
 			# elseif cat_name == "Face" && !pickedFace
 			# 	pool = face_pool
 			# 	pickedFace = true
@@ -951,12 +952,12 @@ apply_vip_current_result:
 	cVis=1
 	# If request requires 'naked', use 'any' visibility check
 	if Find("Exposed_All", _save.vip_request) >= 0
-		cVis = Min(1, ConditionVisibility("Exposed_Any") * 1.5 )
+		cVis = Min(1, ConditionVisibility("Exposed_Any") )
 	else
-		cVis = Min(1, ConditionVisibility(_save.vip_request) * 1.5 )
+		cVis = Min(1, ConditionVisibility(_save.vip_request) )
 	# #Log("FC.VIP: > VIP cVis : " + cVis)
 
-	if ok && cVis > 0.5
+	if ok && cVis > vipConVisRequired
 		mp_focus.SetVisible(false)
 		reward = _save.vip_request_reward
 		if reward == null
@@ -966,7 +967,7 @@ apply_vip_current_result:
 		if _settings.useAbstractRisk
 			reward *= arisk
 
-		scoreVis = Max(0.5, cVis)
+		scoreVis = Min(0.5, cVis)
 		reward *= scoreVis
 
 		# TDOD - seems malfunctioning, check later!

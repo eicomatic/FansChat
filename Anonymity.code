@@ -69,10 +69,13 @@ AppendAnonymityTable:
 # Check if Anonymity items are equipped, and judge Manakas' identifiability by the following rules:
 # The largest (Max) of each face regions' Anomymity is checked.
 # Two of the three face regions (mouth, eyes, hair) must have greater than 0 Anonymity.
-# Anonymity score is the average of the three face regions, and must exceed the threshold (defined and checked in main code logic)
+# Anonymity score is the average of the three face regions, and must exceed a user-defined threshold
 CheckAnonymity:
 	if table == null
 		table = _args[0]
+	if table == null
+		Log("FC.Anon: CheckAnonymity > !! Table Null !!")
+		return 1
 	#Log("FC.Anon: CheckAnonymity > Started")
 	
 	checkMouth=0 # Anonymity mouth
