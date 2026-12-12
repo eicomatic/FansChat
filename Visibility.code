@@ -1,7 +1,7 @@
 ### Eicosa Original
 
 npcFocusThreshold=0.5
-npcVisDistance=12
+npcVisDistance=8
 
 fovRadians = 1.22 # 1.22=70 degrees
 halfFov = fovRadians / 2
