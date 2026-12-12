@@ -20,15 +20,15 @@ Locale_CN:
 	Loc.FansChat_RefuseFace = "我不能露脸……万一被人认出来怎么办？"
 	Loc.FansChat_HomeWarning = "我不应该暴露我住的地方……"
 
-	Loc.FansChat_LowAnonDanger_1 = "** This one is way too risky.."
-	Loc.FansChat_LowAnonDanger_2 = "** What am I doing, posting my face here..?"
-	Loc.FansChat_LowAnonDanger_3 = "** My face got in the frame..."
-	Loc.FansChat_LowAnonDanger_4 = "** I forgot to cover my face..!"
-	Loc.FansChat_LowAnonDanger_5 = "** Here's a face reveal...?"
+	Loc.FansChat_LowAnonDanger_1 = "这太危险了"
+	Loc.FansChat_LowAnonDanger_2 = "我在做什么？把脸都发出去了"
+	Loc.FansChat_LowAnonDanger_3 = "镜头不小心拍到我的脸了……"
+	Loc.FansChat_LowAnonDanger_4 = "我忘记遮住自己的脸了！"
+	Loc.FansChat_LowAnonDanger_5 = "我要公开自己的长相了吗……?"
 
-	Loc.FansChat_PhotoInRiskZone_1 = "** wait, i know that spot"
-	Loc.FansChat_PhotoInRiskZone_2 = "** i saw her a few minutes ago LOL"
-	Loc.FansChat_PhotoInRiskZone_3 = "** I know where she is"
+	Loc.FansChat_PhotoInRiskZone_1 = "诶，等一下，我认得这里！"
+	Loc.FansChat_PhotoInRiskZone_2 = "笑死，我几分钟前才见过她"
+	Loc.FansChat_PhotoInRiskZone_3 = "我知道她现在在哪儿"
 
 	# 普通回复前半句
 	Loc.FansChat_NormalPrefix_0 = "这个有点大胆……"
@@ -91,8 +91,8 @@ Locale_CN:
 	Loc.VIP_Exposed_Any = "随意露出"
 
 	Loc.VIP_NearNPC = "靠近NPC"
-	Loc.VIP_Watched = "**While someone is watching"
-	Loc.VIP_ShowingOff = "**While showing off to someone"
+	Loc.VIP_Watched = "被注视"
+	Loc.VIP_ShowingOff = "展示露出部位"
 	Loc.VIP_InLight = "在光照"
 	Loc.VIP_InOpenToilet = "在开放厕所隔间内"
 	Loc.VIP_NPCArea = "在人来人往的地方"
@@ -172,15 +172,15 @@ Locale_CN:
 	Loc.VIP_Set_TacticalMaid = "战术女仆"
 
 	# Special Subsconditions - These may have unique mechanics
-	Loc.VIP_SubCondition_Risk_Panting = "**Out of breath" #  note: "Low Stamina"
-	Loc.VIP_DetectionHigh = "**High-detection cosplay" # note: Worn cosplay raises Manaka's Detection value above 100. This can be checked in the SFM menu under the "Manaka" option.
-	Loc.VIP_Futanari = "**Showing Penis" 
-	Loc.VIP_Dashing = "**Dashing"
-	Loc.VIP_TimedHandcuffObject = "**Locked to an object with Timed Handcuffs"
-	Loc.VIP_TimedHandcuffBack = "**Hands behind back with Timed Handcuffs"
+	Loc.VIP_SubCondition_Risk_Panting = "呼，呼，累死了" #  note: "Low Stamina"
+	Loc.VIP_DetectionHigh = "高可疑度的服装" # note: Worn cosplay raises Manaka's Detection value above 100. This can be checked in the SFM menu under the "Manaka" option.
+	Loc.VIP_Futanari = "露出阴茎" 
+	Loc.VIP_Dashing = "冲刺"
+	Loc.VIP_TimedHandcuffObject = "使用计时手铐将自己拷在物体上"
+	Loc.VIP_TimedHandcuffBack = "使用计时手铐拷在背后"
 	Loc.VIP_WatchedNpc = "被注视"
 	Loc.VIP_ShowingOffNpc = "展示自己"
-	Loc.VIP_ShowingOffWithNpc = "**With someone in view while showing off"
+	Loc.VIP_ShowingOffWithNpc = "被人注视时进行露出"
 
 	# EN Localisation note to match GUI
 	#Action_KaikyakuFella #开腿口交
@@ -258,8 +258,8 @@ Locale_CN:
 
 	# 可选
 	Loc.Hunter_Lost = "……我找不到你。"
-	Loc.Hunter_Lost_1 = "**Where did you go?"
-	Loc.Hunter_Lost_2 = "**Can I not meet you?"
+	Loc.Hunter_Lost_1 = "你跑哪去了？"
+	Loc.Hunter_Lost_2 = "别害羞，让我看看你"
 	Loc.Hunter_ArrivedNear = "我已经在{AREA}附近了。"
 
 	Output:
