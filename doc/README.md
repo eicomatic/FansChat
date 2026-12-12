@@ -12,6 +12,12 @@ This mod not possible without the efforts of others developers. I have sometimes
 <summary>Credits:</summary>
 
   ```
+FansChat v16 Bugfix, cindy_qxx / qxqxqx
+    https://f95zone.to/threads/secret-flasher-manaka-custom-missions-1-2-1-version-2-2-1.263276/post-20331720
+
+FansChat v16 CN translation, useruser9527
+    https://f95zone.to/threads/secret-flasher-manaka-custom-missions-1-2-1-version-2-2-1.263276/post-20300226
+
 FansChat v15, Nn312
     https://f95zone.to/threads/secret-flasher-manaka-custom-missions-1-2-0-version-2-0-3.263276/post-20060245
 

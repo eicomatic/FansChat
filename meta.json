@@ -1,68 +1,176 @@
 {
 	"title":{
-		"En":"FansChat"
+		"En":"FansChat En",
+		"Sc":"**FansChat Zh-Sc",
+		"Ja":"**FansChat Ja"
 	},
 	"defaultactive":true,
 	"settings":[
 		{
-			"type":"Label",
-			"title":"Language - 语言"
-		},
-		{
 			"name":"EN",
-			"title":"EN English",
+			"title":{
+				"En":"Language English",
+				"Sc":"英语",
+				"Ja":"**英語"
+			},
 			"type":"Boolean",
 			"default":true
 		},
 		{
 			"name":"CN",
-			"title":"中文 Chinese",
+			"title":{
+				"En":"Language Chinese",
+				"Sc":"中文",
+				"Ja":"**中国語"
+			},
+			"type":"Boolean",
+			"default":false
+		},
+		{
+			"name":"JA",
+			"title":{
+				"En":"Language Japanese",
+				"Sc":"日语", 
+				"Ja":"**日本語"
+			},
+			"type":"Boolean",
+			"default":false
+		},	
+		{
+			"type":"Label",
+			"title":{
+				"En":"Fanschat's own language. However, this menu is only affected by SFM's language settings :) \n\n",
+				"Sc":"**Fanschat's own language. However, this menu is only affected by SFM's language settings :)\n\n", 
+				"Ja":"**Fanschat's own language. However, this menu is only affected by SFM's language settings :)\n\n"
+			}
+		},	
+		{
+			"type":"Label",
+			"title":{
+				"En":"GAMEPLAY TOGGLES >",
+				"Sc":"**GAMEPLAY TOGGLES >",
+				"Ja":"**GAMEPLAY TOGGLES >"
+			}
+		},
+		{
+			"name":"safety",
+			"title":{
+				"En":">No photo in zone",
+				"Sc":"**>No photo in zone",
+				"Ja":"**>No photo in zone"
+			},
+			"type":"Boolean",
+			"default":true
+		},
+		{
+			"name":"useHud",
+			"title":{
+				"En":">Use HUD, not MP",
+				"Sc":"**>Use HUD, not MP",
+				"Ja":"**>Use HUD, not MP"
+			},
+			"type":"Boolean",
+			"default":true
+		},		
+		{
+			"name":"useAnon",
+			"title":{
+				"En":">Face Anonymity",
+				"Sc":"**>Face Anonymity",
+				"Ja":"**>Face Anonymity"
+			},
+			"type":"Boolean",
+			"default":true
+		},
+		{
+			"name":"useFuta",
+			"title":{
+				"En":">Penis VIP Requests",
+				"Sc":"**>Penis VIP Requests",
+				"Ja":"**>Penis VIP Requests"
+			},
 			"type":"Boolean",
 			"default":false
 		},
 		{
 			"type":"Label",
-			"title":"Photos /"
+			"title":{
+				"En":"Photos >",
+				"Sc":"查看照片 >",
+				"Ja":"**写真 >"
+			}
+		},
+		{
+			"name":"file_keep",
+			"title":{
+				"En":">Store Photos",
+				"Sc":"**>Store Photos",
+				"Ja":"**>Store Photos"
+			},
+			"type":"Boolean",
+			"default":false
+		},
+		{
+			"name":"key1",
+			"title":{
+				"En":">Photo Hotkey",
+				"Sc":"**>Photo Hotkey",
+				"Ja":"**>写真ホットキー"
+			},
+			"type": "String",
+			"default": "b"
 		},
 		{
 			"type":"Label",
-			"title":"RP reward is based on items, actions, poses, circumstances visible in photo, and the number of fans you have."
-		},
-		{
-			"type":"Label",
-			"title":"Photo RP scale:"
+			"title":{
+				"En":" RP reward is based on items, actions, poses, circumstances visible in photo, and the number of fans you have.\n\n",
+				"Sc":" RP奖励基于物品、动作、姿势、照片中可见的情形以及粉丝数量\n\n",
+				"Ja":"** RP報酬はアイテム、行動、ポーズ、写真に映る状況、そしてファンの数に基づいています。\n\n"
+			}
 		},
 		{
 			"name":"conditionScoreScale",
 			"title":" ",
 			"type":"Float",
 			"minvalue":0.01,
-			"maxvalue":0.5,
-			"default":0.2
+			"maxvalue":0.2,
+			"default":0.1
 		},
 		{
 			"type":"Label",
-			"title":"Camera flash:"
+			"title":{
+				"En":">Photo RP scale",
+				"Sc":" 奖励比率",
+				"Ja":"** **Photo RP scale"
+			}
 		},
 		{
 			"name":"cam_Flash",
-			"title":" ",
+			"title":{
+				"En":">Camera flash",
+				"Sc":" 闪光灯",
+				"Ja":"** フラッシュ"
+			},
 			"type":"Boolean",
 			"default":true
-		},
-		{
-			"type":"Label",
-			"title":"Use RP-Bonus and Detection to reward risky cosplay and penalize easy cosplay (Also applies to fan hype)"
 		},
 		{
 			"name":"useAbstractRisk",
-			"title":"Risk -> Reward",
+			"title":{
+				"En":">Risk -> Reward",
+				"Sc":">风险 -> 奖励",
+				"Ja":"**>Risk -> Reward"
+			},
 			"type":"Boolean",
 			"default":true
 		},
 		{
 			"type":"Label",
-			"title":"Cooldown between photos:"
+			"title":{
+				"En":"^Uses RP-Bonus, Detection and Fan Hype. Rewards risky cosplay, penalize easy cosplay.\n\n",
+				"Sc":"^使用RP奖金和检测来奖励有风险的cosplay，惩罚容易的cosplay，也适用于粉丝炒作\n\n",
+				"Ja":"**^RPボーナスや判定を使ってリスクのあるコスプレを報いたり、簡単なコスプレを罰したり、ファンの盛り上がりにもつながったりします\n\n"
+			}
 		},
 		{
 			"name":"photoCooldown",
@@ -74,11 +182,19 @@
 		},
 		{
 			"type":"Label",
-			"title":"Followers /"
+			"title":{
+				"En":"^Cooldown between photos\n\n",
+				"Sc":"^拍照间隔\n\n",
+				"Ja":"**^Cooldown between photos\n\n"
+			}
 		},
 		{
 			"type":"Label",
-			"title":"RP per fan:"
+			"title":{
+				"En":"Followers >",
+				"Sc":"粉丝 >",
+				"Ja":"**Followers >"
+			}
 		},
 		{
 			"name":"score_fansScale",
@@ -90,7 +206,27 @@
 		},
 		{
 			"type":"Label",
-			"title":"Increase in fans:"
+			"title":{
+				"En":"^RP per fan\n\n",
+				"Sc":"^RP/老粉丝\n\n",
+				"Ja":"**^RP per fan\n\n"
+			}
+		},
+		{
+			"name":"score_npcScale",
+			"title":" ",
+			"type":"Float",
+			"minvalue":0.0,
+			"maxvalue":20.0,
+			"default":5.0
+		},
+		{
+			"type":"Label",
+			"title":{
+				"En":"^RP/NPC in photo & watching\n\n",
+				"Sc":" **^RP /NPC in photo & watching\n\n",
+				"Ja":"**^RP /NPC in photo & watching\n\n"
+			}
 		},
 		{
 			"name":"fans_bumpScale",
@@ -102,7 +238,11 @@
 		},
 		{
 			"type":"Label",
-			"title":"Fan boredom (a threshold to increase hype)"
+			"title":{
+				"En":" Increase in fans\n\n",
+				"Sc":" RP/新粉丝\n\n",
+				"Ja":"** Increase in fans\n\n"
+			}
 		},
 		{
 			"name":"fans_boredom",
@@ -114,7 +254,11 @@
 		},
 		{
 			"type":"Label",
-			"title":"% chance to recieve a VIP request:"
+			"title":{
+				"En":" Fan boredom (variety requirement)\n\n",
+				"Sc":" 增加炒作门槛\n\n",
+				"Ja":"** Fan boredom (variety requirement)\n\n"
+			}
 		},
 		{
 			"name":"vip_RequestChance",
@@ -126,53 +270,107 @@
 		},
 		{
 			"type":"Label",
-			"title":"% chance for VIP requests to be in a new area:"
+			"title":{
+				"En":"  % chance to recieve a VIP request\n\n",
+				"Sc":" VIP请求比例\n\n",
+				"Ja":"**  % chance to recieve a VIP request\n\n"
+			}
 		},
 		{
 			"name":"vip_requestAreaChance",
 			"title":" ",
 			"type":"Float",
-			"minvalue":0.01,
+			"minvalue":0.0,
 			"maxvalue":1,
-			"default":0.1
+			"default":0.0
 		},
 		{
 			"type":"Label",
-			"title":"VIP RP scale:"
+			"title":{
+				"En":" % VIP requests an area change\n\n",
+				"Sc":" 新区域的VIP请求比例\n\n",
+				"Ja":"** % VIP requests an area change\n\n"
+			}
 		},
 		{
 			"name":"vip_requestScore",
 			"title":" ",
 			"type":"Integer",
 			"minvalue":25,
-			"maxvalue":150,
-			"default":75
+			"maxvalue":100,
+			"default":50
 		},
 		{
 			"type":"Label",
-			"title":"VIP RP multiplier per condition:"
+			"title":{
+				"En":" VIP RP scale\n\n",
+				"Sc":" 基础RP\n\n",
+				"Ja":"** VIP RP scale\n\n"
+			}
 		},
 		{
 			"name":"vip_requestPartMultiplier",
 			"title":" ",
 			"type":"Float",
 			"minvalue":1.01,
-			"maxvalue":2,
+			"maxvalue":1.5,
 			"default":1.3
 		},
 		{
 			"type":"Label",
-			"title":"VIPs can request cosplay sets:"
+			"title":{
+				"En":" VIP RP multiplier per condition\n\n",
+				"Sc":" 倍率RP/每可见情形\n\n",
+				"Ja":"** VIP RP multiplier per condition\n\n"
+			}
 		},
 		{
-			"name":"vip_requestAllowSets",
+			"name":"vipRewardScale",
 			"title":" ",
-			"type":"Boolean",
-			"default":false
+			"type":"Float",
+			"minvalue":0.5,
+			"maxvalue":1.5,
+			"default":1.0
 		},
 		{
 			"type":"Label",
-			"title":"VIP request HARD MODE (experimental)"
+			"title":{
+				"En":" VIP overall reward scale\n\n",
+				"Sc":" VIP总奖励倍率\n\n",
+				"Ja":"** VIP overall reward scale\n\n"
+			}
+		},
+		{
+			"name":"vip_request_cosplaySet",
+			"title":" ",
+			"type":"Integer",
+			"minvalue":-1,
+			"maxvalue":100,
+			"default":15
+		},
+		{
+			"type":"Label",
+			"title":{
+				"En":" % VIP requests a specific cosplay\n\n",
+				"Sc":"**% VIP requests a specific cosplay\n\n",
+				"Ja":"**% VIP requests a specific cosplay\n\n"
+			}
+		},
+		{
+			"name":"vip_request_cosplay_max",
+			"title":" ",
+			"type":"Integer",
+			"minvalue":2,
+			"maxvalue":20,
+			"default":5
+		},
+		{
+			"type":"Label",
+			"title":{
+				"En":" Cosplay set request stays up to X requests. \n\n",
+				"Sc":"**  Cosplay set request stays up to X requests. \n\n",
+				"Ja":"**  Cosplay set request stays up to X requests. \n\n"
+			}
 		},
 		{
 			"name":"vip_requestHardMode",
@@ -182,27 +380,27 @@
 		},
 		{
 			"type":"Label",
-			"title":"Anonymity /"
+			"title":{
+				"En":" VIP request HARD MODE (experimental)\n\n",
+				"Sc":" VIP极端请求(测试)\n\n",
+				"Ja":"** VIP request HARD MODE (experimental)\n\n"
+			}
 		},
 		{
 			"type":"Label",
-			"title":" Revealing your face in photos attracts Hunters. Cover your face to stay anonymous."
+			"title":{
+				"En":"Anonymity >",
+				"Sc":"匿名 >",
+				"Ja":"**Anonymity >"
+			}
 		},
 		{
 			"type":"Label",
-			"title":"Photos taken below this anonymity will be risky:"
-		},
-		{
-			"name":"anonThreshold",
-			"title":" ",
-			"type":"Float",
-			"minvalue":0,
-			"maxvalue":2,
-			"default":0.3
-		},
-		{
-			"type":"Label",
-			"title":"Manaka refuses to take photo if anonymity is below:"
+			"title":{
+				"En":"Revealing your face in photos attracts Hunters. Cover your face to stay anonymous.\n\n",
+				"Sc":"露脸的福利姬更容易被开盒哟\n\n",
+				"Ja":"**Revealing your face in photos attracts Hunters. Cover your face to stay anonymous.\n\n"
+			}
 		},
 		{
 			"name":"anonRefusal",
@@ -210,15 +408,69 @@
 			"type":"Float",
 			"minvalue":0.0,
 			"maxvalue":1,
-			"default":0.0
+			"default":0.5
 		},
 		{
 			"type":"Label",
-			"title":"Hunters /"
+			"title":{
+				"En":" Manaka refuses to take photo if anonymity is lower\n\n",
+				"Sc":" 吸引开盒的面部遮挡率\n\n",
+				"Ja":"** Manaka refuses to take photo if anonymity is lower\n\n"
+			}
 		},
 		{
 			"type":"Label",
-			"title":"Hunter spawn chance, scaling with Anonymity:"
+			"title":{
+				"En":"Hunted Mod >",
+				"Sc":"开盒者 >",
+				"Ja":"**Hunted Mod >"
+			}
+		},
+		{
+			"name":"useHunted",
+			"title":{
+				"En":"Hunted features",
+				"Sc":"**启用Hunted功能",
+				"Ja":"**Hunted features"
+			},
+			"type":"Boolean",
+			"default":true
+		},
+		{
+			"type":"Label",
+			"title":" "
+		},
+		{
+			"name":"anonThreshold",
+			"title":" ",
+			"type":"Float",
+			"minvalue":0,
+			"maxvalue":2,
+			"default":0.5
+		},
+		{
+			"type":"Label",
+			"title":{
+				"En":" Face anonymity threshold, higher = harder to hide your face, lower = trigger Hunters\n\n",
+				"Sc":" 必须的最小面部遮挡率\n\n",
+				"Ja":"** Face anonymity threshold, higher = harder to hide your face, lower = trigger Hunters\n\n"
+			}
+		},
+		{
+			"name":"lowAnonTriggerChance",
+			"title":" ",
+			"type":"Float",
+			"minvalue":0.0,
+			"maxvalue":1,
+			"default":0.66
+		},
+		{
+			"type":"Label",
+			"title":{
+				"En":" Hunter spawn chance for each anonmity failure\n\n",
+				"Sc":" 露脸时的额外概率\n\n",
+				"Ja":"** Hunter spawn chance for each anonmity failure\n\n"
+			}
 		},
 		{
 			"name":"hunterChance",
@@ -230,15 +482,11 @@
 		},
 		{
 			"type":"Label",
-			"title":"Extra Hunter spawn chance if photo is risky:"
-		},
-		{
-			"name":"lowAnonTriggerChance",
-			"title":" ",
-			"type":"Float",
-			"minvalue":0.0,
-			"maxvalue":1,
-			"default":0.66
+			"title":{
+				"En":" Baseline hunter risk even when Anonymous\n\n",
+				"Sc":" 被开盒概率\n\n",
+				"Ja":"** Baseline hunter risk even when Anonymous\n\n"
+			}
 		}
 	]
 }

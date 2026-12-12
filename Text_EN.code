@@ -17,15 +17,15 @@ Locale_EN:
 	Loc.FansChat_BestPrefix = "Your fans loved: "
 	Loc.FansChat_BestSuffix = "."
 
-	Loc.FansChat_LowAnonDanger = "This one is way too risky.."
-	Loc.FansChat_LowAnonDanger_1 = "What am I doing, posting my face here..?"
-	Loc.FansChat_LowAnonDanger_2 = "My face got in the frame..."
-	Loc.FansChat_LowAnonDanger_3 = "I forgot to cover my face..!"
-	Loc.FansChat_LowAnonDanger_4 = "Here's a face reveal...?"
+	Loc.FansChat_LowAnonDanger_1 = "This one is way too risky.."
+	Loc.FansChat_LowAnonDanger_2 = "What am I doing, posting my face here..?"
+	Loc.FansChat_LowAnonDanger_3 = "My face got in the frame..."
+	Loc.FansChat_LowAnonDanger_4 = "I forgot to cover my face..!"
+	Loc.FansChat_LowAnonDanger_5 = "Here's a face reveal...?"
 
-	Loc.FansChat_PhotoInRiskZone = "wait, i know that spot"
-	Loc.FansChat_PhotoInRiskZone_1 = "i saw her a few minutes ago LOL"
-	Loc.FansChat_PhotoInRiskZone_2 = "I know where she is"
+	Loc.FansChat_PhotoInRiskZone_1 = "wait, i know that spot"
+	Loc.FansChat_PhotoInRiskZone_2 = "i saw her a few minutes ago LOL"
+	Loc.FansChat_PhotoInRiskZone_3 = "I know where she is"
 	
 	Loc.FansChat_RefuseFace = "I can't show my face... what if they find me?"
 	Loc.FansChat_HomeWarning = "I shouldn't expose where I live..."
@@ -91,8 +91,8 @@ Locale_EN:
 	Loc.VIP_Exposed_Any = "Flash Anything"
 
 	Loc.VIP_NearNPC = "Near NPC"
-	Loc.VIP_Watched = "Watched,SubCondition_Vis_NPC"
-	Loc.VIP_ShowingOff = "Showing Off,SubCondition_Vis_NPC"
+	Loc.VIP_Watched = "While someone is watching"
+	Loc.VIP_ShowingOff = "While showing off to someone"
 	Loc.VIP_InLight = "In the Light"
 	Loc.VIP_InOpenToilet = "In an Open Toilet Stall"
 	Loc.VIP_NPCArea = "Where people pass by"
@@ -171,6 +171,17 @@ Locale_EN:
 	Loc.VIP_Set_Succubus = "In a Succubus cosplay"
 	Loc.VIP_Set_TacticalMaid = "In a Tactical Maid cosplay"
 
+	# Special Subconditions - These may have unique mechanics. All are read by VIP_Pool.get_vip_part_text
+	Loc.VIP_SubCondition_Risk_Panting = "While out of breath" # note: "Low Stamina"
+	Loc.VIP_DetectionHigh = "High-detection cosplay" # note: Worn cosplay must raise Manaka's Detection value above 1
+	Loc.VIP_Futanari = "While showing your penis"
+	Loc.VIP_Dashing = "While dashing"
+	Loc.VIP_TimedHandcuffObject = "Locked to an object with Timed Handcuffs"
+	Loc.VIP_TimedHandcuffBack = "Hands behind your back with Timed Handcuffs"
+	Loc.VIP_WatchedNpc = "While someone in view is watching you"
+	Loc.VIP_ShowingOffNpc = "While showing off to someone in view"
+	Loc.VIP_ShowingOffWithNpc = "With someone in view while showing off"
+	Loc.VIP_SubCondition_Exposed_Anything = "Any Exposure"
 
 	# EN Localisation note to match GUI
 	#Action_KaikyakuFella #Spread-leg Blowjob

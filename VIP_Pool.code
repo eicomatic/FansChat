@@ -4,8 +4,9 @@
 
 # Local Var
 vipCondObj = CreateCondition("[Exposed_All,Exposed_None]")
+vipConVisRequired = 0.33
 mp_focus = CreateMissionPanel()
-mp_focus.SetText("VIP Camera Focus")
+mp_focus.SetText("VIP摄像头焦距")
 mp_focus.SetVisible(false)
 mp_focus.SetGaugeProgress(0)
 focusTimer=0
@@ -13,7 +14,18 @@ focusTimer=0
 # -----------------------------------------
 # VIP Request Condition Focus Meter!
 # -----------------------------------------
+
+if vipFocussing == null && !_settings.useHud
+	mp_focus = CreateMissionPanel()
+	mp_focus.SetGaugeVisible(true)
+	mp_focus.SetVisible(false)
+	mp_focus.SetGaugeProgress(0)
+	vipFocussing = CreateListener("vip_focus_meter")
+
 vip_focus_meter:
+	if _settings.useHud
+		mp_focus.SetVisible(false)
+		return
 	if _save.vip_request_active && !conNone.Check()
 		if focusTimer == null
 			focusTimer=0
@@ -22,14 +34,16 @@ vip_focus_meter:
 		if focusTimer > 0.01
 			focusTimer = 0
 			if vipCondObj != null && vipCondObj.Check() && _save.vip_request != null && _save.vip_request!=""
-				cVis = Min(1, ConditionVisibility(_save.vip_request) * 1.5 )
+				cVis=1
+				# If request requires 'naked', use 'any' visibility check
+				if Find("Exposed_All", _save.vip_request) >= 0
+					cVis = Min(1, ConditionVisibility("Exposed_Any") * 1.5 )
+				else
+					cVis = Min(1, ConditionVisibility(_save.vip_request) * 1.5 )
 				mp_focus.SetVisible(true)
 				mp_focus.SetGaugeVisible(true)
 				mp_focus.SetText("VIP Camera Focus")
-				gauge = mp_focus.GetGaugeProgress()
-				gauge = lerp(gauge,Max(0,cVis),0.3)
 				mp_focus.SetGaugeProgress( Max(0,cVis) )
-				if debugInput.IsPressed()
 			else
 				if !vipCondObj.Check()
 					mp_focus.SetVisible(false)
@@ -37,12 +51,6 @@ vip_focus_meter:
 	if conNone.Check()
 		mp_focus.SetVisible(false)
 
-if vipFocussing == null
-	mp_focus = CreateMissionPanel()
-	mp_focus.SetGaugeVisible(true)
-	mp_focus.SetVisible(false)
-	mp_focus.SetGaugeProgress(0)
-	vipFocussing = CreateListener("vip_focus_meter")
 
 # -----------------------------------------
 # 文本函数
@@ -79,21 +87,21 @@ get_vip_part_text:
 		_result = Tx.VIP_Exposed_Hip
 	elseif part == "Exposed_Upper"
 		_result = Tx.VIP_Exposed_Upper
-	elseif part == "(Exposed_All,SubCondition_Vis_Naked)"
+	elseif part == "[CoatDropped,Exposed_All]"
 		_result = Tx.VIP_Exposed_All
-	elseif part == "!Exposed_None"
+	elseif part == "SubCondition_Exposed_Any"
 		_result = Tx.VIP_Exposed_Any
 
 	# Risk Pool
 	elseif part == "NearNPC"
 		_result = Tx.VIP_NearNPC
-	elseif part == "Watched,SubCondition_Vis_NPC"
-		_result = Tx.VIP_Watched
-	elseif part == "ShowingOff,SubCondition_Vis_NPC"
-		_result = Tx.VIP_ShowingOff
+	# elseif part == "Watched"
+	# 	_result = Tx.VIP_Watched
+	# elseif part == "ShowingOff"
+	# 	_result = Tx.VIP_ShowingOff
 	elseif part == "NPCArea"
 		_result = Tx.VIP_NPCArea
-	elseif part == "Peeing"
+	elseif part == "Peeing,SubCondition_Vis_Groin"
 		_result = Tx.VIP_Peeing
 	elseif part == "Orgasm"
 		_result = Tx.VIP_Orgasm
@@ -221,12 +229,32 @@ get_vip_part_text:
 		_result = Tx.VIP_SubCondition_Exposed_Face
 
 	# Conflicting Pool that require special filter
-	elseif part == "InOpenToilet" ## sometimes, this is actually impossible to complete when combined with other conditions. Temporary disable until filtering added
+	elseif part == "InOpenToilet" ## sometimes, this is actually impossible to complete when combined with other conditions, eg InLight. Temporary disable until filtering added
 		_result = Tx.VIP_InOpenToilet
 	elseif part == "(InLight,IsDayTime)"
 		_result = Tx.VIP_InLight
 
 	# Special logic
+	elseif part == "SubCondition_Risk_Panting" 
+		_result = Tx.VIP_SubCondition_Risk_Panting
+	elseif part == "Detection>1"
+		_result = Tx.VIP_DetectionHigh
+	elseif part == "Futanari"
+		_result = Tx.VIP_Futanari
+
+	elseif part == "Dashing"
+		_result = Tx.VIP_Dashing
+	elseif part == "Watched,SubCondition_Vis_NPC"
+		_result = Tx.VIP_WatchedNpc
+	elseif part == "ShowingOff,SubCondition_Vis_NPC"
+		_result = Tx.VIP_ShowingOffNpc
+	elseif part == "ShowingOff,SubCondition_Vis_NPC"
+		_result = Tx.VIP_ShowingOffWithNpc
+	elseif part == "TimedHandcuffs,HandcuffsObject"
+		_result = Tx.VIP_TimedHandcuffObject
+	elseif part == "TimedHandcuffs,HandcuffsBack"
+		_result = Tx.VIP_TimedHandcuffBack
+
 	elseif part == "Bukkake" #note: bukkake condition doesn't seem to work in CustomMissionsv2
 		_result = Tx.VIP_Bukkake
 	elseif part == "IsDayTime" 
@@ -244,6 +272,7 @@ get_vip_part_text:
 init_vip_system:
 	if Tx == null
 		Tx = Global("FC.Tx")
+	Log("FC.VIP : init_vip_system ")
 
 	if _save.vip_request_reward == null
 		_save.vip_request_reward = 0
@@ -311,6 +340,16 @@ init_vip_system:
 	if _save.vip_request_area_text == null || _save.vip_request_area_text == "null"
 		_save.vip_request_area_text = ""
 
+	if _save.vip_cosplaySet_lock == null || GetType(_save.vip_cosplaySet_lock) != "String"
+		_save.vip_cosplaySet_lock = ""
+	if _save.vip_cosplaySet_remaining == null
+		_save.vip_cosplaySet_remaining = 0
+	
+	# double check if CosplaySet requests are still enabled, clear CosplaySet data if not
+	if _settings.vip_request_cosplaySet <= 0
+		_save.vip_cosplaySet_remaining = 0
+		_save.vip_cosplaySet_lock = ""
+		_save.pickedCosplaySet = ""
 
 # -----------------------------------------
 # 清理当前VIP请求是否合法
@@ -334,13 +373,15 @@ sanitize_vip_request:
 		_result = false
 		return
 
+	_save.vip_request = CleanCondition(_save.vip_request)
+	Log("FC.VIP : sanitize_vip_request : " + CleanCondition(_save.vip_request))
+
 	_result = true
 
 
 # -----------------------------------------
 # 对外：按需刷新VIP请求
 # -----------------------------------------
-vipRequestChance = _settings.vip_RequestChance
 
 refresh_vip_request:
 	if Tx == null
@@ -351,13 +392,15 @@ refresh_vip_request:
 	#Log(_save.vip_request_active)
 	#Log(_save.vip_request)
 
+	dice = Random()
+	Log("FC.VIP: Refresh: rolling VIP chance")
 	if has_valid_vip_request()
 		#Log("FC.VIP: Refresh: keeping current request")
 		#Log(_save.vip_request)
 		_result = false
 
-	elseif Random() >= vipRequestChance
-		#Log("FC.VIP: Refresh: rolling VIP chance")
+	elseif dice >= _settings.vip_RequestChance
+		Log("FC.VIP: Refresh: Vip roll failed, rolled " + dice)
 
 		_save.vip_request = null
 		_save.vip_request_text = Tx.VIP_None
@@ -365,16 +408,17 @@ refresh_vip_request:
 		_save.vip_request_area = ""
 		_save.vip_request_area_text = ""
 		_save.vip_request_active = false
-		vipCondObj = CreateCondition("[Exposed_All,Exposed_None]")
+		vipCondObj = CreateCondition("[Exposed_All,Exposed_None]") # Default "always true" condition
 
 		#Log("FC.VIP: Refresh: no request rolled")
 		_result = false
 
 	else
 		#Log("FC.VIP: Refresh: rolling VIP chance")
-		#Log("FC.VIP: Refresh: roll success")
+		Log("FC.VIP: Refresh: Vip roll success, rolled " + dice)
 
 		generate_vip_request()
+		sanitize_vip_request()
 
 		#Log("FC.VIP: Refresh: generation complete")
 		#Log(_save.vip_request)
@@ -389,7 +433,6 @@ refresh_vip_request:
 			#Log("FC.VIP: Refresh: generation failed, using default")
 			_save.vip_request = "Exposed_Front"
 			_save.vip_request_text = Tx.VIP_Exposed_Front
-			_save.vip_request_reward = vip_requestScore
 			_save.vip_request_area = "Residence"
 			_save.vip_request_area_text = Tx.Area_Residence
 			_save.vip_request_active = true
@@ -419,15 +462,21 @@ generate_vip_request:
 	init_vip_system()
 
 	expose_pool = CreateList("Exposed_Front")
-	risk_pool = CreateList("NearNPC","ShowingOff","NPCArea","Peeing")
+	risk_pool = CreateList("NearNPC","NPCArea","Peeing,SubCondition_Vis_Groin","Watched,SubCondition_Vis_NPC")
 	gear_pool = CreateList("Cosplay_m_cosplay_general_genital_anal_plug,SubCondition_Vis_Groin")
 	pose_pool = CreateList("Crouching","Action_PeeKaikyaku","Action_IBalance","Action_Dogeza","Action_OnaniNormal","Action_KaikyakuFella")
 	area_pool = CreateList("Residence")
 	face_pool = CreateList("SubCondition_Face_Lewd","SubCondition_Face_Orgasm","AdultToy_EyeMask,SubCondition_Vis_Face,SubCondition_Vis_High")
-	cosplayset_pool = CreateList("SubCondition_Set_Succubus","SubCondition_Set_TacticalMaid")# "SubCondition_Set_AdultSweater","SubCondition_Set_Jumpsuit"
-	conflicting_pool = CreateList("") #IsDayTime, InOpenToilet and other conflicts added later in Part logic # HACK: "Futanari" removed from list
+	cosplayset_pool = CreateList("SubCondition_Set_Succubus","SubCondition_Set_TacticalMaid")
+	#conflicting_pool = CreateList("Futanari")
 
-	if _state.Futanari
+	cosplaySetPart = null
+	cosplaySetLocked = false
+	if _settings.vip_request_cosplaySet>0 && _save.vip_cosplaySet_lock != null && _save.vip_cosplaySet_lock != "" && _save.vip_cosplaySet_lock != "null" && _save.vip_cosplaySet_remaining > 0
+		cosplaySetLocked = true
+		cosplaySetPart = _save.vip_cosplaySet_lock
+
+	if _state.Futanari && _settings.useFuta
 		#risk_pool.Insert("Bukkake") #doesnt work?
 		gear_pool.Insert("AdultToy_PistonFuta,(SubCondition_Vis_Groin,SubCondition_Vis_High)")
 		pose_pool.Insert("Action_OnaniSikoru")
@@ -455,20 +504,22 @@ generate_vip_request:
 		gear_pool.Insert("SubCondition_Shibari,(SubCondition_Vis_Breast,SubCondition_Vis_Groin)")
 		pose_pool.Insert("Action_PeeDog","Action_GanimataKoshiHeko","Action_Haigure","Action_WakimiseCrouch")
 	if _state.Rank > 4 #Flasher
-		expose_pool.Insert("(Exposed_All,SubCondition_Vis_Naked)")
+		expose_pool.Insert("[CoatDropped,Exposed_All]")
 		pose_pool.Insert("SubCondition_Action_SwitchP")
 		gear_pool.Insert("AdultToy_PistonPussy,(SubCondition_Vis_Groin,SubCondition_Vis_High)","AdultToy_PistonAnal,(SubCondition_Vis_Groin,SubCondition_Vis_High)")
 	if _state.Rank > 5 #Flash Fiend
-		risk_pool.Insert("!Skill_Slow,!Skill_TimeStop")
+		risk_pool.Insert("!Skill_Slow")
 		face_pool.Insert("SubCondition_Face_Kink")
 	if _state.Rank > 6 #Apex Flasher
 		face_pool.Insert("SubCondition_Exposed_Face")
 		pose_pool.Insert("TimedHandcuffs,HandcuffsBack","TimedHandcuffs,HandcuffsObject","Dashing")
-		risk_pool.Insert("Stamina<0.1","Detection>1","SubCondition_Risk_Panting") # These conditions have no localised strings
+		risk_pool.Insert("Detection>1")
+		# "SubCondition_Set_AdultSweater","SubCondition_Set_Jumpsuit"
+		 #IsDayTime
 
 	# Hard Mode!
 	risk_poolHard1 = CreateList("SubCondition_Vis_NPC","Detection>1","Orgasm","NearNPC","SubCondition_Risk_Panting")
-	risk_poolHard2 = CreateList("ShowingOff","Peeing","!Skill_Slow,!Skill_TimeStop")
+	risk_poolHard2 = CreateList("ShowingOff,SubCondition_Vis_NPC","Peeing,SubCondition_Vis_Groin","!Skill_Slow,!Skill_TimeStop")
 	if _settings.vip_requestHardMode && _state.Rank > 6
 		cosplayset_pool = CreateList("SubCondition_Set_Cowgirl","SubCondition_Set_Bunny","SubCondition_Set_Pony","SubCondition_Set_Sister","SubCondition_Set_WildBeast","SubCondition_Set_Guard")
 		pose_pool = CreateList("Dashing","HandcuffsBack","HandcuffsObject","TimedHandcuffs,HandcuffsBack","TimedHandcuffs,HandcuffsObject","SubCondition_Action_SwitchV","SubCondition_Action_SwitchP","Action_UseDildoWallPussy1","Action_UseDildoWallAnal1","Action_UseDildoWallFella1","Action_UseDildoFloorPussy1","Action_UseDildoFloorAnal1")
@@ -481,50 +532,58 @@ generate_vip_request:
 	if _state != null && _state.Position != null
 		current_area = _state.Position.stage
 
-	if Random() > _settings.vip_requestAreaChance && current_area != "Apart"
-		selected_area = current_area
+	if _settings.vip_requestAreaChance > 0
+		if Random() > _settings.vip_requestAreaChance && current_area != "Apart"
+			selected_area = current_area
+		else
+			#area_pool = CreateList("Residence","Park","StationFront","ShoppingMall")
+			area_idx = RandomInt(0, area_pool.Count())
+			selected_area = area_pool[area_idx]
+
+		if selected_area == null || selected_area == "" || selected_area == "null" || _state.Rank < GetStageRankLimit(selected_area)
+			selected_area = "Residence"
+
+		r = Random()
+		if r < _settings.vip_requestAreaChance
+			other_areas = CreateList()
+			i = 0
+			while i < area_pool.Count()
+				a = area_pool[i]
+				if a != selected_area
+					other_areas.Insert(a)
+				i += 1
+
+			if other_areas.Count() > 0
+				idx = RandomInt(0, other_areas.Count())
+				selected_area = other_areas[idx]
 	else
-		#area_pool = CreateList("Residence","Park","StationFront","ShoppingMall")
-		area_idx = RandomInt(0, area_pool.Count())
-		selected_area = area_pool[area_idx]
-
-	if selected_area == null || selected_area == "" || selected_area == "null" || _state.Rank < GetStageRankLimit(selected_area)
-		selected_area = "Residence"
-
-	r = Random()
-	if r < _settings.vip_requestAreaChance
-		other_areas = CreateList()
-		i = 0
-		while i < area_pool.Count()
-			a = area_pool[i]
-			if a != selected_area
-				other_areas.Insert(a)
-			i += 1
-
-		if other_areas.Count() > 0
-			idx = RandomInt(0, other_areas.Count())
-			selected_area = other_areas[idx]
+		selected_area = null
 
 	#Log("FC.VIP: Current area = " + current_area)
 	#Log("FC.VIP: Selected area = " + selected_area)
 
 	is_same_area = false
-	if current_area != null && selected_area == current_area
+	if current_area != null && selected_area == current_area && _settings.vip_requestAreaChance > 0
 		is_same_area = true
 
 	selected_area_text = get_area_text(area=selected_area)
 
-	if is_same_area
+	if is_same_area && _settings.vip_requestAreaChance > 0
 		selected_area_text = selected_area_text
+	else 
+		selected_area_text = ""
 
 	cond = null
 	if expose_pool != null && expose_pool.Count() > 0
 		idx = RandomInt(0, expose_pool.Count())
 		cond = expose_pool[idx]
-		if _settings.vip_requestHardMode
-
+		#if _settings.vip_requestHardMode
 
 	#Log("FC.VIP: Expose condition = " + cond)
+
+	## Impossible Combination Cleanup pre-pick
+	if cosplaySetLocked && cond == "[CoatDropped,Exposed_All]"
+		cond = "SubCondition_Exposed_Any" # naked contradicts wearing a cosplay set. Use SubCondition_Exposed_Any from ConditionRewards as a 'wildcard' flexible fallback. 
 
 	if cond != null && cond != "" && cond != "null"
 		parts.Insert(cond)
@@ -532,6 +591,8 @@ generate_vip_request:
 	if parts.Count() <= 0
 		parts.Insert("Exposed_Front")
 
+	if cosplaySetLocked
+		parts.Insert(cosplaySetPart) 
 
 	r = Random(0,_state.Rank)
 	if r > 6
@@ -550,31 +611,35 @@ generate_vip_request:
 			risk_poolHard1.Insert("(InLight,IsDayTime)")
 
 	category_pool = CreateList("Risk","Gear","Pose","Face","Conflicting")
-	if _settings.vip_requestAllowSets && _state.Rank > 2
-		category_pool.Insert("CosplaySet")
+
+	## CosplaySet dice roll
+	if _settings.vip_request_cosplaySet>0
+		roll_cs = Round( Random(_settings.vip_request_cosplaySet) )
+		if roll_cs < _settings.vip_request_cosplaySet && _state.Rank > 2 && !cosplaySetLocked
+			category_pool.Insert("CosplaySet")
 
 	extra_picks = 0
 	pickedPose = false
 	pickedRisk = 0
 	pickedRiskHard1=false
 	pickedRiskHard2=false
-	pickedCosplaySet = false
+	_save.pickedCosplaySet = cosplaySetLocked
 	pickedConflicting = false
 	pickedGear = false
 	pickedFace = false
+	pickedCosplay = false
+	pickedEcstasy = false
+	pickedMovement = false
 	while extra_picks < extra_count
 		if category_pool.Count() == 0
 			extra_picks = extra_count
 		else
 			cat_idx = RandomInt(0, category_pool.Count())
 			cat_name = category_pool[cat_idx]
-
-			#Log("FC.VIP: Category = " + cat_name)
-
 			category_pool.Remove(index=cat_idx)
-
+			#Log("FC.VIP: Category = " + cat_name)
 			pool = null
-			if cat_name == "Risk" && pickedRisk<=1
+			if cat_name == "Risk" && pickedRisk<1
 				if _settings.vip_requestHardMode && !pickedRiskHard1
 					pool=risk_poolHard1
 					pickedRiskHard1=true
@@ -586,30 +651,32 @@ generate_vip_request:
 						risk_pool.Insert("Sitting")
 					pool = risk_pool
 				pickedRisk +=1
-			elseif cat_name == "Pose" && !pickedPose
+			elseif cat_name == "Pose" && !pickedPose && !pickedMovement
+				pickedMovement = true
 				pickedPose = true
 				pool = pose_pool
 				if selected_area == "Residence" || selected_area == "Mansion" 
 					pool.Insert("Action_Pinpon")
 				if selected_area == "Residence" || selected_area == "StationFront"  || selected_area == "Park"
 					pool.Insert("Action_UseBuyMachine") #note: BuyMachine in park conflicts with InOpenToilet, so it is omitted
-			elseif cat_name == "CosplaySet" && !pickedCosplaySet && _state.Rank > 2
+			elseif !pickedCosplay && cat_name == "CosplaySet" && !_save.pickedCosplaySet && _state.Rank > 2
 				pool = cosplayset_pool
-				pickedCosplaySet = true
-			elseif cat_name == "Face"
-				pool = face_pool
-				pickedFace = true
-			elseif cat_name == "Conflicting" && !pickedConflicting 
-				pool = conflicting_pool
-				pickedConflicting = true
-				if selected_area == "Park"
-					pool.Insert("InOpenToilet")
-			else
-				if !pickedFace
-					pool = face_pool
-					pickedFace = true
-				else
-					pool = gear_pool # we allow multiple gear as fallback, but prefer other categories first
+				pickedCosplay = true
+				_save.pickedCosplaySet = true
+			# elseif cat_name == "Conflicting" && !pickedConflicting 
+			# 	pool = conflicting_pool
+			# 	pickedConflicting = true
+			# 	if selected_area == "Park"
+			# 		pool.Insert("InOpenToilet")
+			# elseif cat_name == "Face" && !pickedFace
+			# 	pool = face_pool
+			# 	pickedFace = true
+			# else
+			# 	if !pickedFace
+			# 		pool = face_pool
+			# 		pickedFace = true
+			# 	else
+			# 		pool = gear_pool # we allow multiple gear as fallback, but prefer other categories first
 
 			cond = null
 			if pool != null
@@ -622,10 +689,21 @@ generate_vip_request:
 			if cond != null && cond != "" && cond != "null"
 				parts.Insert(cond)
 				extra_picks = extra_picks + 1
+				if cat_name == "CosplaySet"
+					cosplaySetPart = cond
 
-	#Log("FC.VIP: === VIP DEBUG START ===")
-	#Log("FC.VIP: Condition count = " + parts.Count())
-
+	# DEV TEST SPECIFIC REQUEST
+	# parts = null
+	# parts = CreateList()
+	# parts.Insert("Watched,SubCondition_Vis_NPC")
+	# parts.Insert("ShowingOff,SubCondition_Vis_NPC")
+	# parts.Insert("TimedHandcuffs,HandcuffsObject")
+	# parts.Insert("TimedHandcuffs,HandcuffsBack")
+	# parts.Insert("SubCondition_Risk_Panting")
+	# parts.Insert("Detection>1")
+	# parts.Insert("Futanari")
+	
+	# Log("FC.VIP: Condition count = " + parts.Count())
 	i = 0
 	while i < parts.Count()
 		part = parts[i]
@@ -638,8 +716,6 @@ generate_vip_request:
 		else
 			#Log("FC.VIP: Condition[" + i + "] = " + part)
 		i += 1
-
-	#Log("FC.VIP: === VIP DEBUG END ===")
 
 	valid_parts = CreateList()
 	i = 0
@@ -656,21 +732,27 @@ generate_vip_request:
 	part_count = valid_parts.Count()
 
 	if part_count <= 1
-		reward = vip_requestScore * _settings.vip_requestPartMultiplier
+		reward = _settings.vip_requestScore * _settings.vip_requestPartMultiplier
 	elseif part_count == 2
-		reward = vip_requestScore * (_settings.vip_requestPartMultiplier**2)
+		reward = _settings.vip_requestScore * (_settings.vip_requestPartMultiplier**2)
 	elseif part_count == 3
-		reward = vip_requestScore * (_settings.vip_requestPartMultiplier**3)
+		reward = _settings.vip_requestScore * (_settings.vip_requestPartMultiplier**3)
 	else
-		reward = vip_requestScore * (_settings.vip_requestPartMultiplier**4) 
+		reward = _settings.vip_requestScore  * (_settings.vip_requestPartMultiplier**4) 
 
 	readable_text = ""
+	
+	Log("FC.VIP : valid_parts[0] " + valid_parts[0])
+	Log("FC.VIP :part_count " + part_count)
+	Log("FC.VIP : parts dump " + parts)
+	DumpVariable(parts, 4)
+
 
 	i = 0
 	while i < valid_parts.Count()
 		part = valid_parts[i]
 
-		if part == "HandcuffsBack" || part == "HandcuffsObject" || part == "ShowingOff" 
+		if part == "HandcuffsBack" || part == "HandcuffsObject" || part == "ShowingOff,SubCondition_Vis_NPC" 
 			reward = reward + 100
 		elseif part == "NearNPC" || part == "(InLight,IsDayTime)" || part == "VibrationHigh" || part == "AdultToy_EyeMask,SubCondition_Vis_Face,SubCondition_Vis_High"
 			reward = reward + 50
@@ -690,7 +772,6 @@ generate_vip_request:
 			reward = reward + 50
 		elseif Find("Vibration", part) >= 0
 			reward = reward + 25
-
 
 		part_text = get_vip_part_text(part=part)
 
@@ -738,13 +819,24 @@ generate_vip_request:
 	#Log("FC.VIP: Final text = " + readable_text)
 	#Log("FC.VIP: Final reward = " + reward)
 
+	vip_string = CleanCondition(vip_string)
 	vipCondObj = CreateCondition(vip_string)
 	_save.vip_request = vip_string
 	_save.vip_request_text = readable_text
-	_save.vip_request_reward = Min( _settings.vip_requestScore*(1+_state.Rank),  Ceil(reward * vipRewardScale) )
+	_save.vip_request_reward = Min( _settings.vip_requestScore*(1+_state.Rank),  Ceil(reward * _settings.vipRewardScale) )
 	_save.vip_request_active = true
 	_save.vip_request_area = selected_area
 	_save.vip_request_area_text = selected_area_text
+
+	# _save.vip_cosplaySet = ""
+	# if cosplaySetPart != null && !cosplaySetLocked
+	# 	_save.vip_cosplaySet = cosplaySetPart
+
+	if cosplaySetLocked
+		_save.vip_cosplaySet_remaining = _save.vip_cosplaySet_remaining - 1
+		if _save.vip_cosplaySet_remaining <= 0
+			_save.vip_cosplaySet_lock = ""
+
 	_result = vip_string
 
 
@@ -826,15 +918,14 @@ vip_check_current:
 		_result = false
 		return
 
-	## There is a strange bug with the condition. I hope this helps 
-	if vipCondObj.Check() == false 
-		vipCondObj = CreateCondition(vipcond)
-
 	if vipCondObj == null
-		#Log("FC.VIP: CreateCondition failed: " + vipcond)
+		Log("FC.VIP: CreateCondition failed: " + vipcond)
 		clear_vip_request()
 		_result = false
 		return
+
+	if vipCondObj.Check() == false 
+		vipCondObj = CreateCondition(vipcond)
 
 	ok = vipCondObj.Check()
 	#Log("FC.VIP: vipCondObj.Check() = " + ok)
@@ -855,7 +946,6 @@ vip_check_current:
 
 	_result = ok && area_ok
 
-
 # -----------------------------------------
 # 应用VIP结果
 # -----------------------------------------
@@ -864,28 +954,43 @@ apply_vip_current_result:
 		Tx = Global("FC.Tx")
 
 	ok = vip_check_current() && conVisible.Check()
-	cVis = Min(1, ConditionVisibility(_save.vip_request) * 1.5 )
+	cVis=1
+	# If request requires 'naked', use 'any' visibility check
+	if Find("Exposed_All", _save.vip_request) >= 0
+		cVis = Min(1, ConditionVisibility("Exposed_Any") )
+	else
+		cVis = Min(1, ConditionVisibility(_save.vip_request) )
 	# #Log("FC.VIP: > VIP cVis : " + cVis)
 
-	if ok && cVis > 0.5
+	if ok && cVis > vipConVisRequired
 		mp_focus.SetVisible(false)
 		reward = _save.vip_request_reward
 		if reward == null
-			reward = vip_requestScore * vipRewardScale
+			reward = _settings.vip_requestScore * _settings.vipRewardScale
 
 		arisk = (_state.Detection+_state.RpBonus)/2
-		if useAbstractRisk
+		if _settings.useAbstractRisk
 			reward *= arisk
 
-		scoreVis = Max(0.5, cVis)
+		scoreVis = Min(0.5, cVis)
 		reward *= scoreVis
 
-		fans_hype += scoreVis/vip_requestScore*_settings.fans_bumpScale
-		if useAbstractRisk
-			fans_hype*=arisk
+		# TDOD - seems malfunctioning, check later!
+		#reward += scoreVis/_settings.vip_requestScore * _settings.fans_bumpScale
+		#if _settings.useAbstractRisk
+		#	fans_hype*=arisk
 
 		#Log("FC.VIP: Request COMPLETE! Final RP: " + reward  +", Visibility: " + cVis)
 		AddCurrentEarnRP( Ceil(reward) )
+
+		if _settings.vip_request_cosplaySet != null && _settings.vip_request_cosplaySet != "" && _settings.vip_request_cosplaySet != "null" && cosplaySetPart!=null && _save.vip_cosplaySet_remaining>0
+			_save.vip_cosplaySet_lock = cosplaySetPart
+			_save.vip_cosplaySet_remaining = Random( Ceil(_settings.vip_request_cosplay_max/2), _settings.vip_request_cosplay_max)
+		else
+			_save.vip_cosplaySet_lock=""
+			cosplaySetPart=""
+			_save.vip_cosplaySet_remaining=0
+
 		clear_vip_request()
 		_result = true
 	else

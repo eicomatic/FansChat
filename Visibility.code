@@ -1,7 +1,7 @@
 ### Eicosa Original
 
-npcVisThreshold=0.85
-npcVisDistance=4
+npcFocusThreshold=0.5
+npcVisDistance=8
 
 fovRadians = 1.22 # 1.22=70 degrees
 halfFov = fovRadians / 2
@@ -9,8 +9,9 @@ cosCenter = 1.0 # cos(0°)
 cosEdge   = Cos(halfFov) 
 
 updateViewCurrent:
-	# Log("FC.Common : updateViewCurrent")
+	# Log("FC.Visibility : updateViewCurrent")
 	facing = ManakaDotCamera() * -1
+	viewCurrent.facing = facing # raw, unclamped: +1 = facing straight at camera, 0 = side-on, -1 = facing straight away. Use this for any "which way is she turned" test - viewCurrent.front is a clamped focus rating and can never be negative.
 
 	focusFront = Max(0,facing)
 	if focusFront > viewThresholdFront
@@ -28,18 +29,18 @@ updateViewCurrent:
 		c=a/b
 
 		viewCurrent.front=c
-		# Log("FC.Common : viewCurrent.face " + c)
+		# Log("FC.Visibility : viewCurrent.front " + c)
 	else
 		viewCurrent.front = 0
 
 	focusSide = 1-Abs(facing)
 	if focusSide > viewThresholdSide
-		viewCurrent.side = Max(focusSide, 1-Abs(facing))
+		viewCurrent.side = focusSide
 	else
 		viewCurrent.side = -1
 
 	focusFace = InFocus_Head()
-	if focusFace > viewThresholdFace && facing > 0
+	if focusFace > viewThresholdFace && facing > 0 # Requires a wider arc than viewThresholdFront, so we use raw facing value.
 		v=focusFace
 		inMin=viewThresholdFace
 		inMax=1.0
@@ -53,10 +54,10 @@ updateViewCurrent:
 		b=(inMax-inMin)+outMin
 		c=a/b
 
-		zoom = 1-CameraDistanceNormalized( _state.CameraTarget.Face )
-		zoomMod = (0.5+zoom)
-		c *= zoomMod
-		# Log("FC.Common : viewCurrent.face " + c)
+		# zoom = 1-CameraDistanceNormalized( _state.CameraTarget.Face )
+		# zoomMod = (0.5+zoom)
+		# c *= zoomMod
+		#Log("FC.Visibility : viewCurrent.face " + c)
 		viewCurrent.face=c
 	else
 		viewCurrent.face=0
@@ -79,7 +80,7 @@ updateViewCurrent:
 		zoom = 1-CameraDistanceNormalized( _state.CameraTarget.Body )
 		zoomMod = (0.5+zoom)
 		c *= zoomMod
-		# Log("FC.Common : viewCurrent.body " + c)
+		# Log("FC.Visibility : viewCurrent.body " + c)
 		viewCurrent.body=c
 	else
 		viewCurrent.body=0
@@ -102,7 +103,7 @@ updateViewCurrent:
 		zoom = 1-CameraDistanceNormalized( _state.CameraTarget.Crotch )
 		zoomMod = (0.5+zoom)
 		c *= zoomMod
-		# Log("FC.Common : viewCurrent.crotch " + c)
+		# Log("FC.Visibility : viewCurrent.crotch " + c)
 		viewCurrent.crotch=c
 	else
 		viewCurrent.crotch=0
@@ -133,23 +134,18 @@ CameraDistanceNormalized: #targetPos
 
 	_result = c
 
-
 ManakaDir:
 	manq = Quaternion(_state.Position.rx, _state.Position.ry,_state.Position.rz,_state.Position.rw)
 	manv = Vector(0, 0, 1)
-	#Log("FC.Common : manDir ")
+	#Log("FC.Visibility : manDir ")
 	_result = Vector3Rotate(manq,manv)
 
 CameraDir:
 	camq = Quaternion(_state.Camera.rx, _state.Camera.ry,_state.Camera.rz,_state.Camera.rw)
 	camv = Vector(0, 0, 1)
 	camDir = Vector3Rotate(camq,camv)	
-	#Log("FC.Common : camDir ")
+	#Log("FC.Visibility : camDir ")
 	_result = camDir
-
-# InFocus_Npc: # npc
-
-# 	_result=focus
 
 InFocus_Head:
 	camPos = Vector(_state.Camera.x, _state.Camera.y, _state.Camera.z)
@@ -164,7 +160,7 @@ InFocus_Head:
 	focus=Max(0,dot)
 
 	# focus = dot / dist	
-	#Log("FC.Common : InFocus_Face : " + focus)
+	#Log("FC.Visibility : InFocus_Face : " + focus)
 	_result=focus
 
 InFocus_Body:
@@ -180,7 +176,7 @@ InFocus_Body:
 	focus=Max(0,dot)
 
 	# focus = dot / dist	
-	#Log("FC.Common : InFocus_Body : " + focus)
+	#Log("FC.Visibility : InFocus_Body : " + focus)
 	_result=focus
 
 InFocus_Crotch:
@@ -195,26 +191,26 @@ InFocus_Crotch:
 	dot = Vector3Dot(dirToCrotch, camDir)
 	focus=Max(0,dot)
 
-	#Log("FC.Common : InFocus_Crotch : " + focus)
+	#Log("FC.Visibility : InFocus_Crotch : " + focus)
 	_result=focus
 
 ManakaDotCamera:
 	# Manaka's direction
 	manq = Quaternion(_state.Position.rx, _state.Position.ry,_state.Position.rz,_state.Position.rw)
 	manv = Vector(0, 0, 1)
-	#Log("FC.Common : manDir ")
+	#Log("FC.Visibility : manDir ")
 	manDir =  Vector3Rotate(manq,manv)
 	##DumpVariable( manDir, 4)
 
 	# Cameras's direction
 	camq = Quaternion(_state.Camera.rx, _state.Camera.ry,_state.Camera.rz,_state.Camera.rw)
 	camv = Vector(0, 0, 1)
-	#Log("FC.Common : camDir ")
+	#Log("FC.Visibility : camDir ")
 	camDir = Vector3Rotate(camq,camv)
 	##DumpVariable( camDir, 4)
 
 	vdot = Vector3Dot(manDir, camDir)
-	#Log("FC.Common : Manaka facing camera : " + vdot)
+	#Log("FC.Visibility : Manaka facing camera : " + vdot)
 	_result = vdot
 
 NpcDotCamera: #npc [, camera]
@@ -228,21 +224,24 @@ NpcDotCamera: #npc [, camera]
 	# NPC's direction
 	npcq = Quaternion(npc.Position.rx, npc.Position.ry,npc.Position.rz,npc.Position.rw)
 	npcv = Vector(0, 0, 1)
-	#Log("FC.Common : npcDir ")
-	npcDir =  Vector3Rotate(npcq,npcv)
+	#Log("FC.Visibility : npcDir ")
+	npcDir =  Normalize(Vector3Rotate(npcq,npcv))
 	##DumpVariable( npcDir, 4)
 
 	# Cameras's direction
 	camq = Quaternion(cam.rx, cam.ry,cam.rz,cam.rw)
 	camv = Vector(0, 0, 1)
-	#Log("FC.Common : camDir ")
-	camDir = Vector3Rotate(camq,camv)
+	#Log("FC.Visibility : camDir ")
+	camDir = Normalize(Vector3Rotate(camq,camv))
 	##DumpVariable( camDir, 4)
 
 	vdot = Vector3Dot(npcDir, camDir)
-	#Log("FC.Common : NPC facing camera : " + vdot)
+	#Log("FC.Visibility : NPC facing camera : " + vdot)
 	_result = vdot
 
+# InFocus_Npc: # npc
+## Requires that NPC is looking directly at Manaka, a design compromise to ensure the NPC has correct line of sight without needing an extra DLL.
+## Also gives us a performant early-exit when searching through 50+ npc
 InFocus_NPC: #npc [, camera]
 	if npc == null
 		npc = _args[0]
@@ -251,41 +250,50 @@ InFocus_NPC: #npc [, camera]
 	if cam == null
 		cam = _state.Camera
 
-	focus = 0.0
+	## Both an early exit and guarantee that the 
+	if !npc.SeesPlayer ## early exit
+		return 0
+
+	focus = 0
 	camPos = Vector(cam.x, cam.y, cam.z)
-	focusPos = Vector(npc.Position.x, npc.Position.y, npc.Position.z)
+	focusPos = Vector(npc.Position.x, npc.Position.y+1.5, npc.Position.z) #offset Y for npc height
 	dirToNpc = Normalize(Vector3Sub(focusPos,camPos))
 	dist = Vector3Distance(camPos,focusPos)
 
-	if !npc.SeesPlayer && dist > npcVisDistance
-		# Log("FC.Common : InFocus_NPC :  NPC looking away or outside of range : "+ npc.ID+" "+npc.SeesPlayer+" "+dist )
+	if !_state.NearNPC && (!npc.SeesPlayer || dist > npcVisDistance)
+		#Log("FC.Visibility : InFocus_NPC :  NPC looking away or outside of range : "+ npc.ID+" "+npc.SeesPlayer+" "+dist )
 		focus = 0
-		_result = focus
-		return
 	else
 		camq = Quaternion(cam.rx, cam.ry,cam.rz,cam.rw)
 		camv = Vector(0, 0, 1)
-		camDir = Vector3Rotate(camq,camv)
+		camDir = Normalize(Vector3Rotate(camq,camv))
 
 		dot = Vector3Dot(dirToNpc, camDir)
 		focus = Max(0,dot)
-		# Log("FC.Common : InFocus_NPC : focus "+ npc.ID+" "+ focus)
+		#Log("FC.Visibility : InFocus_NPC : focus "+ npc.ID+" "+ focus)
 
-		if focus < npcVisThreshold
+		# Check if npc is between Manaka and the camera, bump up focus if so
+		if focus > 0.25
+			manPos=Vector(_state.Position.x,_state.Position.y+1.5,_state.Position.z) #offset Y for manaka height
+			btwn = is_between(Copy(manPos), Copy(camPos), Copy(focusPos), 0.5)
+			if btwn
+				Log("FC.Visibility : is_between : " + btwn)
+				focus += 0.5
+
+		# additional distance attenuation factor minimise geometry cheating or photo-sniping
+		focus *= 1-Min(1,dist/npcVisDistance)
+		
+		# disqualify npcs at edge of frame, too far, etc
+		if focus < npcFocusThreshold
 			focus = 0
-		else
-			# Log("FC.Common : InFocus_NPC :  Visible! : "+ npc.ID+" "+npc.SeesPlayer+" "+dist )
-			focus = Max(1,dist/npcVisDistance)
 
-		manPos=Vector(_state.Position.x,_state.Position.y,_state.Position.z)
-		Log("FC.Common : is_between : " + is_between(Copy(manPos), Copy(camPos), Copy(focusPos), 0.1))
-
-		Log("FC.Common : InFocus_NPC : "+npc.ID+" "+  focus)
+		# 	# Log("FC.Visibility : InFocus_NPC :  Visible! : "+ npc.ID+" "+npc.SeesPlayer+" "+dist )
+		#Log("FC.Visibility : InFocus_NPC : "+npc.ID+" "+  focus)
+	focus = Min(1,Max(0,focus))
 	_result=focus
 
 
 is_between: #a=Vector3, b=Vector3, point=Vector3, tolerance=float = 0.01
-
 	# Check if 'point' lies between Vector3 positions 'a' and 'b'.
 	# Uses the parametric approach: project 'point' onto the line AB,
 	# then check if the parameter t is in [0, 1] and the point is close enough.
@@ -295,42 +303,37 @@ is_between: #a=Vector3, b=Vector3, point=Vector3, tolerance=float = 0.01
 	tolerance = _args[3]
 	dist_sq = -1
 	outputReady=false
-	thread = CreateThread("betweenMath")
+	out=true
 
-	betweenMath:
-		# Direction vector AB
-		ab_x = b.x - a.x
-		ab_y = b.y - a.y
-		ab_z = b.z - a.z
+	# Direction vector AB
+	ab_x = b.x - a.x
+	ab_y = b.y - a.y
+	ab_z = b.z - a.z
 
-		# Vector from A to Point
-		ap_x = point.x - a.x
-		ap_y = point.y - a.y
-		ap_z = point.z - a.z
+	# Vector from A to Point
+	ap_x = point.x - a.x
+	ap_y = point.y - a.y
+	ap_z = point.z - a.z
 
-		# Dot products
-		ab_dot_ab = ab_x**2 + ab_y**2 + ab_z**2          # Squared length of AB
-		ap_dot_ab = ap_x * ab_x + ap_y * ab_y + ap_z * ab_z  # Projection of AP onto AB
+	# Dot products
+	ab_dot_ab = ab_x**2 + ab_y**2 + ab_z**2          # Squared length of AB
+	ap_dot_ab = ap_x * ab_x + ap_y * ab_y + ap_z * ab_z  # Projection of AP onto AB
 
-		# Avoid division by zero (a and b are the same point)
-		if ab_dot_ab == 0
-			dist_sq = -10
-			outputReady=true
-			_result=false
-			Log("FC.Common : is_between exit - (a and b are the same point)")
-			_this.Goto("WaitForOutput")
+	# Avoid division by zero (a and b are the same point)
+	if ab_dot_ab == 0
+		dist_sq = -10
+		out=false
+		ab_dot_ab = 1 # out is already false; keeps the divide below safe
 
-		# t is where the point projects onto the line (0 = at A, 1 = at B)
-		t = ap_dot_ab / ab_dot_ab
+	# t is where the point projects onto the line (0 = at A, 1 = at B)
+	t = ap_dot_ab / ab_dot_ab
 
-		# t must be in [0, 1] to be between A and B
-		if (0.0 <= t) || (t >= 1.0)
-			dist_sq = -20
-			outputReady=true
-			_result=false
-			Log("FC.Common : is_between exit - Point is not between A and B")
-			_this.Goto("WaitForOutput")
+	# t must be in [0, 1] to be between A and B
+	if (t < 0.0) || (t > 1.0)
+		dist_sq = -20
+		out=false
 
+	if out
 		# Find the closest point on the segment to our point
 		closest_x = a.x + t * ab_x
 		closest_y = a.y + t * ab_y
@@ -338,26 +341,11 @@ is_between: #a=Vector3, b=Vector3, point=Vector3, tolerance=float = 0.01
 
 		# Check if the point is close enough to the segment (within tolerance)
 		dist_sq = (point.x - closest_x)**2 + (point.y - closest_y)**2 + (point.z - closest_z)**2
-		outputReady=true
-		Log("FC.Common : is_between succesful : " + dist_sq)
+		#Log("FC.Visibility : is_between : the point is close enough to the segment (within tolerance) : " + dist_sq)
+		if dist_sq <= tolerance**2
+			out=true
+		else 
+			out=false
 
-		WaitForOutput:
-			thread.Goto("Output")
+	_result = out
 
-		Output:
-			if !outputReady
-				Log("FC.Common : betweenMath Output !outputReady" + _result)
-				thread.Goto("WaitForOutput")
-
-			if dist_sq < 0 # betweenMath has not provided result yet, or there was error
-				if dist_sq > -10 # result not ready
-					thread.Goto("WaitForOutput")
-				else # other error
-					_result=false
-
-			if dist_sq <= tolerance**2
-				_result=true
-			else 
-				_result=false
-
-	_result = thread.Output()

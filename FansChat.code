@@ -1,7 +1,6 @@
 ### FansChat MOD
 
 # Localization
-# 
 Tx = CreateList()
 Global("FC.Tx", Tx)
 
@@ -16,17 +15,21 @@ viewThresholdFace = 0.8
 viewThresholdBody = 0.5
 viewThresholdCrotch = 0.8
 viewThresholds = CreateList(front=viewThresholdFront, face=viewThresholdFace, body=viewThresholdBody, crotch=viewThresholdCrotch, side=viewThresholdSide)
-viewCurrent = CreateList(front=-1.0, face=-1.0, body=-1.0, crotch=-1.0, side=-1.0)
+viewCurrent = CreateList(front=-1.0, face=-1.0, facing=-1.0, body=-1.0, crotch=-1.0, side=-1.0)
 anon = 0
-chatOpenAlready = False
+chatOpenAlready = false
 photoCool = _settings.photoCooldown
 debugTimer = 0
 anonGaugeTimer=0
 mainTimer = 0
 secondsTimer = 0
-mainLoopPeriod = 0.1 # frequency for main loop to do periodic checks.
+mainLoopPeriod = 0.1 # update X times per second
 fans_hypeTarget = 200+_state.Rank # every x hype, number of fans increases!
 fans_hype = 0
+fans_tier1 = 100
+fans_tier2 = 1000
+fans_tier3 = 10000
+fans_tier4 = 100000
 mp_cam = CreateMissionPanel()
 mp_hype = CreateMissionPanel()
 mp_anon = CreateMissionPanel()
@@ -34,6 +37,12 @@ mp_anon.SetText("Anonymity : ")
 mp_anon.SetVisible(false)
 mp_anon.SetGaugeVisible(true)
 mp_anon.SetGaugeProgress(0)
+key1 = 	CreateInput("<Keyboard>/"+_settings.key1)
+areaSizeInit=1
+areaSizeUpMult=1.2
+areaSizeUpAdd=0.5
+areaSizeMax=8
+#hud = CreateThread("fc_hud")
 
 # 常量
 # Data
@@ -48,14 +57,18 @@ sndCamera=CreateAudio("snd/theplax__camera-beep-and-click.wav")
 if _save.fans==null
 	_save.fans = 10
 
+# debug and dev
+debugInput = CreateInput("<Keyboard>/p")
+npcFocus=0
+
 # -----------------------------------------
 # 文本函数
 # -----------------------------------------
 get_fanschat_risky_message_list:
-	_result = CreateList(Tx.FansChat_LowAnonDanger,Tx.FansChat_LowAnonDanger_1,Tx.FansChat_LowAnonDanger_2,Tx.FansChat_LowAnonDanger_3,Tx.FansChat_LowAnonDanger_4,)
+	_result = CreateList(Tx.FansChat_LowAnonDanger_1,Tx.FansChat_LowAnonDanger_2,Tx.FansChat_LowAnonDanger_3,Tx.FansChat_LowAnonDanger_4,Tx.FansChat_LowAnonDanger_5)
 
 get_fanschat_risk_zone_message_list:
-	_result = CreateList(Tx.FansChat_PhotoInRiskZone,Tx.FansChat_PhotoInRiskZone_1,Tx.FansChat_PhotoInRiskZone_2,)
+	_result = CreateList(Tx.FansChat_PhotoInRiskZone_1,Tx.FansChat_PhotoInRiskZone_2,Tx.FansChat_PhotoInRiskZone_3)
 
 get_fanschat_normal_prefix_list:
 	_result = CreateList(Tx.FansChat_NormalPrefix_0,Tx.FansChat_NormalPrefix_1,Tx.FansChat_NormalPrefix_2,Tx.FansChat_NormalPrefix_3,Tx.FansChat_NormalPrefix_4,Tx.FansChat_NormalPrefix_5,)
@@ -77,7 +90,7 @@ loadThread = CreateThread("load")
 
 
 load:
-	Log("FC Loading")
+	Log("FC.Loading")
 	if _save.fans == null
 		_save.fans = 10
 	if Global("FC.fans") == null
@@ -98,21 +111,34 @@ load:
 	mainthread = CreateThread("mainThread")
 
 mainThread:
-	Log("FC mainThread")
+	Log("FC.mainThread")
 	thread = _this
 	chat = CreateMessengerChat("FansChat", iconcolor = Color(1,0,0.5), icontext = "(.)(.)", icontextcolor = Color(1,0.33,0.66))
+	hud = CreateThread("fc_hud")
 
+	# hud_chat = CreateText()
+	# hud_chat.SetSize(20)
+	# hud_chat.SetAnchor(0.2,0.126)
+	# hud_chat.SetAlignment("TopLeft")
+	# hud_chat.SetWidth(830)
+	# hud_chat.SetOutline(width=0.2)
+	# hud_chat.SetFace(dilate=0.3)
+	# hud_chat.SetOutline(color=Color(0.06,0.06,0.06,1),width=0.3)
+	# hud_chat.SetFrontLayer(true)
 
 	area_lastHunting=false
-	area_lastSize=3
-	area_lastSent=CreateArea(type="cylinder", stage=_state.Position.stage, x=_state.Position.x, y=_state.Position.y,z=_state.Position.z,r=area_lastSize,h=99,outline=true,compass=false)
+	area_lastSize=areaSizeInit
+	area_lastSent=CreateArea(type="sphere", stage="Apart", x=999, y=999,z=999,r=area_lastSize,outline=false,compass=false)
 	area_lastSent.SetVisible(true)
 	area_list = CreateList(area_lastSent)
+	area_listColors = CreateList( Color(0.25,0.5,1,1) )
 	zone_risk = CreateZone(area_list)
 	zone_risk.SetVisible(true)
 	colSafe = Color(0.25,0.5,1,1)
 	colRisk = Color(2,0.33,0.66,1)
 	area_lastAlpha = 1
+	zone_lastAlpha = 1
+
 	showAreaSafe()
 
 	debuglooper = CreateListener("debugloop")
@@ -146,30 +172,39 @@ mainThread:
 		if !has_valid_vip_request()
 			mp_vip.SetText(Tx.FansChat_VIP_None)
 			mp_vip.SetRPText("")
-			mp_vip.SetVisible(true)
+			request_text == Tx.VIP_None
+			mp_vip.SetVisible(false)
 			_result = true
 			return
 
 		request_text = get_vip_request_text()
 		mp_vip.SetText(request_text)
 		mp_vip.SetRPText("")
-		mp_vip.SetVisible(true)
+		if request_text == Tx.VIP_None
+			mp_vip.SetVisible(false)
+		else
+			mp_vip.SetVisible(true)
 
 		_result = true
 	
 	thread.Goto("step1")
 
 	step1:
-		galleryRPSum = 0
-		# Log("FC.main: STEP1 before refresh active=" + _save.vip_request_active + " request=" + _save.vip_request)
-		refresh_vip_request()
-		# Log("FC.main: STEP1 after refresh active=" + _save.vip_request_active + " request=" + _save.vip_request)
+		if Global("hunter_chat_thread") == null && _settings.useHunted
+			Global("hunter_chat_thread", CreateThread("hunter_chat_main"))
 
-		init_vip_system()
+		key1 = 	CreateInput("<Keyboard>/"+_settings.key1)
+
+		galleryRPSum = 0
+
+		#init_vip_system()
+		refresh_vip_request()
 		update_vip_mp()
 
 		chat.Add(Tx.FansChat_FansPrefix +_save.fans, "Left", silent=true)
+		hud.Chat_Add(Tx.FansChat_FansPrefix +_save.fans)
 		chat.Add(get_vip_request_text(), "Left", silent=true)
+		hud.Info_Add(get_vip_request_text())
 
 		listener = CreateListener("waitForCooldown")
 
@@ -184,11 +219,11 @@ mainThread:
 				chat.SetButtons()
 
 		waitforbutton:
-			if (chat.Clicked() != null && chat.Clicked() == 0) || photoInput.WasPressed()
+			if (chat.Clicked() != null && chat.Clicked() == 0) || key1.WasPressed() || GetEvent("FC.takeNewPhoto") != null
 				if Find("Apart", _state.Position.stage) >= 0
 					thread.Goto("homeWarning")
 				else
-					thread.Goto("photoNowTake")
+					thread.Goto("photoTake")
 			elseif chat.Clicked() != null && chat.Clicked() == 1
 				thread.Goto("denyRequest")
 
@@ -200,14 +235,15 @@ mainThread:
 		sanitize_vip_request()
 		update_vip_mp()
 		penalty = GetCurrentEarnRP()-100
-		SetCurrentEarnRP = Max(0, penalty)
+		SetCurrentEarnRP( Max(0, penalty))
 		chat.Add("Asked moderators to ban the user: -100 RP.", "Right", silent=true)
 		chat.Add("Some fans were disappointed and left.", "Right", silent=true)
 		_save.fans = Ceil(_save.fans * 0.9)
 		Global("FC.fans", _save.fans)
+		SetEvent("FC.vipDenied")
 		thread.Goto("step1")
 
-	photoNowTake:
+	photoTake:
 		updateGlobals()
 		updateViewCurrent()
 		chat.Clear()
@@ -215,54 +251,58 @@ mainThread:
 		anon=0
 		anonGaugeTimer=0
 
-		if viewCurrent.face>0.25 && viewCurrent.front>0
+		photoInRiskZone = false
+		if zone_risk.Inside() || zone_risk.DistanceToNearest()<0.2
+			photoInRiskZone = true
+
+		if viewCurrent.face>0.25
 			anon=CheckAnonymity(anonTable)
 		else 
 			anon=1
 
 		Global("FC.anonymity", anon)
 		
-		if anon < _settings.anonRefusal
+		if ((anon < _settings.anonRefusal) || (_settings.safety && photoInRiskZone)) &&  _settings.useAnon
 			thread.Goto("refusePhoto")
-			return
 		else	
 			chat.SetButtons()
 			camDir = Vector3Rotate(_state.Camera, Vector(0,0,1)) 
 			camPos = Vector(_state.Camera.x, _state.Camera.y, _state.Camera.z)
 			targetPos = Vector(_state.CameraTarget.Body.x, _state.CameraTarget.Body.y, _state.CameraTarget.Body.z)
 			snapshotobject = CreateSnapshot(position = _state.Camera, direction = camDir, width = 512, height = 512, fov = 60)
-			Log("FC.main: Photo taken with " + anon + " anonymity.")
-			Log("FC.main: Safe anonymity threshold = " + _settings.anonThreshold)
+			# Log("FC.main: Photo taken with " + anon + " anonymity.")
+			# Log("FC.main: Safe anonymity threshold = " + _settings.anonThreshold)
 			
 			lowAnon = false
-			photoInRiskZone = false
 			faceRevealed = false
-			if anon < _settings.anonThreshold #BUG: floating points make it unreliable if the player sets their threshold to the same as their anonymity
+			if anon < _settings.anonThreshold && _settings.useAnon
 				area_lastHunting = true
 				area_lastAlpha = 1
 				lowAnon = true
 				faceRevealed = true
-				Log("FC.main: Low anonymity photo taken, hunter risk increased.")
-			if zone_risk.Inside() || zone_risk.DistanceToNearest()<0.2
+				# Log("FC.main: Low anonymity photo taken, hunter risk increased.")
+			if photoInRiskZone
 				area_lastHunting = true
 				area_lastAlpha = 1
 				lowAnon = true
-				photoInRiskZone = true
-				Log("FC.main: photo taken in a risk zone, hunter risk increased.")
+				# Log("FC.main: photo taken in a risk zone, hunter risk increased.")
 			else
 				area_lastHunting = false
 				area_lastAlpha = 1
 
-			thread.Goto("photoNowSend", sso=snapshotobject, lowAnon=lowAnon, photoInRiskZone=photoInRiskZone, faceRevealed=faceRevealed)
+			thread.Goto("photoSend", sso=snapshotobject, lowAnon=lowAnon, anon=anon, photoInRiskZone=photoInRiskZone, faceRevealed=faceRevealed)
 
-	photoNowSend:
+	photoSend:
 		if lowAnon == null
 			lowAnon = false
 		if photoInRiskZone == null
 			photoInRiskZone = false
-		
+
 		file = sso.Save(hidden = false)
 		sso = null
+		# Toggle keeping all photos on SSD
+		if !_settings.file_keep
+			DeleteSnapshot(file)
 
 		# Flash!
 		if _settings.cam_Flash
@@ -270,14 +310,16 @@ mainThread:
 		sndCamera.Play(0.1)
 
 		# Area!
-		areasUpdate()
+		if photoInRiskZone
+			areasTriggered()
+		areasAppend()
 
 		chat.Add(file, "Right", user="M-chan", silent=true)
 
 		hunterChance = _settings.hunterChance * (1 - anon)
 		hunterLevel = 1
 
-		if viewCurrent.face > 0.2
+		if viewCurrent.face > 0.2 && _settings.useAnon
 			faceRisk = 1.0 - anon
 			headRisk = (viewCurrent.face - 0.5) * 2.0
 		
@@ -309,10 +351,10 @@ mainThread:
 			else
 				hunterLevel = 3
 
-		if lowAnon
-			if anon < 0.08
+		if lowAnon &&  _settings.useAnon
+			if anon < _settings.anonThreshold/2
 				hunterLevel = 3
-			elseif anon < 0.14
+			elseif anon < _settings.anonThreshold
 				hunterLevel = Max(hunterLevel, 2)
 			else
 				hunterLevel = Max(hunterLevel, 1)
@@ -326,10 +368,8 @@ mainThread:
 			maxReplies = RandomInt(2, 4)
 
 		replyChatData = CreateList()
-
 		i = 0
 		while i < maxReplies
-
 			vipChance = 0.2
 			if hunterLevel == 2
 				vipChance = 0.35
@@ -347,50 +387,49 @@ mainThread:
 
 			randomPrefix = RandomInt(0, prefix.Count() - 1)
 			randomSuffix = RandomInt(0, suffix.Count() - 1)
-
 			p = prefix[randomPrefix]
 			s = suffix[randomSuffix]
 
 			# why the fuck are the suffixes null sometimes
-			#Log("DEBUG: prefix = " + randomPrefix)
-			#Log("DEBUG: Selected string: " + p)
-			#Log("DEBUG: suffix = " + randomSuffix)
-			#Log("DEBUG: Selected string: " + s)
+			#Log("FC.main: prefix = " + randomPrefix)
+			#Log("FC.main: Selected string: " + p)
+			#Log("FC.main: suffix = " + randomSuffix)
+			#Log("FC.main: Selected string: " + s)
 
-			msg = p + s #""
-			#if Random() < 0.75
-				#msg = p + s
-			#else
-				#msg = p
-				
-			replyChatData[i] = CreateList(text=msg, align="Left", user="Chat Member", delay=1)
-
+			msg = p + s 				
+			replyChatData[i] = CreateList(text=msg, align="Left", user="Chat Member", delay=1, hud="chat")
 			i = i + 1
 
-		thread.Goto("photoNowSend_afterReply", imageRef=file, lowAnon=lowAnon, faceRevealed=faceRevealed, photoInRiskZone=photoInRiskZone, hunterLevel=hunterLevel, hunterChance=hunterChance, replyChatData=replyChatData)
+		SetEvent("FC.photoSent", CreateList(view=viewCurrent,imageref=file,anon=anon,photoInRiskZone=photoInRiskZone, faceRevealed=faceRevealed))
+		if _settings.useHunted
+			thread.Goto("photo_Hunted", imageRef=file, lowAnon=lowAnon, faceRevealed=faceRevealed, photoInRiskZone=photoInRiskZone, hunterLevel=hunterLevel, hunterChance=hunterChance, replyChatData=replyChatData)
+		else
+			thread.Goto("scorePhoto", imageRef=file, lowAnon=lowAnon, replyChatData=replyChatData)	
 	
-	photoNowSend_afterReply:
+	photo_Hunted:
+		# Log("FC.main: photoSend_Hunted")
 		spawnPos = get_hunter_spawn_pos()
 
 		if spawnPos == null
 			if _state != null && _state.Position != null
 				spawnPos = _state.Position
 
-		if lowAnon
-			
+		if lowAnon &&  _settings.useAnon
 			if faceRevealed != null && faceRevealed
 				message = get_fanschat_risky_message_list()
 				message = message[RandomInt(0, message.Count())]
 				chat.Add(message, "Right", "M-chan", silent=true)
-				Log("FC.main: risky message sent.")
+				hud.Info_Add(message)
+				#Log("FC.main: risky message sent.")
 			if photoInRiskZone != null && photoInRiskZone
 				message = get_fanschat_risk_zone_message_list()
 				message = message[RandomInt(0, message.Count())]
 				chat.Add(message, "Left", "Chat Member", silent=true)
-				Log("FC.main: risk zone message sent.")
+				hud.Chat_Add(message, color=Color(1,0.66,0.33,1))
+				#Log("FC.main: risk zone message sent.")
 
-			Log("FC.main: lowAnon check")
-			if Random() < lowAnonTriggerChance
+			# Log("FC.main: lowAnon check")
+			if Random() < _settings.lowAnonTriggerChance
 				data = GetSnapshotData(imageRef)
 
 				position = null
@@ -434,7 +473,7 @@ mainThread:
 				else
 					# Log("FC.main: fanschat_spawn_hunter skipped: spawnPos null")
 
-		elseif Random() < hunterChance
+		elseif Random() < hunterChance &&  _settings.useAnon && _settings.useHunted
 			data = GetSnapshotData(imageRef)
 
 			position = null
@@ -456,20 +495,6 @@ mainThread:
 			else
 				# Log("FC.main: send hunter | spawnPos is null")
 
-			# Log("FC.main: about to send hunter_warning")
-			# if spawnPos != null
-			# 	if position != null
-			# 		Global("fanschat_target_stage", position.stage)
-			# 		Global("fanschat_target_x", position.x)
-			# 		Global("fanschat_target_y", position.y)
-			# 		Global("fanschat_target_z", position.z)
-			# 		Log("FC.main: FansChat: saved target stage=" + position.stage + " x=" + position.x + " y=" + position.y + " z=" + position.z)
-			# 	else
-			# 		Log("FC.main: FansChat: save target skipped, position null")
-			# 	Log("FC.main: direct add hunter")
-			# 	SetEvent("hunted_add_hunter", CreateList(source="FansChat", avatar_type="NewMale", position=spawnPos))
-			# else
-			# 	Log("FC.main: direct add hunter skipped: spawnPos null")
 			# Log("FC.main: hunter_warning sent")
 			rand = Random()
 			if rand>0.5
@@ -479,12 +504,11 @@ mainThread:
 				SetEvent("fanschat_spawn_hunter", CreateList(position=spawnPos, area=_state.Position.stage, level=hunterLevel, anon=anon))
 			else
 				SetEvent("hunted_alert_hunters", CreateList(count=1,position=_state.Position)) #args is optional, SetEvent("hunted_alert_hunters") works too
-				# Log("FC.main: fanschat_spawn_hunter skipped: spawnPos null")
-			
+				Log("FC.main: fanschat_spawn_hunter skipped: spawnPos null")
 		thread.Goto("scorePhoto", imageRef=imageRef, lowAnon=lowAnon, replyChatData=replyChatData)	
 	
 	scorePhoto:
-		# Log("FC.main: SP enter")
+		#Log("FC.main: scorePhoto enter")
 		photo = GetSnapshotData(imageRef)
 		if photo == null
 			Log("FC.main: scorePhoto: photo is null")
@@ -497,6 +521,7 @@ mainThread:
 		if has_valid_vip_request()
 			if apply_vip_current_result()
 				chat.Add(Tx.FansChat_VIP_Completed, "Left", silent=false)
+				hud.Info_Add(Tx.FansChat_VIP_Completed)
 
 		photo = ConditionsToSnapshotData(ssd=photo, sTable=scoreTable, requireExposure=false)
 
@@ -504,41 +529,62 @@ mainThread:
 		basis = Max(0, resultData.rp)
 		basis *= _settings.conditionScoreScale
 		# Log("FC.main: Basis: " + basis)
-		Log("FC.main: Best Condition: "+ resultData.highestName)
+		# Log("FC.main: Best Condition: "+ resultData.highestName)
 		# Log("FC.main: Best Condition Score: "+ resultData.highestScore)
 		bestName = resultData.highestName
 		bestScore = resultData.highestScore
 
 		arisk=1
-		if useAbstractRisk
+		if _settings.useAbstractRisk
 			arisk = (photo.Detection + photo.RpBonus)/2
 			Log("DEBUG: Detection = " + photo.Detection + ".")
 		# Log("FC.main: arisk: " + arisk)
 
-		fanScore = Ceil(_save.fans*_settings.score_fansScale - _settings.fans_boredom*_state.Rank)
+		fanScore = 0
+		fanScoreBase = (basis - _settings.fans_boredom*_state.Rank) # allowed to be negative to create a minimum threshold, clamped later
+		if _save.fans > fans_tier1
+			fanScore += (_save.fans-fans_tier1)*fanScoreBase/fans_tier1
+		if  _save.fans > fans_tier2
+			fanScore += (_save.fans-fans_tier2)*fanScoreBase/fans_tier2
+		if  _save.fans > fans_tier3
+			fanScore += (_save.fans-fans_tier3)*fanScoreBase/fans_tier3
+		if  _save.fans > fans_tier4
+			fanScore += (_save.fans-fans_tier4)*fanScoreBase/fans_tier4
+		fanScore*= _settings.score_fansScale
+		fanScore = Max(0, Ceil(fanScore) )
+
 		# Log("FC.main: fanScore: " + fanScore)
+
+		# Live audience. resultData.npcScore is a raw tally (1 per NPC in frame, +1 seeing her, +1 seeing her flash)
+		npcScore = Max(0, Ceil( resultData.npcScore * _settings.score_npcScale ) )
+		# Log("FC.main: npcScore: " + npcScore)
 
 		score = 0
 		if basis > 0
-			score = (basis+fanScore)/2 * arisk
-		Log("FC.main: Score: " + score)
+			score = (basis+fanScore+npcScore)/2 * arisk
+		# Log("FC.main: Score: " + score)
 
 		nextPayout = score
 		if score > 0
 			nextPayout = Ceil(nextPayout)
 		# Log("FC.main: nextPayout: " + nextPayout)
 
+		# HYPE
+		## hype builds based on your single highest scoring condition in photo.
+		## when hype is high enough, number of fans increases
+		## TODO - change so hype is required before fans increase, but hype does not reset until Manaka returns home. it just acts as a gate, minimum amount of time/effort taking photos required before fans can start building.
+		## boredom disable until new condition diff system is implemented
 		newFans = 0
 		if score > 0
-			fans_hype += (bestScore * arisk) - (_settings.fans_boredom*_state.Rank/2)
-			mp_hype.SetVisible(true)
-			mp_hype.SetGaugeProgress(fans_hype / fans_hypeTarget)
+			fans_hype += (bestScore * arisk) # - (_settings.fans_boredom*_state.Rank/2) #boredom disable until new condition diff system is implemented
+			#mp_hype.SetVisible(true)
+			#mp_hype.SetGaugeProgress(fans_hype / fans_hypeTarget)
 		if fans_hype > fans_hypeTarget
 			PlaySoundEffect("RankUp", 1)
 			newFans = Ceil(100 * _settings.fans_bumpScale * (1+_state.Rank/7))
-			fans_hype = 0
-			#mp_hype.SetVisible(false)
-			mp_hype.SetGaugeProgress(0)
+			#fans_hype = 0
+			mp_hype.SetVisible(false)
+			#mp_hype.SetGaugeProgress(0)
 			_save.fans += newFans
 		Global("FC.fans_hype",fans_hype)
 		Global("FC.fans",_save.fans)
@@ -568,9 +614,9 @@ mainThread:
 		endf = Max(startf+1, wip_endf)
 
 		scoreChatData = CreateList()
-		scoreChatData.Insert( CreateList(text="" + nextPayout + Tx.FansChat_RP_Suffix, align="Left", user="", delay=0.5) )
+		scoreChatData.Insert( CreateList(text="" + nextPayout + Tx.FansChat_RP_Suffix, align="Left", user="", delay=0.5, hud="info") )
 		if newFans > 0
-			scoreChatData.Insert( CreateList(text="" + newFans + Tx.FansChat_NewFans_Suffix, align="Left", user="", delay=0.5) )
+			scoreChatData.Insert( CreateList(text="" + newFans + Tx.FansChat_NewFans_Suffix, align="Left", user="", delay=0.5, hud="info") )
 
 		if Length(bestName)>1 && endf>startf
 			bestName = SubString(bestName, start=startf, end=endf)
@@ -591,6 +637,9 @@ mainThread:
 				mergedChatData[mergeIndex] = replyChatData[i]
 				mergeIndex = mergeIndex + 1
 				i = i + 1
+
+		SetEvent("FC.photoScored", CreateList(photoResultData=resultData,snapConditions=photo,image=file,anon=anon,hype=fans_hype,photoScore=basis))
+		#DumpVariable(resultData,4)
 		thread.Goto("chatoutput", data=mergedChatData, nextstep="awardRp")
 
 	awardRp: 
@@ -601,13 +650,12 @@ mainThread:
 	refusePhoto:
 		area_lastAlpha=1
 		chatdata = CreateList()
-		chatdata[0] = CreateList(text=Tx.FansChat_RefuseFace, align="Right", user="Manaka", delay=0)
+		chatdata[0] = CreateList(text=Tx.FansChat_RefuseFace, align="Right", user="Manaka", delay=0, hud="info")
 		thread.Goto("chatoutput", data=chatdata, nextstep="step1")
-
 
 	homeWarning:
 		chatdata = CreateList()
-		chatdata[0] = CreateList(text=Tx.FansChat_HomeWarning, align="Right", user="", delay=0)
+		chatdata[0] = CreateList(text=Tx.FansChat_HomeWarning, align="Right", user="", delay=0, hud="info")
 		thread.Goto("chatoutput", data=chatdata, nextstep="step1")
 
 	chatoutput:
@@ -625,12 +673,23 @@ mainThread:
 						chat.Add(data[index].text, data[index].align, silent=true)
 					else
 						chat.Add(data[index].text, data[index].align, user=data[index].user, silent=true)
+
+					if data[index].hud == "chat"
+						hud.Chat_Add(text=data[index].text)
+					elseif data[index].hud == "hunter"
+						hud.Chat_Add(text=data[index].text, color=Color(1,0.66,0.33,1))
+					else
+						hud.Info_Add(text=data[index].text)
+
 				if data[index+1] != null
 					thread.Goto("chatoutput", data=data, index=index+1, nextstep=nextstep)
 				else
 					thread.Goto(nextstep)
 
-	mainLoop: 
+	mainLoop:
+		if _timediff==0 # skip when game paused
+			return
+			
 	# checks every frame
 		mainTimer+=_timediff
 		secondsTimer+=_timediff
@@ -645,51 +704,86 @@ mainThread:
 			areasReset()
 			updateGlobals()
 
-		if area_lastHunting	
-			area_lastAlpha = Sin(secondsTimer*6)*0.1 # 3 loops per second
+		if area_lastHunting	# Pulse when high hunt risk 
+			area_lastAlpha = Sin(secondsTimer*10)*0.2 # 5 pulses per second
 			area_lastAlpha = Max(0, area_lastAlpha)
+			zone_lastAlpha = area_lastAlpha
 			showAreaRisk()
-		else
-			area_lastAlpha -= _timediff/20 #eg. _timediff/5  means 5 seconds of fade
-			area_lastAlpha = Max(0, area_lastAlpha)
+		else 
 			showAreaSafe()
-	# periodic checks
-		if mainTimer>mainLoopPeriod || _stagechanged
+	# polling loop, only updates every mainLoopPeriod seconds
+		if (mainTimer >= mainLoopPeriod) || _stagechanged
 			mainTimer=0
 			updateViewCurrent()
-			anon = CheckAnonymity(anonTable)
-			if chat.Opened()
-				area_lastAlpha = 1
+			npcFocus=NpcVis().highestFocus
+			if _settings.useAnon
+				anon = CheckAnonymity(anonTable)
+			if chat.Opened() || zone_risk.Inside()
+				area_lastAlpha += _timediff/1
 
 	showAreaSafe:
-		area_lastSent.SetColor(colSafe.r, colSafe.g, colSafe.b, area_lastAlpha)
-		zone_risk.SetColor(colSafe.r, colSafe.g, colSafe.b, area_lastAlpha)
-	showAreaRisk:
-		area_lastSent.SetColor(colRisk.r, colRisk.g, colRisk.b, area_lastAlpha)
-		zone_risk.SetColor(colRisk.r, colRisk.g, colRisk.b, area_lastAlpha)
-	areasUpdate:
-		if _state.Position.stage != "Convenience" && _state.Position.stage != "FashionShop"
-			area_lastSent=CreateArea(type="cylinder", stage=_state.Position.stage, x=_state.Position.x, y=_state.Position.y,z=_state.Position.z,r=area_lastSize,h=20,outline=true,compass=false)
-			area_lastSent.SetVisible(true)
+		# if area_listColors.Count() != area_list.Count()
+			# Log("FC.main: area_listColors.Count() != area_list.Count()")
 
-			area_list.Insert(area_lastSent)
-			zone_risk = CreateZone(area_list)
-			zone_risk.SetVisible(true)
-
-			area_lastAlpha = 1
-			if area_lastHunting	
-				showAreaRisk()
+		i = area_list.Count()
+		while i > 0
+			i -= 1
+			if area_list[i].Distance()<0.2
+				area_list[i].SetColor(colSafe.r, colSafe.g, colSafe.b, 1)
+				area_listColors[i].a = 1
 			else
-				showAreaSafe()
-	areasReset:
-		area_lastSent=CreateArea(type="cylinder", stage="Apart", x=0, y=0,z=0,r=area_lastSize,h=20,outline=true,compass=false)
+				a = area_listColors[i].a
+				a -= _timediff/3
+				a = Max(0, a)
+				area_listColors[i].a = a
+				area_list[i].SetColor(colSafe.r, colSafe.g, colSafe.b, area_listColors[i].a)
+
+	showAreaRisk:
+		#area_lastSent.SetColor(colRisk.r, colRisk.g, colRisk.b, area_lastAlpha)
+		zone_risk.SetColor(colRisk.r, colRisk.g, colRisk.b, zone_lastAlpha)
+	areasAppend:	
+		area_lastSize *= areaSizeUpMult
+		area_lastSize += areaSizeUpAdd
+		area_lastSize = Min(areaSizeMax,area_lastSize)
+		if (_state.Position.stage == "Convenience") || (_state.Position.stage == "FashionShop")
+			area_lastSize *= 0.2
+
+		area_lastSent=CreateArea(type="sphere", stage=_state.Position.stage, x=_state.Position.x, y=_state.Position.y,z=_state.Position.z,r=area_lastSize,outline=true,compass=false)
+		area_lastSent.SetVisible(true)
+
+		area_list.Insert(area_lastSent)
+		area_listColors.Insert( Color(0.25,0.5,1,1))
+		zone_risk = CreateZone(area_list)
+		zone_risk.SetVisible(true)
+
+		area_lastAlpha = 1
+		zone_lastAlpha = 1
+		if area_lastHunting	
+			showAreaRisk()
+		else
+			showAreaSafe()
+	areasTriggered:
+		area_lastSize = Min(area_lastSize/2,areaSizeInit)
+		area_lastSent=CreateArea(type="sphere", stage="Apart", x=999, y=999,z=999,r=area_lastSize,outline=false,compass=false)
 		area_lastSent.SetVisible(false)
 		area_list = CreateList(area_lastSent)
-		zone_risk = CreateZone(zone_risk)
+		zone_risk = CreateZone(area_list)
+		zone_risk.SetVisible(false)
+		showAreaSafe()			
+	areasReset:
+		area_lastSize=areaSizeInit
+		area_lastSent=CreateArea(type="sphere", stage="Apart", x=999, y=999,z=999,r=area_lastSize,outline=false,compass=false)
+		area_lastSent.SetVisible(false)
+		area_list = CreateList(area_lastSent)
+		area_listColors = CreateList( Color(0.25,0.5,1,1) )
+		zone_risk = CreateZone(area_list)
 		zone_risk.SetVisible(false)
 		showAreaSafe()
 
 	anonGauge:
+		if _settings.useHud
+			mp_anon.SetVisible(false)
+			return
 		if anonGaugeTimer==null
 			anonGaugeTimer=0
 
@@ -709,8 +803,11 @@ mainThread:
 			mp_cam.SetVisible(false)
 		else
 			photoCool += _timediff
-			mp_cam.SetVisible(true)
-			mp_cam.SetGaugeProgress( photoCool / Max(0.1, _settings.photoCooldown) )
+			if !_settings.useHud
+				mp_cam.SetVisible(true)
+				mp_cam.SetGaugeProgress( photoCool / Max(0.001, _settings.photoCooldown) )
+			else 
+				mp_cam.SetVisible(false)
 		photoCool = Min(photoCool, _settings.photoCooldown)
 		Global("FC.photoCool", photoCool)
 
@@ -748,22 +845,44 @@ mainThread:
 	# 调试循环，仅用于测试和记录算法
 	debugloop:
 		debugTimer = debugTimer + _timediff
-		if debugTimer > 0.5 && debugInput.IsPressed()
-			##DumpVariable(_state,2)
-			DumpVariable(viewCurrent,3)
-			# Log("FC.main : area_lastSent.Inside() : " + area_lastSent.Inside())
-			# Log("FC.main : area_lastSent.Distance() : " + area_lastSent.Distance())
+		if debugInput.WasPressed()
+			TestConditionDiff() # test condition-similarity algorithms
+			# matrix.code self-test : known-conflicting and known-clean condition-strings / condition-lists
+			#Log("FC.Matrix : Check [Sitting,Action_KaikyakuFella] (expect false) : " + CheckCompatibility("[Sitting,Action_KaikyakuFella]"))
+			#Log("FC.Matrix : Clean [Sitting,Action_KaikyakuFella] : " + CleanCondition("[Sitting,Action_KaikyakuFella]"))
+			#Log("FC.Matrix : Check [Exposed_Front,NearNPC] (expect true) : " + CheckCompatibility("[Exposed_Front,NearNPC]"))
+			#Log("FC.Matrix : Clean [Exposed_Front,NearNPC] : " + CleanCondition("[Exposed_Front,NearNPC]"))
 
-			i = _state.NPCs.Count()
-			while i > 0
-				i -= 1
-				npc = Copy(_state.NPCs[i],deepCopy=true)
-				focus = InFocus_NPC(npc, _state.Camera)
-				if focus > 0
-					Log("FC.CR: NPC is in view : " + focus)
-					#DumpVariable(npc,2)	
+			# "hub" rule : HandcuffsObject conflicts with each of Action/Moving/Crouching/Sitting/
+			# Dashing, but those never conflict with each other
+			#Log("FC.Matrix : Check [HandcuffsObject,Crouching] (expect false) : " + CheckCompatibility("[HandcuffsObject,Crouching]"))
+			#Log("FC.Matrix : Check [Crouching,Moving] (expect true) : " + CheckCompatibility("[Crouching,Moving]"))
+			#Log("FC.Matrix : Check [HandcuffsObject,Exposed_Front] (expect true) : " + CheckCompatibility("[HandcuffsObject,Exposed_Front]"))
+			#Log("FC.Matrix : Clean [HandcuffsObject,Crouching] (expect [HandcuffsObject]) : " + CleanCondition("[HandcuffsObject,Crouching]"))
+#
+			# duplicate removal : only among siblings of the SAME bracket tier
+			#Log("FC.Matrix : Clean [Exposed_Front,Dashing,Dashing] (expect [Exposed_Front,Dashing]) : " + CleanCondition("[Exposed_Front,Dashing,Dashing]"))
+			#Log("FC.Matrix : Clean ([Exposed_Front,Dashing,Dashing],Dashing) (expect ([Exposed_Front,Dashing],Dashing)) : " + CleanCondition("([Exposed_Front,Dashing,Dashing],Dashing)"))
 
-			debugTimer = 0
+			#testParts = CreateList("CoatDropped","CoatFrontClosed","Exposed_Front")
+			#Log("FC.Matrix : Check parts CoatDropped+CoatFrontClosed (expect false) : " + CheckCompatibility(testParts))
+			#Log("FC.Matrix : Clean parts CoatDropped+CoatFrontClosed (dump follows) :")
+			#DumpVariable(CleanCondition(testParts), 2)
+
+			# real strings from ConditionRewards.code : OR-groups and negation must NOT be
+			# mistaken for several simultaneous AND terms (expect true for all four below)
+			# Log("FC.Matrix : Check OR-group Coat_Open (expect true) : " + CheckCompatibility("(CoatDropped,CoatFrontOpen1,CoatFrontOpen2,CoatBackOpen)"))
+			# Log("FC.Matrix : Check Vis_Groin w/ nested OR (expect true) : " + CheckCompatibility("[HandcuffsBack,(Exposed_HipCrouch,SubCondition_Vis_Groin,SubCondition_Vis_High)]"))
+			# Log("FC.Matrix : Check Dildo OR-group (expect true) : " + CheckCompatibility("(Action_PutDildoWall,Action_PutDildoFloor,Action_PickDildo,Action_PickDildoWall)"))
+			#Log("FC.Matrix : Check negated Exposed_Face (expect true) : " + CheckCompatibility("!(Blindfolded,Cosplay_m_cosplay_general_head_mekakushi,Cosplay_m_cosplay_general_head_houtai)"))
+			#Log("FC.Matrix : Clean (expect true) : " + CleanCondition("!(Blindfolded,Cosplay_m_cosplay_general_head_mekakushi,Cosplay_m_cosplay_general_head_houtai)"))
+
+		#if debugTimer > 0.1 && debugInput.IsPressed()
+		#	debugTimer = 0
+		#	npcFocus=NpcVis().highestFocus
+		#	Log("FC.Main : npcFocus " +npcFocus)
+
+
 	## Max camera distance: 1.5
 	## Min camera distance 3rd person: 0.2
 	## Min camera distance 1st person: 0.12

@@ -1,27 +1,3 @@
 
-# 设置
-# Settings
-# 
-
-# Input
-debugInput = CreateInput("<Keyboard>/p")
-photoInput = CreateInput("<Keyboard>/b")
-
-# game settings
-fansBump = 1
-scorevips = 0.0
-vipsBumpChance = 0.5
-scorePerVip = 1
-vip_requestScore = 100
-vip_requestPartMultiplier = 1.2
-vipRewardScale = 1
-anonThreshold = 0.3
-
-# backwards compatibility 
-conditionScoreScale = _settings.conditionScoreScale
-anonRefusal = _settings.anonRefusal
-lowAnonTriggerChance = _settings.lowAnonTriggerChance
-photoCooldown = _settings.photoCooldown
-useAbstractRisk = _settings.useAbstractRisk
-
-
+# DEPRECATED SETTINGS FILE
+# remains here only so it can overwrite previous settings.code installs

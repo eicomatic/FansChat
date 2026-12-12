@@ -20,12 +20,12 @@ visNudityBonus=0.2 # overall visibility bonus when fully naked (conNaked "SubCon
 visPoseBonus=0.3 # visibility bonus when manaka is 'most likely' doing a pose, and possibly other actions.
 visMedBonus=0.4 # cosplays that slightly protrude from from Manaka's silhouette
 visHighBonus=0.5 # cosplays that are visible from almost any camera angle / exposure
-visNegPenalty=0.1 # cosplays that make conditions harder to identify
+visCosplayPenalty=0.1 # cosplays that make conditions harder to identify
 
 # This penalty not combined with the above. It's directly subtracted when a Exposed_ condition fails a visibility check.
 # Raising this value makes multi-exposure conditions like (Exposed_Hip,Exposed_Upper) rate similar to AND logic, requiring both checks to score high. Lowever values work like OR logic, requiring only one check to score high.
-# eg. when camera is behind Manaka, a condition with "Exposed_Front" has visibility -= visFlatPenalty.
-visFlatPenalty=0.3
+# eg. when camera is behind Manaka, a condition with "Exposed_Front" has visibility -= visPenalty.
+visPenalty=0.3
 
 # When "Hides_Breast" is found, this will multiply against all subsequent checks in visibility, and against Vis_Breast for score.
 visModHidden=0.5
@@ -42,9 +42,7 @@ DefaultScoreTable:
 	table = AppendScoreTable(table, "[Cosplay_m_cosplay_general_upper_rain_coat,SubCondition_Hides_Breast,SubCondition_Hides_Groin,SubCondition_Vis_Neg]", 33,"Raincoat") # : True "Raincoat" - gives RP but reduces visibility of other conditions
 	table = AppendScoreTable(table, "[Cosplay_m_cosplay_general_upper_rubber_suit,SubCondition_Vis_Neg]", 33,"Rubber Suit") #: True "Rubber Suit"  - gives RP but reduces visibility of other conditions
 
-
 	#eg:	AppendScoreTable(table, "Condition_String", RP, "Condition description for UI")
-	table = AppendScoreTable(table, "Exposed_None", -10) # example penalty 
 	table = AppendScoreTable(table, "Exposed_Front", 19, "Exposed Front") # Baseline front exposure. Visibility requires Manaka facing camera.
 	table = AppendScoreTable(table, "Exposed_Upper", 25, "Exposed Upper") # Baseline upper exposure. Visibility requires Manaka's body being in frame, so it almost always scores.
 	table = AppendScoreTable(table, "[(Exposed_HipCrouch,Exposed_Hip),SubCondition_Vis_Groin]", 20, "Exposed Groin") # Baseline Groin check. HipCrouch and Hip are separate exposure states, but we usually don't want the scores to stack, so they are generally combined
@@ -101,13 +99,13 @@ DefaultScoreTable:
 	table = AppendScoreTable(table, "[ShowingOff,SubCondition_Detection_VeryHigh,Orgasm,SubCondition_Vis_NPC,SubCondition_Exposed_Any]", 188, "Perverse Flashing an NPC") 	
 	table = AppendScoreTable(table, "[ShowingOff,SubCondition_Detection_Extreme,Orgasm,SubCondition_Vis_NPC,SubCondition_Exposed_Any]", 199, "GODLIKE Flashing an NPC") 	
 
-	# Common penalties
-	table = AppendScoreTable(table, "!NPCArea", -10) # too private
-	table = AppendScoreTable(table, "[!InLight,!IsDayTime]", -10) # too dark
-	table = AppendScoreTable(table, "Bodypaint", -10) # Manaka not very exposed. There isnt a way to check the timer/opacity of the bodypaint
-	table = AppendScoreTable(table, "[Invisible,!Peeing]", -222) # Photo can't be rated if youre invisible,
-	table = AppendScoreTable(table, "[Invisible,Peeing]", -11) # but pee itself is visible in my headcanon and makes for a neat photo idea
-	table = AppendScoreTable(table, "[Invisible,Orgasm]", -11) # but pee itself is visible in my headcanon and makes for a neat photo idea
+	# Common penalties, now treated as a percentage multiplier of final RP tally
+	table = AppendScoreTable(table, "Exposed_None", -30) # example penalty 
+	table = AppendScoreTable(table, "!NPCArea", -20) # penalty: too private
+	table = AppendScoreTable(table, "[!InLight,!IsDayTime]", -30) # penalty: too dark
+	table = AppendScoreTable(table, "Bodypaint", -30) # penalty: Manaka not very exposed. There isnt a way to check the timer/opacity of the bodypaint
+	table = AppendScoreTable(table, "[Invisible]", -100) # penalty: Photo can't be rated if youre invisible,
+	#table = AppendScoreTable(table, "[Invisible,Peeing]", -40) # penalty: but pee itself is visible. i guess :)
 
 	# Face Conditions
 	table = AppendScoreTable(table, "[Blindfolded,SubCondition_Vis_Face]", 20,"Blindfold")
@@ -123,8 +121,8 @@ DefaultScoreTable:
 	table = AppendScoreTable(table, "[(Action_UseDildoFloorPussy1,Action_UseDildoFloorAnal1),(Exposed_Front,Exposed_HipCrouch),SubCondition_Vis_High]", 100,"Dildo") # using floor dildo
 	table = AppendScoreTable(table, "[(Action_IntoWasher,Action_TakeFromWasher),SubCondition_Vis_High]", 50,"Laundry exposure") # while putting clothes in laundry
 	table = AppendScoreTable(table, "[Action_UseBuyMachine,(Exposed_Front,Exposed_HipCrouch,Exposed_Hip)]", 50,"Choice of beverage") # Vending machine
-	table = AppendScoreTable(table, "[Action_SwitchVibrator,(AdultToy_Vibrator,AdultToy_KuriRotor,AdultToy_TitRotor),(Exposed_Upper,Exposed_Front,Exposed_Hip)]", 100,"Vibrator self-pleasure")
-	table = AppendScoreTable(table, "[Action_SwitchPistonMachine,(AdultToy_PistonAnal,AdultToy_PistonPussy,AdultToy_PistonFuta),(Exposed_Upper,Exposed_Front,Exposed_Hip)]", 100,"Piston self-pleasure") # adjusting vibe or piston
+	table = AppendScoreTable(table, "[Action_SwitchVibrator,(AdultToy_Vibrator,AdultToy_KuriRotor,AdultToy_TitRotor),(Exposed_Upper,Exposed_Front,Exposed_Hip)]", 100,"Vibrator usage")
+	table = AppendScoreTable(table, "[Action_SwitchPistonMachine,(AdultToy_PistonAnal,AdultToy_PistonPussy,AdultToy_PistonFuta),(Exposed_Upper,Exposed_Front,Exposed_Hip)]", 100,"Piston usage") # adjusting vibe or piston
 	table = AppendScoreTable(table, "(Action_PutDildoWall,Action_PutDildoFloor,Action_PickDildo,Action_PickDildoWall)", 25,"Dildo placement")
 	table = AppendScoreTable(table, "[Action_TakeOffPants,SubCondition_Vis_High]", 66,"Undressing") 
 	table = AppendScoreTable(table, "[Action_TakeOffBra,SubCondition_Vis_High]", 66,"Undressing")
@@ -173,18 +171,7 @@ DefaultScoreTable:
 	table = AppendScoreTable(table, "[(AdultToy_PistonAnal,AdultToy_PistonPussy),(Exposed_Hip,Exposed_Front,SubCondition_Vis_Groin,HandcuffsObject),SubCondition_Vis_Med]", 50,"Piston(s)") # a score for either piston, no benefit for both
 	#table = AppendScoreTable(table, "[AdultToy_PistonPussy,(Exposed_Hip,Exposed_Front,SubCondition_Vis_Groin),SubCondition_Vis_Med]", 33)
 	table = AppendScoreTable(table, "[AdultToy_PistonFuta,(Exposed_Front,SubCondition_Vis_Groin,HandcuffsObject),SubCondition_Vis_High", 33,"Futa Piston") # Futa already gets a visibility bonus, so Vis_High not required
-	# - Groin
-	# General (Genitals):
-	#   m_cosplay_general_genital_maebari: True "Crotch Patch"
-	#   m_cosplay_general_genital_anal_plug: True "Anal Plug"
-	#   m_cosplay_general_genital_bansoukou: True "Bandage (Genitals)"
-	#   m_cosplay_general_genital_ofuda: True "Ofuda (Genitals)"
-	#   m_cosplay_general_genital_gentle_hand: True "GentlemanΓÇÖs Hand (Genitals)"
-	#   m_cosplay_general_genital_beads: True "Anal Beads"
-	#   m_cosplay_general_genital_rubbit_tail: True "Bunny Tail Plug"
-	#   m_cosplay_general_genital_ninjin: True "Carrot"
-	#   m_cosplay_general_genital_tail_plug: True "Tail Plug"
-	#   m_cosplay_general_genital_plug_light: True "Light-Up Anal Plug"
+
 	# - low vis
 	table = AppendScoreTable(table, "[Cosplay_m_cosplay_general_genital_anal_plug,([Exposed_HipCrouch,SubCondition_Vis_Groin],[Exposed_Front,SubCondition_Vis_Pose],SubCondition_Vis_Pose)]", 33,"Anal Plug") # The real anal plug 
 	
@@ -209,7 +196,6 @@ DefaultScoreTable:
 	table = AppendScoreTable(table, "[Cosplay_m_cosplay_general_upper_condom,(Exposed_Hip,Exposed_Front,SubCondition_Vis_Groin),SubCondition_Vis_High]", 20,"Condoms") # : True "Condom" # Vis High because it is visible from the side
 	table = AppendScoreTable(table, "[Cosplay_m_cosplay_general_upper_kikkou,(Exposed_HipCrouch,Exposed_Upper,SubCondition_Vis_Groin,SubCondition_Vis_Breast)]", 20,"Shibari") # : True "Kikkou Shibari"
 	table = AppendScoreTable(table, "[Cosplay_m_cosplay_general_upper_sling_shot,(Exposed_HipCrouch,Exposed_Upper,SubCondition_Vis_Groin)]", 10,"Slingshot Bikini") # : True "Slingshot Bikini"
-
 
 	# Set Bonusses!
 	table = AppendScoreTable(table, "[SubCondition_Set_Succubus,(Exposed_Front,Exposed_Upper,Exposed_Hip),(Orgasm,!Action_None,SubCondition_Vis_Pose,ShowingOff),SubCondition_Vis_High]", 60,"Succubus Cosplay")
@@ -311,6 +297,7 @@ ScoreSnapshotData:
 	out["rp"] = 0
 	out["best"] = ""
 	rp = 0
+	penalty = 0 # penalties multiply rp
 	highestScore = 0
 	highestName = "" 
 	_result = 0
@@ -322,9 +309,7 @@ ScoreSnapshotData:
 		i = cssd.Conditions.name.Count()-1
 
 		while i>=0
-			#Log(i)
 			# Log("FC.CR:  < Condition found: " + cssd.Conditions.name[i])
-			#if cssd.Conditions.state[i] #Manaka's complete _state from when photo was taken
 			vis = Max(0, cssd.Conditions.visibility[i]) 
 			# Log("FC.CR: vis " + vis)
 			if vis > 0
@@ -341,10 +326,18 @@ ScoreSnapshotData:
 					else
 						Log("FC.CR: sTable name not found : "+cssd.Conditions.name[i])
 						#Log ("sTable name not found : "+sTable[cssd.Conditions.name[i]].guiName)
-				rp +=  Round(basis * vis)
+				if basis > 0
+					rp +=  Round(basis * vis)
+				else 
+					penalty += basis
 				Log("FC.CR:  < Score added: "+ cssd.Conditions.name[i] +" : "+ Round( (sTable[ cssd.Conditions.name[i] ].rp * vis)) )
 			i-=1
-		#nothing, just early exit
+		
+		# Apply score condition penalties
+		rp *= 1 - Min(1,Max(0,(Abs(penalty)/100)))
+		Log("FC.CR: ScoreSnapshotData > Penalty multiplier : " + (1 - Min(1,Max(0,(Abs(penalty)/100)))) )
+
+			#nothing, just early exit
 		exit:
 			#Log("FC.CR: ScoreSnapshotData > Finished scoring : " + rp)	
 			_result = rp
@@ -356,14 +349,13 @@ ScoreSnapshotData:
 	i = cssd.NPCs.Count()
 	while i > 0
 		i -= 1
-
 		npc = Copy(cssd.NPCs[i],deepCopy=true)
 		focus = InFocus_NPC(npc, cssd.Camera)
 		npc.InFocus=focus
 		if focus > 0
 			npcInView.Insert(npc)
 			Log("FC.CR: NPC is in photo : " )
-			#DumpVariable(npc.State,1)
+			DumpVariable(npc.State,1)
 
 	i = npcInView.Count()
 	while i > 0
@@ -377,13 +369,14 @@ ScoreSnapshotData:
 		if npc.SeesFlashing
 			npcScore+=1
 
-	Log("FC.CR: npcScore : " + npcScore)
-	out.npcScore = npcScore
+	# Log("FC.CR: npcScore : " + npcScore)
+	out.npcScore = npcScore # 1 per NPC in frame, +1 if they see Manaka, +1 if they see her flashing. Consumed by FansChat.scorePhoto
 	out.highestName = highestName
 	out.highestScore = highestScore
 	out.rp = rp	
 	_result = out
 
+# Checks all NPCs within camera frame, return focus value from 0 to 1 for the single NPC that is 'most focussed'
 NpcVis: # npcList, camera
 	if _args[0] == null
 		npcList = Copy(_state.NPCs,deepCopy=true)
@@ -394,16 +387,20 @@ NpcVis: # npcList, camera
 	out.sumFocus = 0.0
 	out.highestFocus = -1.0
 	out.highestNpc = CreateList()
+	out.NpcsInView = CreateList()
 
 	i = npcList.Count()
 	while i > 0
 		i -= 1
-		npc = Copy(npcList[i],deepCopy=true)
-		focus = InFocus_NPC(npc, camera)
-		out.sumFocus += focus
-		if focus > out.highestFocus
-			out.highestFocus = focus
-			out.highestNpc = npc
+		if (npcList[i].SeesPlayer)
+			npc = Copy(npcList[i],deepCopy=true)
+			focus = InFocus_NPC(npc, camera)
+			if focus > 0
+				out.NpcsInView.Insert(npc)
+			out.sumFocus += focus
+			if focus > out.highestFocus
+				out.highestFocus = focus
+				out.highestNpc = npc
 	_result = out
 
 ConditionsToSnapshotData:
@@ -482,42 +479,44 @@ ConditionsToSnapshotData:
 
 
 #ConditionVisibility( conString )
-ConditionVisibility: # conString [, modHip,modChest]
+# Cache the condition object and Check() it seperately before calling ConditionVisiblity
+# Alternatively, provide the conObject for an early exit Check()
+ConditionVisibility: # conString [,conObject,modHip,modChest]
 	if conString == null
 		conString = _args[0]
+	if conObject == null
+		conObject = _args[1]
 	if modHip == null
-		modHip = _args[1]
+		modHip = _args[2]
 	if modHip == null
 		modHip = 1
 	if modChest == null
-		modChest = _args[2]
+		modChest = _args[3]
 	if modChest == null
 		modChest = 1
 
-	# Check 1: Did this function call require preliminary exposure screening?
-	# Check 2: Is each condition true on its own?
-	# Check 3: If that condition requires specific exposure, check that it is visible in camera.
+	if conObject != null # optional early exit
+		if !conObject.Check()
+			return 0
+
 	# Keep in mind that we do not check for ! in the strings, so complicated or oddly specific conditions may be omitted erroneously
 	cVis = 0 # Visibility Rating tally
-	cNotVis = 0 # the flat penalty for visibility failure is tallied here, then subtracted in final stage
+	cNotVis = 0 # the percentage-based penalty for visibility failure is tallied here, then subtracted in final stage
 	cBonus = 1 # add stackable bonus/penalties to here - multiplier to visbility ratings
 	cAngleBonus = 0 # add stackable bonus/penalties to here - subtracts from Facing Threshold, and reduces minimum allowed focus rating below 0
 	if conCosplayNeg.Check() # the 'global' penalty from concealing cosplay items that will affect the entire photo
-		cNotVis+=visNegPenalty
+		cNotVis+=visCosplayPenalty
 
-	# Log("FC.CR: ConditionVisibility >> " + conString )
+	#Log("FC.CR: ConditionVisibility >> " + conString )
 
 	npcVis = CreateList()
 	npcVis.focus = 1.0
 	if Find("Vis_NPC", conString) >= 0
 		npcVisCheck = NpcVis()
 		npcVis.focus = npcVisCheck.sumFocus
-		if npcVis.focus>0
-			Log("FC.CR: NPC in frame!" + npcVis.focus)
-		else
-		 	Log("FC.CR: Vis_NPC, but no NPC in frame")
+		# Log("FC.CR: Vis_NPC, sumFocus: " + npcVis.focus)
 
-	if Find("Expos", conString) >= 0 || Find("Vis_", conString) >= 0 # If the condition includes Expose requirement, even if Exposed_None, process all visibility
+	if Find("Expos", conString) >= 0 || Find("Vis_", conString) >= 0 # If the condition requires Expose, even if Exposed_None, process all visibility
 		# Visibility Angle bonus/penalties
 		if conNaked.Check()
 			cBonus+=visNudityBonus
@@ -526,59 +525,76 @@ ConditionVisibility: # conString [, modHip,modChest]
 		if Find("Vis_High", conString) >= 0
 			cBonus+=visHighBonus
 
-
-		#Log("FC.CR:  < cBonus : " + cBonus)0
+		#Log("FC.CR:  < cBonus : " + cBonus)
 		cAngleBonus=cBonus-1 # because cAngleBonus should default as 0, if cBonus is 1.2, the angle bonus should be 0.2
-		# Log("FC.CR:  < cAngleBonus : " + cAngleBonus)
-		# Log("FC.CR:  < viewThresholds.front : " + viewThresholds.front)
+		#Log("FC.CR:  < cAngleBonus : " + cAngleBonus)
+		#Log("FC.CR:  < viewThresholds.front : " + viewThresholds.front)
 		modifiedFacingThreshold = viewThresholds.front - cAngleBonus # The facing threshold gets easier to pass if visibility bonus is high. It is allowed to go negative, so some conditions that normally only visible in front can now be visible from side or even behind
-		# Log("FC.CR:  < modifiedFacingThreshold : " + modifiedFacingThreshold)
-		# Log("FC.CR:  < cAngleBonus : " + cAngleBonus)
+		#Log("FC.CR:  < modifiedFacingThreshold : " + modifiedFacingThreshold)
+		#Log("FC.CR:  < cAngleBonus : " + cAngleBonus)
 
-		taggedAny = Max(0,Find("Exposed_Any", conString), Find("!Exposed_None", conString))
+		# DumpVariable(viewThresholds,3)
+		# DumpVariable(modifiedFacingThreshold,3)
+		# DumpVariable(cAngleBonus,3)
+		
+		if Find("Exposed_Any", conString) >=0 || Find("!Exposed_None", conString) >=0 
+			taggedAny = 1
+		else 
+			taggedAny = 0 
+		
+		taggedPoseNaked = 0
+		if Find("_Vis_Naked", conString) >=0 
+			taggedPoseNaked += 1
+		if Find("_Vis_Pose", conString) >=0  # Each pose should have unique visibility angles, but its too hard rn, so make poses visible anywhere
+			taggedPoseNaked += 1
 
-		taggedPoseNaked = Max(0,Find("_Vis_Naked", conString))
-		taggedPoseNaked += Max(0,Find("_Vis_Pose", conString))
-
-		taggedHipCrouch = Max(0,Find("_HipCrouch", conString))
-		taggedHipCrouch += Max(0,Find("_Vis_Groin", conString))
+		taggedHipCrouch = 0
+		if Find("_HipCrouch", conString) >=0 
+			taggedHipCrouch += 1
+		if Find("_Vis_Groin", conString) >=0 
+			taggedHipCrouch += 1
 		taggedHipCrouch += taggedPoseNaked + taggedAny
 
 		taggedHip = taggedHipCrouch
-		taggedHip += Max(0,Find("_Hip", conString))
+		if Find("_Hip", conString) >=0 
+			taggedHip += 1
 
-		taggedUpper = Max(0,Find("_Upper", conString))
-		taggedUpper += Max(0,Find("_Vis_Pose", conString))
-		taggedUpper +=  taggedAny
+		taggedUpper = 0
+		if Find("_Upper", conString) >=0
+			taggedUpper += 1
+		taggedUpper += taggedAny
 
-		taggedFront = Max(0,Find("_Front", conString))
-		taggedFront += Max(0,Find("_Vis_Breast", conString))
+		taggedFront = 0
+		if Find("_Front", conString) >=0
+			taggedFront += 1
+		if Find("_Vis_Breast", conString) >=0
+			taggedFront += 1
 		taggedFront += taggedAny
-		
-		# !!!! futa tag here
-		taggedFuta = Max(0,Find("Futa", conString))
-		# Log("FC.CR: Tagged Futa")
+
+		if Find("Futa", conString) >=0
+			taggedFuta = 1
+		else
+			taggedFuta = 0
+
+		#Log("FC.CR: Condition Visibility tagger: taggedAny-"+taggedAny+", taggedPoseNaked-"+taggedPoseNaked+", taggedHipCrouch-"+taggedHipCrouch+", taggedHip-"+ taggedHip+", taggedUpper-"+ taggedUpper+", taggedFront-"+ taggedFront +", taggedFuta-"+ taggedFuta)
 
 		# Visibility Front
 		front = viewCurrent.front*modChest
-		# Log("FC.CR: front:"+front)
-		if front > -modifiedFacingThreshold # negative facing = towards camera! Unlike other checks, cutoff is not pre-applied to viewCurrent.front during updates
+		# Log("FC.CR: front:"+front+" facing:"+viewCurrent.facing)
+		if viewCurrent.facing > modifiedFacingThreshold #
 			# Log("FC.CR:  < Facing camera, checking : _Front")
 			if taggedFront > 0 # Checks if required anatomy is in view (Expose_Front)
-				vis =Max( viewCurrent.front, viewCurrent.body )*cBonus#Front Vis: determine entirely by how directly she is facing camera
-				cVis=Max(vis,cVis)
-				# Log("FC.CR:  << Visible : _Front : " + viewCurrent.front)
+				vis = Max( front, viewCurrent.body )*cBonus  #Front Vis: determined entirely by how directly she is facing camera
+				cVis = Max(vis,cVis)
+				# Log("FC.CR:  << Visible : _Front : " + front)
 
 				# Visibility Futa
 				if taggedFuta > 0
-					vis=Min(viewCurrent.crotch,viewCurrent.front)*2*cBonus
+					vis=Min(viewCurrent.crotch,front)*2*cBonus
 					cVis=Max(vis,cVis)
 		else
 			if taggedFront > 0  # Checks if required anatomy is in view (Expose_Front)
-				cNotVis+=visFlatPenalty
-				# Log("FC.CR:  << Not Visible, facing wrong way : _Front : " + viewCurrent.front)
-			# Log("FC.CR:  < Facing away, skipped : _Front")
-
+				cNotVis+=visPenalty
 
 		# Visibility Upper
 		upper = Max( viewCurrent.face, viewCurrent.body, viewCurrent.front) - ( Max(0,viewCurrent.crotch)/2)
@@ -591,7 +607,7 @@ ConditionVisibility: # conString [, modHip,modChest]
 				# Log("FC.CR:  << Visible : _Upper : " + viewCurrent.body)
 		else
 			if taggedUpper > 0 # Checks if required anatomy is in view (Exposed_Upper)
-				cNotVis+=visFlatPenalty
+				cNotVis+=visPenalty
 				# Log("FC.CR:  << Not in focus : _Upper : " + viewCurrent.body)
 
 		# Visibility HipCrouch / Hip. Because "Hip" is included in "HipCrouch", rule-out hipcrouch first
@@ -603,56 +619,162 @@ ConditionVisibility: # conString [, modHip,modChest]
 		if crotch > -cAngleBonus
 			# Log("FC.CR:  < Crotch Focus, checking facing : _HipCrouch and _Hip")
 			# HipCrouch
-			if ManakaDotCamera() < modifiedFacingThreshold # If camera is behind Manaka, check HipCrouch
-				# Log("FC.CR:  << Facing passed, checking condition : _HipCrouch " + viewCurrent.front)
-				if taggedHipCrouch > 0 
+			if viewCurrent.facing < modifiedFacingThreshold # If camera is not in front of Manaka, check HipCrouch. Mutually exclusive with the _Front gate above
+				# Log("FC.CR:  << Facing passed, checking condition : _HipCrouch " + viewCurrent.facing)
+				if taggedHipCrouch > 0
 					if _state.Crouching || _state.Coat.Dropped || conVisPose.Check() || conGroin.Check()  # There are a lot of edge cases where HipCrouch SHOULD be visible, that we can't accurately check for, so we account for extra opportunities
 						# Log("FC.CR:  <<< Visible : _HipCrouch : _state.Crouching || _state.Coat.Dropped || conVisPose.Check() || conGroin.Check(): " + viewCurrent.crotch)
-						vis=Max( (viewCurrent.crotch*cBonus), (Abs(viewCurrent.front*cBonus)-modifiedFacingThreshold) )#HipCrouch Vis: Highest of crotch focus or facing
+						vis=Max( (viewCurrent.crotch*cBonus), (Abs(viewCurrent.facing)*cBonus-modifiedFacingThreshold) )#HipCrouch Vis: Highest of crotch focus or facing
 						cVis=Max(vis,cVis)
 					else
-						cNotVis+=visFlatPenalty
+						cNotVis+=visPenalty
 						# Log("FC.CR:  <<< Not visible : _HipCrouch : _state.Crouching || _state.Coat.Dropped || _state.Coat.Back  : " + viewCurrent.crotch)
 			# Hip
-			if viewCurrent.front > -modifiedFacingThreshold && (conBreast.Check() || Find("Vis_Pose", conString) >= 0 ) # If camera is in front of manaka and front is also exposed
-				# Log("FC.CR:  < Facing towards/away from camera, checking for condition : _Hip : " + viewCurrent.front)
-				if taggedHip > 0 
+			if viewCurrent.facing > modifiedFacingThreshold && (conBreast.Check() || Find("Vis_Pose", conString) >= 0 ) # If camera is in front of manaka and front is also exposed
+				# Log("FC.CR:  < Facing towards camera, checking for condition : _Hip : " + viewCurrent.facing)
+				if taggedHip > 0
 					# Log("FC.CR:  << Hip in focus, front is exposed, and facing towards : _Hip : " + viewCurrent.crotch)
-					vis=(viewCurrent.crotch + Abs(viewCurrent.front*cBonus)-modifiedFacingThreshold)/2 *cBonus #Hip Vis: average of facing camera focus	
+					vis=(viewCurrent.crotch + Abs(viewCurrent.facing)*cBonus-modifiedFacingThreshold)/2 *cBonus #Hip Vis: average of facing camera focus
 					cVis=Max(vis,cVis)
 								# Visibility Futa
-			elseif viewCurrent.front > modifiedFacingThreshold && (conGroin.Check() || Find("Vis_Pose", conString)  >= 0 ) # If camera is behind manaka and butt is exposed
+			elseif viewCurrent.facing < -modifiedFacingThreshold && (conGroin.Check() || Find("Vis_Pose", conString)  >= 0 ) # If camera is behind manaka and butt is exposed
 				if taggedHip > 0
 					# Log("FC.CR:  << Hip in focus, rear is exposed, and facing away : _Hip : " + viewCurrent.crotch)
-					vis=(viewCurrent.crotch + Abs(viewCurrent.front*cBonus)-modifiedFacingThreshold)/2 *cBonus #Hip Vis: average of facing and camera focus	
+					vis=(viewCurrent.crotch + Abs(viewCurrent.facing)*cBonus-modifiedFacingThreshold)/2 *cBonus #Hip Vis: average of facing and camera focus
 					cVis=Max(vis,cVis)
 			elseif taggedHip > 0  # Camera must be side-view to get this far, then check for Hip conditions only to penalise visibility
-				cNotVis+=visFlatPenalty
+				cNotVis+=visPenalty
 				# Log("FC.CR:  << Facing failed : _HipCrouch,_Hip : viewCurrent.front : " + viewCurrent.front)
 				# Log("FC.CR:  << Facing failed : _HipCrouch,_Hip : modifiedFacingThreshold : " + modifiedFacingThreshold)
 
 			# Visibility Futa
-			if taggedFuta>0 && viewCurrent.front>-0.33 && viewCurrent.side <0.66
+			if taggedFuta>0 && viewCurrent.facing>-0.33 && viewCurrent.side <0.66
 				vis=Min(viewCurrent.crotch,viewCurrent.front)*2*cBonus
 				cVis=Max(vis,cVis)
 
 		# Visibility Face
-		face = Max(viewCurrent.face, (viewCurrent.face + Min(0,viewCurrent.front))/2 )
+		face = Max(viewCurrent.face, (viewCurrent.face + Min(0,viewCurrent.facing))/2 ) # facing away halves the face rating; viewCurrent.front is clamped to 0 so it could never trigger this
 		if face > -cAngleBonus
 			if Find("Vis_Face",conString) >= 0
 				vis=face # Do not use the other bonusses or penalties for the head
 				cVis=Max(vis,cVis)
 
-		# Log("FC.CR:  Visibility for " +conString+ ", cNotvis: "+cNotVis+", cVis: "+cVis)
-		cVis-=cNotVis # Apply low visibility penalties
+		# Log("FC.CR: Visibility for " +conString+ ", cNotvis: "+cNotVis+", cVis: "+cVis)
+		cVis -= cNotVis #Apply low visibility penalties
 	else # The condition does not include "Expose" or "Vis, then exposure is not a requirement, so visibility=1 for scoring purposes
 		cVis = 1
 
-	cVis=Max(0,cVis)
 	cVis *= npcVis.focus
-	Log("FC.CR:  Visibility for " +conString+ ", cVis:"+cVis+" cNotVis:"+cNotVis+" npcVis.focus:"+npcVis.focus)
+	cVis=Max(0,cVis)
+	#Log("FC.CR: Visibility for " +conString+ ", cVis:"+cVis+", cNotVis:"+cNotVis+", npcVis.focus:"+npcVis.focus)
 	_result = cVis
 
+
+# ConditionTokens( conString )
+# Splits a condition string into a list of unique condition names, discarding the grouping
+# punctuation "[ ] ( ) ," and whitespace. "!" stays attached, so "!Exposed_None" and
+# "Exposed_None" are different tokens.
+# eg. "[HandcuffsObject,(Exposed_Front,SubCondition_Vis_High)]"
+#     -> HandcuffsObject, Exposed_Front, SubCondition_Vis_High
+ConditionTokens:
+	if conString == null
+		conString = _args[0]
+
+	out = CreateList()
+	tok = ""
+	i = 0
+	n = Length(conString)
+	while i < n
+		ch = SubString(conString, start=i, length=1)
+		if Find(ch, "[](), 	") >= 0
+			if Length(tok) > 0
+				dupe = out.Contains(tok)
+				if !dupe
+					out.Insert(tok)
+			tok = ""
+		else
+			tok += ch
+		i += 1
+	if Length(tok) > 0
+		dupe = out.Contains(tok)
+		if !dupe
+			out.Insert(tok)
+
+	_result = out
+
+# ConditionDiff( conStringA, conStringB )
+# Returns how many condition names differ between the two strings, as an integer.
+# 0 = same set of conditions. Order and grouping punctuation are ignored.
+# eg. ConditionDiff("[HandcuffsObject,(Exposed_Front,SubCondition_Vis_Groin,SubCondition_Vis_High)]",
+#                   "[HandcuffsObject,(Exposed_Front,SubCondition_Vis_High)]") == 1
+# ponytail: set comparison only - it ignores AND/OR grouping and ! polarity pairing, so
+# "(A,B)" and "[A,B]" score 0 apart. Compare group structure too if that ever matters.
+ConditionDiff:
+	if conStringA == null
+		conStringA = _args[0]
+	if conStringB == null
+		conStringB = _args[1]
+
+	ta = ConditionTokens(conStringA)
+	tb = ConditionTokens(conStringB)
+	diff = 0
+
+	i = 0
+	while i < ta.Count()
+		found = tb.Contains(ta[i])
+		if !found
+			diff += 1
+		i += 1
+
+	i = 0
+	while i < tb.Count()
+		found = ta.Contains(tb[i])
+		if !found
+			diff += 1
+		i += 1
+
+	_result = diff
+
+# TestConditionDiff
+# Self check. Call it once from anywhere and read the log: every line must say PASS.
+TestConditionDiff:
+	a = "[HandcuffsObject,(Exposed_Front,SubCondition_Vis_Groin,SubCondition_Vis_High)]"
+	b = "[HandcuffsObject,(Exposed_Front,SubCondition_Vis_High)]"
+
+	r = ConditionDiff(a, b)
+	if r == 1
+		Log("FC.CR: TestConditionDiff PASS one missing : " + r)
+	else
+		Log("FC.CR: TestConditionDiff FAIL one missing : expected 1 got " + r)
+
+	r = ConditionDiff(a, a)
+	if r == 0
+		Log("FC.CR: TestConditionDiff PASS identical : " + r)
+	else
+		Log("FC.CR: TestConditionDiff FAIL identical : expected 0 got " + r)
+
+	# same tokens, different grouping and order
+	r = ConditionDiff("[A,(B,C)]", "(C,[B,A])")
+	if r == 0
+		Log("FC.CR: TestConditionDiff PASS reordered : " + r)
+	else
+		Log("FC.CR: TestConditionDiff FAIL reordered : expected 0 got " + r)
+
+	# polarity counts as a difference on both sides
+	r = ConditionDiff("[A,!B]", "[A,B]")
+	if r == 2
+		Log("FC.CR: TestConditionDiff PASS polarity : " + r)
+	else
+		Log("FC.CR: TestConditionDiff FAIL polarity : expected 2 got " + r)
+
+	# nothing in common
+	r = ConditionDiff("[Peeing,Exposed_None]", "[Sitting,Exposed_All,SubCondition_Vis_Naked]")
+	if r == 5
+		Log("FC.CR: TestConditionDiff PASS disjoint : " + r)
+	else
+		Log("FC.CR: TestConditionDiff FAIL disjoint : expected 5 got " + r)
+
+	_result = null
 
 
 ## SPECIAL CONDITIONS
@@ -664,7 +786,9 @@ conFP=CreateCondition("FPCamera")
 conNone=CreateCondition("Exposed_None", id="None")
 conVisible=CreateCondition("!Invisible", id="Visible")
 # SubCondition_Exposed_Any : ultimately this is inverse of conNone
-conExposedAny=CreateCondition("(!Exposed_None,[Crouching,Exposed_HipCrouch])", id="Exposed_Any")
+#conExposedAny=CreateCondition("(!Exposed_None,[Crouching,Exposed_HipCrouch])", id="Exposed_Any")
+conExposedAny=CreateCondition("(Exposed_Front,Exposed_Hip,Exposed_Upper,Exposed_All,[Crouching,Exposed_HipCrouch])", id="Exposed_Any")
+
 # SubCondition_NotAll : Omits Exposed keyword to avoid affecting visibility
 conNotAll=CreateCondition("(!Exposed_None,!Exposed_All)", id="NotAll")
 
@@ -674,7 +798,7 @@ conCoatOpen=CreateCondition("(CoatDropped,CoatFrontOpen1,CoatFrontOpen2,CoatBack
 ## VISIBILITY
 # SubCondition_Vis_Naked : only if VISIBLY naked 
 conNaked=CreateCondition("[CoatDropped,Exposed_All,!Bodypaint,!Invisible]", id="Vis_Naked")
-# SubCondition_Vis_Pose : a shortcut to help detect if Manaka is posing. No algorithm is suitable for all poses/actions, so a flat bonus is given - better than nothing?
+# SubCondition_Vis_Pose : a shortcut to help detect if Manaka is posing. But no condition accounts for all poses/actions
 conVisPose=CreateCondition("[!Action_None,!HandcuffsBack,!Moving,!Crouching,!Sitting]", id="Vis_Pose")
 # SubCondition_Vis_Groin :
 conGroin=CreateCondition("(Exposed_HipCrouch,Exposed_Hip,!Action_None)", id="Vis_Groin")
@@ -755,19 +879,19 @@ conCosplay_Shibari=CreateCondition("Cosplay_m_cosplay_general_upper_kikkou", id=
 conCosplay_Kanban=CreateCondition("Cosplay_m_cosplay_general_upper_kanban", id="Kanban") # : True "Pervert Sign" - gives RP but reduces visibility of breast conditions
 conSwitch_Vibrator=CreateCondition("[Action_SwitchVibrator,(AdultToy_Vibrator,AdultToy_KuriRotor,AdultToy_TitRotor)]", id="Action_SwitchV") #SubCondition_Action_SwitchV
 conSwitch_Piston=CreateCondition("[Action_SwitchPistonMachine,(AdultToy_PistonAnal,AdultToy_PistonPussy,AdultToy_PistonFuta)]", id="Action_SwitchP")#SubCondition_Action_SwitchP
-conRisk_Busting=CreateCondition("Moisture>0.90,Ecstasy>0.90", id="Risk_Busting")
-conRisk_Blushing=CreateCondition("Ecstasy>0.5,Stamina<0.10", id="Risk_Blushing")
-conRisk_Panting=CreateCondition("Ecstasy>0.90,Stamina<0.10", id="Risk_Panting")
+conRisk_Edging=CreateCondition("Ecstasy>0.9", id="Risk_Edging") #SubCondition_Risk_Edging
+conRisk_Panting=CreateCondition("Stamina<0.10", id="Risk_Panting") #SubCondition_Risk_Panting
 conRisk_Overt=CreateCondition("[!Invisible,(InLight,IsDayTime),Detection>=100,(Watched,ShowingOff,NearNPC),(Orgasm,Peeing,!Action_None,Sitting),SubCondition_Exposed_Any]", id="Risk_Overt")
 conWalkingPose=CreateCondition("[Moving,!Action_None]", id="Walking_Pose")
+#conRisk_Busting=CreateCondition("Moisture>0.90", id="Risk_Busting")  #SubCondition_Risk_Busting . removed: not visible in photos
 
 conDetection_Ninja=CreateCondition("Detection<=0.15", id="Detection_Ninja") #SubCondition_Detection_Ninja
-conDetection_VeryLow=CreateCondition("Detection<0.33,Detection>0.15", id="Detection_VeryLow") #SubCondition_Detection_VeryLow
-conDetection_Low=CreateCondition("Detection<0.75,Detection>0.33", id="Detection_Low")	#SubCondition_Detection_Low
-conDetection_Normal=CreateCondition("Detection>=0.75,Detection<1.33", id="Detection_Normal")	#SubCondition_Detection_Normal
-conDetection_Medium=CreateCondition("Detection>=1.33,Detection<1.66", id="Detection_Medium")	#SubCondition_Detection_Medium
-conDetection_High=CreateCondition("Detection>=1.66,Detection<2", id="Detection_High")	#SubCondition_Detection_High
-conDetection_VeryHigh=CreateCondition("Detection>=2.00,Detection<2.33", id="Detection_VeryHigh")	#SubCondition_Detection_VeryHigh
+conDetection_VeryLow=CreateCondition("[Detection<0.33,Detection>0.15]", id="Detection_VeryLow") #SubCondition_Detection_VeryLow
+conDetection_Low=CreateCondition("[Detection<0.75,Detection>=0.33]", id="Detection_Low")	#SubCondition_Detection_Low
+conDetection_Normal=CreateCondition("[Detection>=0.75,Detection<1.33]", id="Detection_Normal")	#SubCondition_Detection_Normal
+conDetection_Medium=CreateCondition("[Detection>=1.33,Detection<1.66]", id="Detection_Medium")	#SubCondition_Detection_Medium
+conDetection_High=CreateCondition("[Detection>=1.66,Detection<2.00]", id="Detection_High")	#SubCondition_Detection_High
+conDetection_VeryHigh=CreateCondition("[Detection>=2.00,Detection<2.33]", id="Detection_VeryHigh")	#SubCondition_Detection_VeryHigh
 conDetection_Extreme=CreateCondition("Detection>=2.33", id="Detection_Extreme")	#SubCondition_Detection_Extreme
 
 ## REFERENCE
@@ -1023,3 +1147,16 @@ conDetection_Extreme=CreateCondition("Detection>=2.33", id="Detection_Extreme")	
 	#   m_cosplay_general_upper_harness: True "Harness"
 	#   m_cosplay_general_upper_swimsuit: True "Competitive Swimsuit"
 	#   m_cosplay_general_upper_sukumizu: True "School Swimsuit"
+
+	# - Groin
+	# General (Genitals):
+	#   m_cosplay_general_genital_maebari: True "Crotch Patch"
+	#   m_cosplay_general_genital_anal_plug: True "Anal Plug"
+	#   m_cosplay_general_genital_bansoukou: True "Bandage (Genitals)"
+	#   m_cosplay_general_genital_ofuda: True "Ofuda (Genitals)"
+	#   m_cosplay_general_genital_gentle_hand: True "GentlemanΓÇÖs Hand (Genitals)"
+	#   m_cosplay_general_genital_beads: True "Anal Beads"
+	#   m_cosplay_general_genital_rubbit_tail: True "Bunny Tail Plug"
+	#   m_cosplay_general_genital_ninjin: True "Carrot"
+	#   m_cosplay_general_genital_tail_plug: True "Tail Plug"
+	#   m_cosplay_general_genital_plug_light: True "Light-Up Anal Plug"
