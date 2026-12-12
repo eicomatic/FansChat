@@ -569,17 +569,22 @@ mainThread:
 			nextPayout = Ceil(nextPayout)
 		# Log("FC.main: nextPayout: " + nextPayout)
 
+		# HYPE
+		## hype builds based on your single highest scoring condition in photo.
+		## when hype is high enough, number of fans increases
+		## TODO - change so hype is required before fans increase, but hype does not reset until Manaka returns home. it just acts as a gate, minimum amount of time/effort taking photos required before fans can start building.
+		## boredom disable until new condition diff system is implemented
 		newFans = 0
 		if score > 0
-			fans_hype += (bestScore * arisk) - (_settings.fans_boredom*_state.Rank/2)
-			mp_hype.SetVisible(true)
-			mp_hype.SetGaugeProgress(fans_hype / fans_hypeTarget)
+			fans_hype += (bestScore * arisk) # - (_settings.fans_boredom*_state.Rank/2) #boredom disable until new condition diff system is implemented
+			#mp_hype.SetVisible(true)
+			#mp_hype.SetGaugeProgress(fans_hype / fans_hypeTarget)
 		if fans_hype > fans_hypeTarget
 			PlaySoundEffect("RankUp", 1)
 			newFans = Ceil(100 * _settings.fans_bumpScale * (1+_state.Rank/7))
-			fans_hype = 0
-			#mp_hype.SetVisible(false)
-			mp_hype.SetGaugeProgress(0)
+			#fans_hype = 0
+			mp_hype.SetVisible(false)
+			#mp_hype.SetGaugeProgress(0)
 			_save.fans += newFans
 		Global("FC.fans_hype",fans_hype)
 		Global("FC.fans",_save.fans)
