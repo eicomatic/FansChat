@@ -23,7 +23,7 @@ debugTimer = 0
 anonGaugeTimer=0
 mainTimer = 0
 secondsTimer = 0
-mainLoopPeriod = 2 # update every X frames, multiplies against timediff
+mainLoopPeriod = 0.1 # update X times per second
 fans_hypeTarget = 200+_state.Rank # every x hype, number of fans increases!
 fans_hype = 0
 fans_tier1 = 100
@@ -143,7 +143,7 @@ mainThread:
 
 	debuglooper = CreateListener("debugloop")
 	photoCooler = CreateListener("photoCooling")
-	#anonGaugeLoop = CreateListener("anonGauge")
+	anonGaugeLoop = CreateListener("anonGauge")
 	mainLooper = CreateListener("mainLoop")
 
 	mp_vip = CreateMissionPanel()
@@ -172,14 +172,18 @@ mainThread:
 		if !has_valid_vip_request()
 			mp_vip.SetText(Tx.FansChat_VIP_None)
 			mp_vip.SetRPText("")
-			mp_vip.SetVisible(true)
+			request_text == Tx.VIP_None
+			mp_vip.SetVisible(false)
 			_result = true
 			return
 
 		request_text = get_vip_request_text()
 		mp_vip.SetText(request_text)
 		mp_vip.SetRPText("")
-		mp_vip.SetVisible(true)
+		if request_text == Tx.VIP_None
+			mp_vip.SetVisible(false)
+		else
+			mp_vip.SetVisible(true)
 
 		_result = true
 	
@@ -703,7 +707,7 @@ mainThread:
 		else 
 			showAreaSafe()
 	# polling loop, only updates every mainLoopPeriod seconds
-		if (mainTimer > mainLoopPeriod*_timediff) || _stagechanged
+		if (mainTimer >= mainLoopPeriod) || _stagechanged
 			mainTimer=0
 			updateViewCurrent()
 			npcFocus=NpcVis().highestFocus
@@ -771,28 +775,34 @@ mainThread:
 		zone_risk.SetVisible(false)
 		showAreaSafe()
 
-	# anonGauge:
-	# 	if anonGaugeTimer==null
-	# 		anonGaugeTimer=0
+	anonGauge:
+		if _settings.useHud
+			mp_anon.SetVisible(false)
+			return
+		if anonGaugeTimer==null
+			anonGaugeTimer=0
 
-	# 	if chat != null
-	# 		if (_stagechanged || chat.Opened() ) 
-	# 			if viewCurrent.face > 0.1
-	# 				anonGaugeTimer=0
-	# 		if anonGaugeTimer <3 
-	# 			mp_anon.SetVisible(true)
-	# 			mp_anon.SetGaugeProgress( CheckAnonymity(anonTable) )
-	# 		else 
-	# 			mp_anon.SetVisible(false)
-	# 	anonGaugeTimer+=_timediff
+		if chat != null
+			if (_stagechanged || chat.Opened() ) 
+				if viewCurrent.face > 0.1
+					anonGaugeTimer=0
+			if anonGaugeTimer <3 
+				mp_anon.SetVisible(true)
+				mp_anon.SetGaugeProgress( CheckAnonymity(anonTable) )
+			else 
+				mp_anon.SetVisible(false)
+		anonGaugeTimer+=_timediff
 
 	photoCooling:
 		if photoCool >= _settings.photoCooldown
 			mp_cam.SetVisible(false)
 		else
 			photoCool += _timediff
-			#mp_cam.SetVisible(true)
-			mp_cam.SetGaugeProgress( photoCool / Max(0.001, _settings.photoCooldown) )
+			if !_settings.useHud
+				mp_cam.SetVisible(true)
+				mp_cam.SetGaugeProgress( photoCool / Max(0.001, _settings.photoCooldown) )
+			else 
+				mp_cam.SetVisible(false)
 		photoCool = Min(photoCool, _settings.photoCooldown)
 		Global("FC.photoCool", photoCool)
 

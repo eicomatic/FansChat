@@ -47,27 +47,37 @@
 		{
 			"type":"Label",
 			"title":{
-				"En":"Gameplay Toggles >",
-				"Sc":"**Gameplay Toggles >",
-				"Ja":"**Gameplay Toggles >"
+				"En":"GAMEPLAY TOGGLES >",
+				"Sc":"**GAMEPLAY TOGGLES >",
+				"Ja":"**GAMEPLAY TOGGLES >"
 			}
 		},
 		{
 			"name":"safety",
 			"title":{
-				"En":"No photo in zone",
-				"Sc":"**No photo in zone",
-				"Ja":"**No photo in zone"
+				"En":">No photo in zone",
+				"Sc":"**>No photo in zone",
+				"Ja":"**>No photo in zone"
 			},
 			"type":"Boolean",
 			"default":true
 		},
 		{
+			"name":"useHud",
+			"title":{
+				"En":">Use HUD, not MP",
+				"Sc":"**>Use HUD, not MP",
+				"Ja":"**>Use HUD, not MP"
+			},
+			"type":"Boolean",
+			"default":true
+		},		
+		{
 			"name":"useAnon",
 			"title":{
-				"En":"Face Anonymity Gameplay",
-				"Sc":"**Face Anonymity Gameplay",
-				"Ja":"**Face Anonymity Gameplay"
+				"En":">Face Anonymity",
+				"Sc":"**>Face Anonymity",
+				"Ja":"**>Face Anonymity"
 			},
 			"type":"Boolean",
 			"default":true
@@ -75,9 +85,9 @@
 		{
 			"name":"useFuta",
 			"title":{
-				"En":"Penis VIP Requests",
-				"Sc":"**Penis VIP Requests",
-				"Ja":"**Penis VIP Requests"
+				"En":">Penis VIP Requests",
+				"Sc":"**>Penis VIP Requests",
+				"Ja":"**>Penis VIP Requests"
 			},
 			"type":"Boolean",
 			"default":false
@@ -93,9 +103,9 @@
 		{
 			"name":"file_keep",
 			"title":{
-				"En":"Store Photos",
-				"Sc":"**Store Photos",
-				"Ja":"**Store Photos"
+				"En":">Store Photos",
+				"Sc":"**>Store Photos",
+				"Ja":"**>Store Photos"
 			},
 			"type":"Boolean",
 			"default":false
@@ -103,9 +113,9 @@
 		{
 			"name":"key1",
 			"title":{
-				"En":"Photo Hotkey",
-				"Sc":"**Photo Hotkey",
-				"Ja":"**写真ホットキー"
+				"En":">Photo Hotkey",
+				"Sc":"**>Photo Hotkey",
+				"Ja":"**>写真ホットキー"
 			},
 			"type": "String",
 			"default": "b"
@@ -129,7 +139,7 @@
 		{
 			"type":"Label",
 			"title":{
-				"En":" Photo RP scale",
+				"En":">Photo RP scale",
 				"Sc":" 奖励比率",
 				"Ja":"** **Photo RP scale"
 			}
@@ -137,7 +147,7 @@
 		{
 			"name":"cam_Flash",
 			"title":{
-				"En":" Camera flash",
+				"En":">Camera flash",
 				"Sc":" 闪光灯",
 				"Ja":"** フラッシュ"
 			},
@@ -147,9 +157,9 @@
 		{
 			"name":"useAbstractRisk",
 			"title":{
-				"En":" Risk -> Reward",
-				"Sc":" 风险 -> 奖励",
-				"Ja":"** Risk -> Reward"
+				"En":">Risk -> Reward",
+				"Sc":">风险 -> 奖励",
+				"Ja":"**>Risk -> Reward"
 			},
 			"type":"Boolean",
 			"default":true
@@ -157,9 +167,9 @@
 		{
 			"type":"Label",
 			"title":{
-				"En":" Uses RP-Bonus, Detection and Fan Hype. Rewards risky cosplay, penalize easy cosplay.\n\n",
-				"Sc":" 使用RP奖金和检测来奖励有风险的cosplay，惩罚容易的cosplay，也适用于粉丝炒作\n\n",
-				"Ja":"** RPボーナスや判定を使ってリスクのあるコスプレを報いたり、簡単なコスプレを罰したり、ファンの盛り上がりにもつながったりします\n\n"
+				"En":"^Uses RP-Bonus, Detection and Fan Hype. Rewards risky cosplay, penalize easy cosplay.\n\n",
+				"Sc":"^使用RP奖金和检测来奖励有风险的cosplay，惩罚容易的cosplay，也适用于粉丝炒作\n\n",
+				"Ja":"**^RPボーナスや判定を使ってリスクのあるコスプレを報いたり、簡単なコスプレを罰したり、ファンの盛り上がりにもつながったりします\n\n"
 			}
 		},
 		{
@@ -173,17 +183,17 @@
 		{
 			"type":"Label",
 			"title":{
-				"En":" Cooldown between photos\n\n",
-				"Sc":" 拍照间隔\n\n",
-				"Ja":"** **Cooldown between photos\n\n"
+				"En":"^Cooldown between photos\n\n",
+				"Sc":"^拍照间隔\n\n",
+				"Ja":"**^Cooldown between photos\n\n"
 			}
 		},
 		{
 			"type":"Label",
 			"title":{
-				"En":" Followers >",
-				"Sc":" 粉丝 >",
-				"Ja":"** Followers >"
+				"En":"Followers >",
+				"Sc":"粉丝 >",
+				"Ja":"**Followers >"
 			}
 		},
 		{
@@ -197,9 +207,9 @@
 		{
 			"type":"Label",
 			"title":{
-				"En":" RP per fan\n\n",
-				"Sc":" RP/老粉丝\n\n",
-				"Ja":"** RP per fan\n\n"
+				"En":"^RP per fan\n\n",
+				"Sc":"^RP/老粉丝\n\n",
+				"Ja":"**^RP per fan\n\n"
 			}
 		},
 		{
@@ -213,9 +223,9 @@
 		{
 			"type":"Label",
 			"title":{
-				"En":" RP/NPC in photo & watching\n\n",
-				"Sc":" **RP /NPC in photo & watching\n\n",
-				"Ja":"** RP /NPC in photo & watching\n\n"
+				"En":"^RP/NPC in photo & watching\n\n",
+				"Sc":" **^RP /NPC in photo & watching\n\n",
+				"Ja":"**^RP /NPC in photo & watching\n\n"
 			}
 		},
 		{

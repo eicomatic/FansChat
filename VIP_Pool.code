@@ -14,7 +14,18 @@ focusTimer=0
 # -----------------------------------------
 # VIP Request Condition Focus Meter!
 # -----------------------------------------
+
+if vipFocussing == null && !_settings.useHud
+	mp_focus = CreateMissionPanel()
+	mp_focus.SetGaugeVisible(true)
+	mp_focus.SetVisible(false)
+	mp_focus.SetGaugeProgress(0)
+	vipFocussing = CreateListener("vip_focus_meter")
+
 vip_focus_meter:
+	if _settings.useHud
+		mp_focus.SetVisible(false)
+		return
 	if _save.vip_request_active && !conNone.Check()
 		if focusTimer == null
 			focusTimer=0
@@ -40,12 +51,6 @@ vip_focus_meter:
 	if conNone.Check()
 		mp_focus.SetVisible(false)
 
-if vipFocussing == null
-	mp_focus = CreateMissionPanel()
-	mp_focus.SetGaugeVisible(true)
-	mp_focus.SetVisible(false)
-	mp_focus.SetGaugeProgress(0)
-	vipFocussing = CreateListener("vip_focus_meter")
 
 # -----------------------------------------
 # 文本函数

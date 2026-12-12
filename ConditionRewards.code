@@ -479,21 +479,26 @@ ConditionsToSnapshotData:
 
 
 #ConditionVisibility( conString )
-ConditionVisibility: # conString [, modHip,modChest]
+# Cache the condition object and Check() it seperately before calling ConditionVisiblity
+# Alternatively, provide the conObject for an early exit Check()
+ConditionVisibility: # conString [,conObject,modHip,modChest]
 	if conString == null
 		conString = _args[0]
+	if conObject == null
+		conObject = _args[1]
 	if modHip == null
-		modHip = _args[1]
+		modHip = _args[2]
 	if modHip == null
 		modHip = 1
 	if modChest == null
-		modChest = _args[2]
+		modChest = _args[3]
 	if modChest == null
 		modChest = 1
 
-	# Check 1: Did this function call require preliminary exposure screening?
-	# Check 2: Is each condition true on its own?
-	# Check 3: If that condition requires specific exposure, check that it is visible in camera.
+	if conObject != null # optional early exit
+		if !conObject.Check()
+			return 0
+
 	# Keep in mind that we do not check for ! in the strings, so complicated or oddly specific conditions may be omitted erroneously
 	cVis = 0 # Visibility Rating tally
 	cNotVis = 0 # the percentage-based penalty for visibility failure is tallied here, then subtracted in final stage
@@ -511,7 +516,7 @@ ConditionVisibility: # conString [, modHip,modChest]
 		npcVis.focus = npcVisCheck.sumFocus
 		# Log("FC.CR: Vis_NPC, sumFocus: " + npcVis.focus)
 
-	if Find("Expos", conString) >= 0 || Find("Vis_", conString) >= 0 # If the condition includes Expose requirement, even if Exposed_None, process all visibility
+	if Find("Expos", conString) >= 0 || Find("Vis_", conString) >= 0 # If the condition requires Expose, even if Exposed_None, process all visibility
 		# Visibility Angle bonus/penalties
 		if conNaked.Check()
 			cBonus+=visNudityBonus
@@ -659,8 +664,9 @@ ConditionVisibility: # conString [, modHip,modChest]
 	else # The condition does not include "Expose" or "Vis, then exposure is not a requirement, so visibility=1 for scoring purposes
 		cVis = 1
 
+	cVis *= npcVis.focus
 	cVis=Max(0,cVis)
-	Log("FC.CR: Visibility for " +conString+ ", cVis:"+cVis+", cNotVis:"+cNotVis+", npcVis.focus:"+npcVis.focus)
+	#Log("FC.CR: Visibility for " +conString+ ", cVis:"+cVis+", cNotVis:"+cNotVis+", npcVis.focus:"+npcVis.focus)
 	_result = cVis
 
 
@@ -781,7 +787,7 @@ conNone=CreateCondition("Exposed_None", id="None")
 conVisible=CreateCondition("!Invisible", id="Visible")
 # SubCondition_Exposed_Any : ultimately this is inverse of conNone
 #conExposedAny=CreateCondition("(!Exposed_None,[Crouching,Exposed_HipCrouch])", id="Exposed_Any")
-conExposedAny=CreateCondition("[Exposed_Front,Exposed_Hip,Exposed_Upper,Exposed_All]", id="Exposed_Any")
+conExposedAny=CreateCondition("(Exposed_Front,Exposed_Hip,Exposed_Upper,Exposed_All,[Crouching,Exposed_HipCrouch])", id="Exposed_Any")
 
 # SubCondition_NotAll : Omits Exposed keyword to avoid affecting visibility
 conNotAll=CreateCondition("(!Exposed_None,!Exposed_All)", id="NotAll")
