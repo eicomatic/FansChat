@@ -1,3 +1,5 @@
+# FansChat v17
+
 This is a sandbox mod about Manaka posting lewd photos of herself online.
 She must build her fanbase to earn RP while hiding her identity.
 It is inspired by Snapchat, Onlyfans, and other exhibition games :)
@@ -12,11 +14,11 @@ This mod not possible without the efforts of others developers. I have sometimes
 <summary>Credits:</summary>
 
   ```
+FansChat 16,17 CN translation, useruser9527
+    https://f95zone.to/threads/secret-flasher-manaka-custom-missions-1-2-1-version-2-2-1.263276/post-20300226
+
 FansChat v16 Bugfix, cindy_qxx / qxqxqx
     https://f95zone.to/threads/secret-flasher-manaka-custom-missions-1-2-1-version-2-2-1.263276/post-20331720
-
-FansChat v16 CN translation, useruser9527
-    https://f95zone.to/threads/secret-flasher-manaka-custom-missions-1-2-1-version-2-2-1.263276/post-20300226
 
 FansChat v15, Nn312
     https://f95zone.to/threads/secret-flasher-manaka-custom-missions-1-2-0-version-2-0-3.263276/post-20060245
